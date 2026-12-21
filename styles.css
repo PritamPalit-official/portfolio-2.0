@@ -548,21 +548,22 @@ body[data-mode="daylight"] .metric-line {
 .lab-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   margin-bottom: 24px;
   padding-bottom: 18px;
   border-bottom: 1px solid var(--border);
 }
 
 .lab-tab {
-  padding: 8px 16px;
+  padding: 7px 13px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: transparent;
   color: var(--muted);
   font-family: var(--sans);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -1600,25 +1601,26 @@ body.zen-dim .container {
   border-color: #ffffff;
 }
 
-/* Magnetic Cursor Halo */
+/* Soft Radial Cursor Bloom (replaces stray circle/dot) */
 .cursor-halo {
   position: fixed;
   top: 0;
   left: 0;
-  width: 20px;
-  height: 20px;
+  width: 28px;
+  height: 28px;
   border-radius: 999px;
-  border: 1px solid rgba(231, 223, 209, 0.35);
+  border: none;
+  background: radial-gradient(circle, rgba(231, 223, 209, 0.22) 0%, rgba(134, 239, 172, 0.08) 55%, transparent 75%);
   pointer-events: none;
   z-index: 65;
   opacity: 0;
-  transition: width 0.18s ease, height 0.18s ease, border-color 0.18s ease;
+  transition: width 0.18s ease, height 0.18s ease, opacity 0.25s ease;
 }
 
 .cursor-halo.halo-snap {
-  width: 28px;
-  height: 28px;
-  border-color: var(--sage);
+  width: 36px;
+  height: 36px;
+  background: radial-gradient(circle, rgba(134, 239, 172, 0.26) 0%, rgba(231, 223, 209, 0.1) 55%, transparent 75%);
 }
 
 /* Baseline Clip-Path Typography Reveal */
@@ -2726,15 +2728,7 @@ body[data-mode="daylight"] .nav-indicator {
 
 /* Dual-Ring Kinetic Cursor Reticle & Contextual Label (#33) */
 .cursor-core {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 5px;
-  height: 5px;
-  border-radius: 999px;
-  background: var(--sage);
-  pointer-events: none;
-  z-index: 66;
+  display: none !important;
 }
 .cursor-tag {
   position: fixed;

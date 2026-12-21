@@ -345,17 +345,26 @@ export function initKineticAtelier({ openDeck, openWhiteboard, openCmdk, cycleMo
     moveNavIndicator(active);
   };
 
-  // 5. Magnetic Buttons, 3D Damped Card Tilt & Dual-Ring Cursor Reticle
+  // 5. Magnetic Buttons, 3D Damped Card Tilt & Soft Radial Cursor Halo
   if (finePointer && !reducedMotion) {
     const halo = document.getElementById('cursor-halo');
     const core = document.getElementById('cursor-core');
     const tag = document.getElementById('cursor-tag');
+    if (core) core.style.display = 'none';
     let hx = -100, hy = -100, tx = -100, ty = -100;
+    let cursorIdleTimer = null;
+
+    const hideCursorChrome = () => {
+      if (halo) halo.style.opacity = '0';
+      if (tag) tag.style.opacity = '0';
+    };
+    document.addEventListener('mouseleave', hideCursorChrome);
 
     window.addEventListener('pointermove', (e) => {
       tx = e.clientX;
       ty = e.clientY;
-      if (core) core.style.transform = `translate(${tx - 2.5}px, ${ty - 2.5}px)`;
+      clearTimeout(cursorIdleTimer);
+      cursorIdleTimer = setTimeout(hideCursorChrome, 1400);
 
       // 3D damped card tilt
       const card = e.target.closest?.('.flagship-card, .spotlight-tile, .credential-card');
@@ -378,7 +387,7 @@ export function initKineticAtelier({ openDeck, openWhiteboard, openCmdk, cycleMo
         mag.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
       }
 
-      // Cursor reticle contextual snap
+      // Soft radial cursor halo + contextual pill label
       const cursorTarget = e.target.closest?.('[data-cursor], .flagship-card, button, a, canvas');
       if (halo) {
         halo.style.opacity = '1';
@@ -404,9 +413,9 @@ export function initKineticAtelier({ openDeck, openWhiteboard, openCmdk, cycleMo
     });
 
     (function loopCursor() {
-      hx += (tx - hx) * 0.2;
-      hy += (ty - hy) * 0.2;
-      if (halo) halo.style.transform = `translate(${hx - 13}px, ${hy - 13}px)`;
+      hx += (tx - hx) * 0.24;
+      hy += (ty - hy) * 0.24;
+      if (halo) halo.style.transform = `translate(${hx - 14}px, ${hy - 14}px)`;
       requestAnimationFrame(loopCursor);
     })();
   }

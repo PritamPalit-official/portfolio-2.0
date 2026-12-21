@@ -106,21 +106,6 @@ export function initExecutiveModules({ openDrawer, setSilkMood, announce }) {
     if (e.target.closest?.('[data-term]')) glossTip?.classList.add('hidden');
   });
 
-  // 3. Magnetic Specular Cursor Halo (Desktop Pointer Only)
-  const halo = document.getElementById('cursor-halo');
-  if (halo && window.matchMedia('(pointer: fine)').matches) {
-    window.addEventListener(
-      'pointermove',
-      (e) => {
-        halo.style.opacity = '1';
-        halo.style.transform = `translate3d(${e.clientX - 10}px, ${e.clientY - 10}px, 0)`;
-        const interactive = e.target.closest?.('a, button, .flagship-card');
-        halo.classList.toggle('halo-snap', Boolean(interactive));
-      },
-      { passive: true }
-    );
-  }
-
   // 4. 60-Second Guided Recruiter Tour
   const tourStops = [
     { sel: '#experience', title: 'Step 1/4 · Industry Pedigree', body: 'Ex-HDFC Life (-30% reporting TAT, 10k+ SQL segmentation) & Ex-Coding Ninjas (+20% engagement, A/B experimentation).' },
