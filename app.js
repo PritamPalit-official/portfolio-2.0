@@ -1,7 +1,7 @@
 import { FLAGSHIPS } from './js/catalog_data.js';
 import { initExecutiveModules } from './js/executive_modules.js?v=12';
 import { renderLabSuite } from './js/labs_suite.js?v=12';
-import { initRecruiterTools } from './js/recruiter_tools.js';
+import { initRecruiterTools } from './js/recruiter_tools.js?v=12';
 import { initFrontierShowcase } from './js/frontier_showcase.js?v=12';
 import { initKineticAtelier } from './js/kinetic_atelier.js?v=12';
 

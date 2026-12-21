@@ -9,7 +9,7 @@ const ASSETS = [
   './js/frontier_labs.js',
   './js/nextgen_labs.js?v=12',
   './js/executive_modules.js?v=12',
-  './js/recruiter_tools.js',
+  './js/recruiter_tools.js?v=12',
   './js/frontier_showcase.js?v=12',
   './js/kinetic_atelier.js?v=12',
   './data/repos_catalog.json',

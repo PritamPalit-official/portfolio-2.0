@@ -202,19 +202,27 @@ export function initRecruiterTools({ getAllRepos, openDrawer }) {
     }
   });
 
-  // 3. Live Public GitHub Commit Pulse
+  // 3. Live Public GitHub Commit Pulse (skip on localhost/CI to avoid shared-IP 403 rate-limits)
   const pulseEl = document.getElementById('github-pulse-text');
-  if (pulseEl) {
-    fetch('https://api.github.com/users/PritamPalit-official/events/public?per_page=5')
-      .then((r) => (r.ok ? r.json() : []))
-      .then((events) => {
-        const push = Array.isArray(events) && events.find((e) => e.type === 'PushEvent');
-        if (push) {
-          const repoName = push.repo?.name?.split('/').pop() || 'portfolio-2.0';
-          pulseEl.textContent = `Live GitHub Pulse · Latest push to ${repoName} · 64/64 cloud portals active`;
-        }
-      })
-      .catch(() => {});
+  const isLocal = ['127.0.0.1', 'localhost', ''].includes(window.location.hostname);
+  if (pulseEl && !isLocal) {
+    const cachedPulse = sessionStorage.getItem('pritam_gh_pulse');
+    if (cachedPulse) {
+      pulseEl.textContent = cachedPulse;
+    } else {
+      fetch('https://api.github.com/users/PritamPalit-official/events/public?per_page=5')
+        .then((r) => (r.ok ? r.json() : []))
+        .then((events) => {
+          const push = Array.isArray(events) && events.find((e) => e.type === 'PushEvent');
+          if (push) {
+            const repoName = push.repo?.name?.split('/').pop() || 'portfolio-2.0';
+            const txt = `Live GitHub Pulse · Latest push to ${repoName} · 64/64 cloud portals active`;
+            pulseEl.textContent = txt;
+            sessionStorage.setItem('pritam_gh_pulse', txt);
+          }
+        })
+        .catch(() => {});
+    }
   }
 
   return {
