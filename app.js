@@ -780,9 +780,9 @@ SUMX(
       labStage.innerHTML = `
         <div>
           <div class="code-vault-tabs">
-            <button class="btn-outline btn-sm ${key === 'bigquery' ? 'btn-primary' : ''}" data-ck="bigquery" type="button">BigQuery UNNEST</button>
-            <button class="btn-outline btn-sm ${key === 'dax' ? 'btn-primary' : ''}" data-ck="dax" type="button">DAX &amp; RLS (PL-300)</button>
-            <button class="btn-outline btn-sm ${key === 'python' ? 'btn-primary' : ''}" data-ck="python" type="button">Python CUPED</button>
+            <button class="${key === 'bigquery' ? 'btn-primary' : 'btn-outline'} btn-sm" data-ck="bigquery" type="button">BigQuery UNNEST</button>
+            <button class="${key === 'dax' ? 'btn-primary' : 'btn-outline'} btn-sm" data-ck="dax" type="button">DAX &amp; RLS (PL-300)</button>
+            <button class="${key === 'python' ? 'btn-primary' : 'btn-outline'} btn-sm" data-ck="python" type="button">Python CUPED</button>
           </div>
           <div class="lab-chart-title" style="margin-bottom:8px"><span>${s.label}</span><span>PRODUCTION VERIFIED</span></div>
           <div class="code-block-wrap">
