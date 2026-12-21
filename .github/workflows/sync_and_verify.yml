@@ -30,7 +30,10 @@ jobs:
               "js/nextgen_labs.js", "js/executive_modules.js", "js/recruiter_tools.js",
               "js/frontier_showcase.js", "js/kinetic_atelier.js",
               "js/atelier_continuum.js", "js/bi_simulator_lab.js", "js/recruiter_suite_v5.js",
-              "404.html", "manifest.json", "sw.js",
+              "js/prepaint.js", "js/atelier_monoliths_v6.js", "js/sql_os_sandbox.js",
+              "js/mis_theater_pro.js", "js/audio_recruiter_studio_v8.js",
+              "404.html", "manifest.json", "sw.js", "robots.txt", "sitemap.xml",
+              "opensearch.xml", "humans.txt", ".well-known/security.txt",
               "assets/Pritam_Palit_Resume.pdf", "assets/og_preview.png",
               "assets/og_mis.png", "assets/og_eng.png"
           ]
@@ -53,13 +56,21 @@ jobs:
           try:
               with sync_playwright() as p:
                   browser = p.chromium.launch()
-                  for w, h in [(1440, 900), (390, 844)]:
-                      page = browser.new_page(viewport={"width": w, "height": h})
-                      page.on("pageerror", lambda e: errors.append(f"pageerror({w}): {e}"))
-                      page.on("console", lambda m: errors.append(f"console({w}): {m.text}") if m.type == "error" else None)
-                      page.goto("http://127.0.0.1:8765/", wait_until="networkidle")
-                      assert page.locator(".flagship-card").count() == 6
-                      page.close()
+                  for url in [
+                      "http://127.0.0.1:8765/",
+                      "http://127.0.0.1:8765/?role=invalid&project=missing&mood=unknown",
+                      "http://127.0.0.1:8765/404.html"
+                  ]:
+                      for w, h in [(1440, 900), (390, 844)]:
+                          if url != "http://127.0.0.1:8765/" and w == 390:
+                              continue
+                          page = browser.new_page(viewport={"width": w, "height": h})
+                          page.on("pageerror", lambda e: errors.append(f"pageerror({w}): {e}"))
+                          page.on("console", lambda m: errors.append(f"console({w}): {m.text}") if m.type == "error" else None)
+                          page.goto(url, wait_until="networkidle")
+                          if url == "http://127.0.0.1:8765/":
+                              assert page.locator(".flagship-card").count() == 6
+                          page.close()
                   browser.close()
           finally:
               srv.terminate()

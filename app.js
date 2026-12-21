@@ -1,11 +1,14 @@
 import { FLAGSHIPS } from './js/catalog_data.js';
-import { initExecutiveModules } from './js/executive_modules.js?v=15';
-import { renderLabSuite } from './js/labs_suite.js?v=15';
-import { initRecruiterTools } from './js/recruiter_tools.js?v=15';
-import { initFrontierShowcase } from './js/frontier_showcase.js?v=15';
-import { initKineticAtelier } from './js/kinetic_atelier.js?v=15';
-import { initAtelierContinuum } from './js/atelier_continuum.js?v=15';
-import { initRecruiterSuiteV5 } from './js/recruiter_suite_v5.js?v=15';
+import { initExecutiveModules } from './js/executive_modules.js?v=16';
+import { renderLabSuite } from './js/labs_suite.js?v=16';
+import { initRecruiterTools } from './js/recruiter_tools.js?v=16';
+import { initFrontierShowcase } from './js/frontier_showcase.js?v=16';
+import { initKineticAtelier } from './js/kinetic_atelier.js?v=16';
+import { initAtelierContinuum } from './js/atelier_continuum.js?v=16';
+import { initRecruiterSuiteV5 } from './js/recruiter_suite_v5.js?v=16';
+import { initAtelierMonoliths } from './js/atelier_monoliths_v6.js?v=16';
+import { initShortlistCompare } from './js/mis_theater_pro.js?v=16';
+import { initAudioAndRecruiterStudio } from './js/audio_recruiter_studio_v8.js?v=16';
 
 const srLive = document.getElementById('sr-live');
 function announce(msg) {
@@ -203,6 +206,10 @@ function setSilkMood(mood, sourceEl) {
   window.setSilkMoodUniforms?.(mood);
   window.triggerMoodVisual?.(mood, sourceEl || document.querySelector(`.mood-btn[data-mood="${mood}"]`));
   window.syncFaviconMood?.(mood);
+  try {
+    localStorage.setItem('atelier_mood', mood);
+    new BroadcastChannel('pritam-theme-sync').postMessage({ mood });
+  } catch { /* ignore */ }
   announce(`Switched theme to ${mood}`);
 }
 
@@ -979,6 +986,21 @@ initAtelierContinuum({
   openWhiteboard,
 });
 initRecruiterSuiteV5({ FLAGSHIPS, openDrawer, shortlist, renderShortlistBar, renderFlagships });
+initAtelierMonoliths({ setSilkMood, openCmdk: () => openCmdk() });
+initShortlistCompare({
+  FLAGSHIPS,
+  shortlist,
+  openInfoModal: (kicker, title, html) => {
+    const m = document.getElementById('info-modal');
+    if (!m) return;
+    document.getElementById('info-modal-kicker').textContent = kicker;
+    document.getElementById('info-modal-title').textContent = title;
+    document.getElementById('info-modal-body').innerHTML = html;
+    m.classList.remove('hidden');
+    document.body.classList.add('zen-dim');
+  },
+});
+initAudioAndRecruiterStudio({ FLAGSHIPS, getAllRepos: () => allRepos, announce });
 
 document.getElementById('followup-preset-btn')?.addEventListener('click', () => {
   const ta = document.querySelector('#contact-form textarea[name="message"]');
@@ -1188,6 +1210,8 @@ const spyObserver = new IntersectionObserver(
       const sIdx = SECTIONS.indexOf(id);
       if (sIdx !== -1) secCursor = sIdx;
       navAnchors.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#${id}`));
+      const crumb = document.getElementById('nav-crumb');
+      if (crumb) crumb.textContent = id.toUpperCase();
       window.syncNavIndicator?.();
       window.syncChapterRail?.(id);
       window.triggerSilkWave?.();
@@ -1209,6 +1233,10 @@ document.addEventListener('pointermove', (e) => {
 (function hydrateUrlState() {
   try {
     const params = new URLSearchParams(window.location.search);
+    const moodParam = params.get('mood');
+    if (moodParam && ['obsidian', 'daylight', 'slate', 'oled'].includes(moodParam)) setSilkMood(moodParam);
+    const savedMood = !moodParam && localStorage.getItem('atelier_mood');
+    if (savedMood && ['obsidian', 'daylight', 'slate', 'oled'].includes(savedMood)) setSilkMood(savedMood);
     const roleParam = params.get('role');
     if (roleParam && ['all', 'mis', 'eng'].includes(roleParam)) {
       document.querySelector(`.lens-btn[data-role="${roleParam}"]`)?.click();

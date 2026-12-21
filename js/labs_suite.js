@@ -1,6 +1,8 @@
 import { downloadLiveMisXlsx, renderFuzzyAndEtlLab, renderLiveSqlLab } from './frontier_labs.js';
 import { inspectParquetMetadata, renderChallengeLab, renderMonteCarloAndTornado } from './nextgen_labs.js?v=15';
-import { renderBiTheaterLab, renderMsprtAndParquetLab } from './bi_simulator_lab.js?v=15';
+import { renderBiTheaterLab, renderMsprtAndParquetLab } from './bi_simulator_lab.js?v=16';
+import { renderSqlOsLab } from './sql_os_sandbox.js?v=16';
+import { renderMisProLab } from './mis_theater_pro.js?v=16';
 
 function buildCupedCurveSvg(rho) {
   const pts = [];
@@ -407,6 +409,10 @@ export function renderLabSuite(labStage, tab, formatMoneyFn) {
     renderBiTheaterLab(labStage);
   } else if (tab === 'msprt') {
     renderMsprtAndParquetLab(labStage);
+  } else if (tab === 'sqlos') {
+    renderSqlOsLab(labStage);
+  } else if (tab === 'mispro') {
+    renderMisProLab(labStage);
   } else {
     const SNIPPETS = {
       bigquery: {

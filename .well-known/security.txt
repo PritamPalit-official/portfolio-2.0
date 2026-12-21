@@ -1,0 +1,4 @@
+Contact: mailto:pritampalit02@gmail.com
+Canonical: https://pritampalit-official.github.io/portfolio-2.0/.well-known/security.txt
+Preferred-Languages: en
+Policy: https://github.com/PritamPalit-official/portfolio-2.0

@@ -4,4 +4,12 @@
     <loc>https://pritampalit-official.github.io/portfolio-2.0/</loc>
     <priority>1.0</priority>
   </url>
+  <url>
+    <loc>https://pritampalit-official.github.io/portfolio-2.0/mis/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://pritampalit-official.github.io/portfolio-2.0/analytics-engineering/</loc>
+    <priority>0.8</priority>
+  </url>
 </urlset>

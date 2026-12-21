@@ -1,0 +1,9 @@
+/* TEAM */
+Architect & Engineer: Pritam Palit
+Site: https://pritampalit-official.github.io/portfolio-2.0/
+Location: Bengaluru, India
+
+/* ARCHITECTURE */
+Stack: Vanilla ES2022 Modules, WebGL GLSL Silk, Canvas 2D 3D Monoliths, WebAudio DSP
+Design: Obsidian Gold / Daylight Sage / Midnight Slate / OLED Quiet-Luxury Typography
+Zero Trackers · Zero Cookies · Strict CSP

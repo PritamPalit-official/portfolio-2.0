@@ -76,6 +76,7 @@ export function initExecutiveModules({ openDrawer, setSilkMood, announce }) {
           <button class="btn-outline btn-sm qa-filter-btn" data-qatopic="dbt" type="button">dbt</button>
           <button class="btn-outline btn-sm qa-filter-btn" data-qatopic="cuped" type="button">CUPED / Stats</button>
           <button class="btn-outline btn-sm qa-filter-btn" data-qatopic="mis" type="button">MIS</button>
+          <button id="qa-random-btn" class="btn-subtle" type="button">Random Drill ↻</button>
         </div>
         <div class="qa-list">
           ${INTERVIEW_QA.map(

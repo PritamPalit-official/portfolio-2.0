@@ -90,7 +90,7 @@ body {
 }
 
 .nav-pill {
-  width: min(1220px, 100%);
+  width: min(1260px, 100%);
   padding: 10px 18px;
   border-radius: 999px;
   display: flex;
@@ -3550,4 +3550,93 @@ body[data-mode="daylight"]::after {
 /* CSS :has() Parent Highlighting & Container Queries (#237, #238) */
 .lab-shell:has(input:focus, textarea:focus) {
   border-color: var(--sage);
+}
+
+
+/* =========================================================================
+   v6.0 - v10.0 SOVEREIGN DATA ATELIER REALMS (MONOLITHS, SWISS GRID & POLISH)
+   ========================================================================= */
+
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+section[id] { scroll-margin-top: 96px; }
+
+.monolith-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.monolith-mode-btn {
+  padding: 3px 9px;
+  font-family: var(--mono);
+  font-size: 0.63rem;
+}
+.monolith-mode-btn.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+#hero-monolith-canvas {
+  width: 100%;
+  height: 310px;
+  display: block;
+  cursor: grab;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 50%, rgba(134, 239, 172, 0.06), transparent 72%);
+}
+
+.flagships-grid.editorial-rows {
+  grid-template-columns: 1fr;
+}
+
+.nav-crumb {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  color: var(--sage);
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(134, 239, 172, 0.25);
+}
+@media (max-width: 1200px) {
+  .nav-crumb { display: none; }
+}
+
+.swiss-grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  pointer-events: none;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 16px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.swiss-grid-overlay i {
+  display: block;
+  height: 100%;
+  background: rgba(134, 239, 172, 0.05);
+  border-left: 1px dashed rgba(134, 239, 172, 0.16);
+  border-right: 1px dashed rgba(134, 239, 172, 0.16);
+}
+
+body.blueprint-mode .glass-panel {
+  outline: 1px dashed rgba(134, 239, 172, 0.45);
+}
+body.screenshare-clean .chapter-rail,
+body.screenshare-clean .atelier-fab,
+body.screenshare-clean .cursor-halo,
+body.screenshare-clean .cursor-tag {
+  display: none !important;
+}
+
+.fab-ring-svg {
+  width: 16px;
+  height: 16px;
+  transform: rotate(-90deg);
+}
+#fab-ring-prog {
+  transition: stroke-dashoffset 0.15s linear;
 }

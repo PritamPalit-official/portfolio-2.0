@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
+  <ShortName>Pritam Portfolio 2.0</ShortName>
+  <Description>Search Pritam Palit's 64 deployed Data, BI &amp; Analytics Engineering repositories</Description>
+  <Url type="text/html" template="https://pritampalit-official.github.io/portfolio-2.0/?q={searchTerms}#archive" />
+</OpenSearchDescription>

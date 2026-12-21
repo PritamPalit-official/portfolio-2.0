@@ -13,7 +13,10 @@
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#07080b" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://api.github.com https://formsubmit.co;" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <link rel="search" type="application/opensearchdescription+xml" href="./opensearch.xml" title="Pritam Palit 64-App Search" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://api.github.com https://formsubmit.co;" />
+  <script src="./js/prepaint.js"></script>
   <style>
     /* Critical Zero-CLS Hero Shell + Font Metric Fallbacks */
     @font-face { font-family: 'Jakarta-Fallback'; src: local('Segoe UI'), local('Arial'); size-adjust: 102%; }
@@ -64,7 +67,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400..700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=15" />
+  <link rel="stylesheet" href="./styles.css?v=16" />
 </head>
 <body>
   <div id="atelier-veil" class="atelier-veil" aria-hidden="true"></div>
@@ -88,6 +91,7 @@
       <a class="brand" href="#hero">
         <span class="brand-name">Pritam Palit</span>
         <span class="version-badge">2.0</span>
+        <span id="nav-crumb" class="nav-crumb">HERO</span>
       </a>
       <nav class="nav-links" aria-label="Primary Navigation">
         <a href="#work">Work</a>
@@ -150,7 +154,14 @@
             <span id="hero-node-readout">STAR SCHEMA TELEMETRY</span>
             <span id="hero-mood-label" class="sculpture-mood">OBSIDIAN GOLD</span>
           </div>
+          <div class="monolith-pills" role="group" aria-label="3D Data Monolith Mode">
+            <button class="btn-subtle monolith-mode-btn active" data-monolith="schema" type="button">Schema</button>
+            <button class="btn-subtle monolith-mode-btn" data-monolith="cost" type="button">Cost Cube</button>
+            <button class="btn-subtle monolith-mode-btn" data-monolith="pvm" type="button">PVM 3D</button>
+            <button class="btn-subtle monolith-mode-btn" data-monolith="canyon" type="button">Commits 3D</button>
+          </div>
           <canvas id="hero-prism-canvas" data-cursor="DRAG" width="380" height="330" aria-label="Interactive 3D Star Schema Polyhedron"></canvas>
+          <canvas id="hero-monolith-canvas" class="hidden" data-cursor="ORBIT" width="380" height="330" aria-label="Interactive 3D Data Monolith"></canvas>
           <div class="sculpture-foot">
             <span><span class="status-pulse"></span> 9 SEMANTIC NODES</span>
             <div style="display:flex;gap:6px;align-items:center">
@@ -231,6 +242,7 @@
             <button class="dom-btn" data-dom="healthcare" type="button">Healthcare</button>
             <button class="dom-btn" data-dom="ecommerce" type="button">E-Commerce</button>
             <button class="dom-btn" data-dom="growth" type="button">Growth</button>
+            <button id="work-layout-btn" class="btn-subtle" type="button">Layout: Bento 2-Col</button>
           </div>
           <p class="section-note" id="role-note">Press keys 1–6 to inspect any flagship, or star cards to build a hiring shortlist.</p>
         </div>
@@ -240,6 +252,7 @@
         <span id="shortlist-summary">0 systems shortlisted</span>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button id="copy-shortlist-btn" class="btn-primary btn-sm" type="button">Copy Shortlist Summary</button>
+          <button id="compare-shortlist-btn" class="btn-outline btn-sm" type="button">Compare Top 2</button>
           <button id="copy-shortlist-url-btn" class="btn-outline btn-sm" type="button">Share Link</button>
           <button id="clear-shortlist-btn" class="btn-subtle" type="button">Clear</button>
         </div>
@@ -504,6 +517,8 @@
           <button class="lab-tab" data-tab="challenge" type="button">SQL &amp; DAX Challenge</button>
           <button class="lab-tab" data-tab="bitheater" type="button">BI RLS &amp; PVM Theater</button>
           <button class="lab-tab" data-tab="msprt" type="button">mSPRT Race &amp; Parquet</button>
+          <button class="lab-tab" data-tab="sqlos" type="button">SQL OS &amp; DDL Lab</button>
+          <button class="lab-tab" data-tab="mispro" type="button">VertiPaq &amp; Benford Pro</button>
           <button class="lab-tab" data-tab="etl" type="button">Fuzzy, ETL &amp; Cutoff</button>
           <button class="lab-tab" data-tab="csv" type="button">Drop CSV Auditor</button>
           <button class="lab-tab" data-tab="schema" type="button">ERD &amp; Code Vault</button>
@@ -552,6 +567,10 @@
           <button class="gov-tab lab-tab" data-gov="qa" type="button">Interview Q&amp;A (6)</button>
         </div>
         <div id="governance-stage"></div>
+        <div class="engine-telemetry-bar" style="margin-top:16px;margin-bottom:0;padding-top:12px;padding-bottom:0;border-bottom:none;border-top:1px dashed var(--border)">
+          <span id="self-audit-out">INTEGRITY: 64 REPOS · STRICT CSP · ZERO TRACKERS</span>
+          <button id="run-self-audit-btn" class="btn-subtle" type="button">Verify Asset Integrity ▶</button>
+        </div>
       </div>
     </section>
 
@@ -611,6 +630,7 @@
             <span id="github-pulse-text" style="color:var(--sage);font-size:0.7rem">Live Pulse · 64/64 cloud portals active</span>
             <button id="toggle-skillgraph-btn" class="btn-subtle" type="button">Skill Graph</button>
             <button id="toggle-timeline-btn" class="btn-subtle" type="button">Timeline View</button>
+            <button id="export-archive-csv-btn" class="btn-subtle" type="button">Export CSV</button>
             <button id="toggle-archive-btn" class="btn-outline btn-sm" type="button">View All 64</button>
           </div>
         </div>
@@ -688,8 +708,11 @@
         <a href="https://public.tableau.com/app/profile/pritam.palit/vizzes" target="_blank" rel="noreferrer">Tableau Public ↗</a>
         <a href="https://share.streamlit.io/" target="_blank" rel="noreferrer">Streamlit Cloud ↗</a>
         <span>PL-300 Verified</span>
-        <button id="open-privacy-btn" class="btn-subtle" type="button">0-Tracker Privacy Audit</button>
+            <button id="open-privacy-btn" class="btn-subtle" type="button">0-Tracker Privacy Audit</button>
         <button id="open-copilot-btn" class="btn-subtle" type="button">Speaker Co-Pilot</button>
+        <button id="dl-dossier-btn" class="btn-subtle" type="button">Dossier .md ↓</button>
+        <button id="sonify-metrics-btn" class="btn-subtle" type="button">Sonify Metrics ♪</button>
+        <button id="native-share-btn" class="btn-subtle" type="button">Share ↗</button>
       </div>
 
       <div class="footer-horizon" aria-hidden="true"></div>
@@ -903,9 +926,17 @@
       <button id="fab-top" class="btn-subtle" type="button" title="Back to Top">Top ↑</button>
     </div>
     <button id="atelier-fab-toggle" class="glass-panel fab-trigger" type="button" aria-expanded="false">
-      <span class="status-pulse"></span>
+      <svg class="fab-ring-svg" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2" />
+        <circle id="fab-ring-prog" cx="12" cy="12" r="10" fill="none" stroke="#86efac" stroke-width="2" stroke-dasharray="62.83" stroke-dashoffset="62.83" />
+      </svg>
       <span>Atelier</span>
     </button>
+  </div>
+
+  <!-- Swiss 12-Column Grid Overlay ('Press G') (#227) -->
+  <div id="swiss-grid-overlay" class="swiss-grid-overlay hidden" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
   </div>
 
   <!-- Subtle Toast Notification (#90) -->
@@ -938,6 +969,6 @@
     <button id="ctx-copy-url" type="button" role="menuitem">Copy Page Permalink</button>
   </div>
 
-  <script type="module" src="./app.js?v=15"></script>
+  <script type="module" src="./app.js?v=16"></script>
 </body>
 </html>
