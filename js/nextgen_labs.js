@@ -18,23 +18,23 @@ export function renderMonteCarloAndTornado(stage) {
       </div>
       <div class="sub-box">
         <div class="lab-chart-title"><span>EBITDA MARGIN SENSITIVITY TORNADO (+1% LEVER)</span><span>ELASTICITY</span></div>
-        <svg class="lab-svg" style="height:170px" viewBox="0 0 360 170">
-          <line x1="170" y1="12" x2="170" y2="156" stroke="currentColor" stroke-opacity="0.25" />
-          <text x="8" y="34" fill="currentColor" font-size="10" font-family="JetBrains Mono, monospace">Unit Price +1%</text>
-          <rect x="170" y="22" width="142" height="16" rx="4" fill="#86efac" fill-opacity="0.88" />
-          <text x="318" y="34" fill="currentColor" font-size="9.5" font-family="JetBrains Mono, monospace">+6.4%</text>
+        <svg class="lab-svg" style="height:170px" viewBox="0 0 385 170">
+          <line x1="208" y1="12" x2="208" y2="156" stroke="currentColor" stroke-opacity="0.25" />
+          <text x="6" y="34" fill="currentColor" font-size="10" font-family="JetBrains Mono, monospace">Unit Price +1%</text>
+          <rect x="208" y="22" width="128" height="16" rx="4" fill="#86efac" fill-opacity="0.88" />
+          <text x="342" y="34" fill="currentColor" font-size="9.5" font-family="JetBrains Mono, monospace">+6.4%</text>
 
-          <text x="8" y="68" fill="currentColor" font-size="10" font-family="JetBrains Mono, monospace">Cohort Retention +1%</text>
-          <rect x="170" y="56" width="108" height="16" rx="4" fill="#86efac" fill-opacity="0.72" />
-          <text x="284" y="68" fill="currentColor" font-size="9.5" font-family="JetBrains Mono, monospace">+4.8%</text>
+          <text x="6" y="68" fill="currentColor" font-size="10" font-family="JetBrains Mono, monospace">Cohort Retention +1%</text>
+          <rect x="208" y="56" width="98" height="16" rx="4" fill="#86efac" fill-opacity="0.72" />
+          <text x="312" y="68" fill="currentColor" font-size="9.5" font-family="JetBrains Mono, monospace">+4.8%</text>
 
-          <text x="8" y="102" fill="currentColor" font-size="10" font-family="JetBrains Mono, monospace">Mobile Conv +1%</text>
-          <rect x="170" y="90" width="84" height="16" rx="4" fill="#e7dfd1" fill-opacity="0.82" />
-          <text x="260" y="102" fill="currentColor" font-size="9.5" font-family="JetBrains Mono, monospace">+3.7%</text>
+          <text x="6" y="102" fill="currentColor" font-size="10" font-family="JetBrains Mono, monospace">Mobile Conv +1%</text>
+          <rect x="208" y="90" width="76" height="16" rx="4" fill="#e7dfd1" fill-opacity="0.82" />
+          <text x="290" y="102" fill="currentColor" font-size="9.5" font-family="JetBrains Mono, monospace">+3.7%</text>
 
-          <text x="8" y="136" fill="currentColor" font-size="10" font-family="JetBrains Mono, monospace">Wholesale Beta +1%</text>
-          <rect x="108" y="124" width="62" height="16" rx="4" fill="#fb7185" fill-opacity="0.8" />
-          <text x="72" y="136" fill="#fb7185" font-size="9.5" font-family="JetBrains Mono, monospace">-2.9%</text>
+          <text x="6" y="136" fill="currentColor" font-size="10" font-family="JetBrains Mono, monospace">Wholesale Beta +1%</text>
+          <text x="150" y="136" text-anchor="end" fill="#fb7185" font-size="9.5" font-family="JetBrains Mono, monospace">-2.9%</text>
+          <rect x="156" y="124" width="52" height="16" rx="4" fill="#fb7185" fill-opacity="0.8" />
         </svg>
         <p class="section-note" style="font-size:0.78rem">Ranks P&amp;L leverage across Pricing, Cohort Retention, GA4 Funnel &amp; Treasury Funding Betas.</p>
       </div>

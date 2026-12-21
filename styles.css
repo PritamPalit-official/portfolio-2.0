@@ -90,13 +90,13 @@ body {
 }
 
 .nav-pill {
-  width: min(1120px, 100%);
+  width: min(1220px, 100%);
   padding: 10px 18px;
   border-radius: 999px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
 }
 
 .brand {
@@ -121,7 +121,8 @@ body {
 
 .nav-links {
   display: flex;
-  gap: 22px;
+  gap: 16px;
+  white-space: nowrap;
 }
 
 .nav-links a {
@@ -931,10 +932,13 @@ body[data-mode="daylight"] .metric-line {
   transform: translateY(0);
 }
 
-@media (max-width: 920px) {
+@media (max-width: 1080px) {
   .nav-links {
     display: none;
   }
+}
+
+@media (max-width: 920px) {
   .kpi-strip,
   .flagships-grid,
   .exp-layout,
