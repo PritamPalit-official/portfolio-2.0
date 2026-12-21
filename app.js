@@ -352,15 +352,122 @@ function buildLineageSvg(nodes) {
     </svg>`;
 }
 
+const FLAGSHIP_EXTRAS = {
+  ga4: {
+    roles: ['eng'],
+    before: 'Unpartitioned wildcard scans read 100% of raw clickstream rows; nested event_params caused 4x duplicate joins.',
+    after: 'Scalar UNNEST() + _TABLE_SUFFIX bounds cut bytes scanned by 92.38% with 16/16 passing dbt contracts.',
+    previewTitle: 'Desktop vs. Mobile Checkout Conversion',
+    bars: [
+      { label: 'Desktop Checkout Conversion', val: '48.92%', pct: 78 },
+      { label: 'Mobile Checkout Conversion', val: '9.03%', pct: 18 },
+      { label: 'Bytes Pruned via Clustering', val: '92.38%', pct: 92 },
+    ],
+  },
+  synthea: {
+    roles: ['mis', 'eng'],
+    before: 'Repeat-visit encounters masked uncontrolled HbA1c rates behind encounter-level averages.',
+    after: 'Nested {FIXED}/{INCLUDE} LODs isolate patient-level +18.56 pp bias & model $4.76M / 1,705.8 ER avoided.',
+    previewTitle: 'Care-Gap Bias & Outreach ROI',
+    bars: [
+      { label: 'Uncontrolled HbA1c Bias Exposed', val: '+18.56 pp', pct: 64 },
+      { label: 'Outreach Cohort Coverage', val: '6,500 pts', pct: 82 },
+      { label: 'Simulated Cost Reduction', val: '$4.76M', pct: 88 },
+    ],
+  },
+  banking: {
+    roles: ['mis'],
+    before: 'Static deposit assumptions hid wholesale funding rate-hike compression across treasury books.',
+    after: 'Tabular Editor Calculation Groups + USERPRINCIPALNAME() RLS model +59.45 bps Retail vs -25.93 bps Wholesale.',
+    previewTitle: 'Parallel +200 bps NIM Sensitivity',
+    bars: [
+      { label: 'Retail-CASA Spread Expansion', val: '+59.45 bps', pct: 82 },
+      { label: 'Wholesale Deposit Compression', val: '-25.93 bps', pct: 42 },
+      { label: 'Semantic Refresh Throughput', val: '302.9k/s', pct: 90 },
+    ],
+  },
+  abkit: {
+    roles: ['eng'],
+    before: 'Fixed-horizon peeking inflated false positives; uniform targeting wasted campaign spend.',
+    after: 'Always-Valid mSPRT + CUPED cut variance by 48.8% with 187.77 Qini AUC across 64k Hillstrom users.',
+    previewTitle: 'Hillstrom 64k Causal Lift Summary',
+    bars: [
+      { label: 'CUPED Variance Cut (rho=0.70)', val: '-48.8%', pct: 74 },
+      { label: 'Pytest Suite Coverage', val: '90% (44 tests)', pct: 90 },
+      { label: 'Uplift Scoring Speed (100k)', val: '31.6 ms', pct: 86 },
+    ],
+  },
+  misclose: {
+    roles: ['mis', 'eng'],
+    before: 'Manual 3-way ERP, Gateway & Bank tie-outs left unexplained month-end margin variances.',
+    after: 'DuckDB 3-way close logs 112 breaks (OPEN -> CLEARED) and attributes -INR 19.35L with 0.0 residual.',
+    previewTitle: '3-Way Close & PVM Margin Attribution',
+    bars: [
+      { label: 'Orders Reconciled', val: '15,600 (214.6k/s)', pct: 94 },
+      { label: 'Settlement Exceptions Flagged', val: '112 breaks', pct: 46 },
+      { label: 'Unexplained PVM Residual', val: '0.0 INR', pct: 100 },
+    ],
+  },
+  pqpack: {
+    roles: ['mis'],
+    before: '18 regional UK CSV, SAP EU XLSX & ROW GBP 000 sheets suffered unit-scale drift and silent file omissions.',
+    after: '5 Power Query M modules + Rules R1–R6 gate verify 100% control totals before publishing the 8-tab workbook.',
+    previewTitle: 'Control-Total Gate (Rules R1–R6)',
+    bars: [
+      { label: 'Regional Drops Reconciled', val: '18 / 18 files', pct: 100 },
+      { label: 'Excel Workbook Formula Tabs', val: '8 tabs', pct: 80 },
+      { label: 'Audit Rules Enforced', val: 'R1–R6 Pass', pct: 96 },
+    ],
+  },
+};
+
+let activeRole = 'all';
+let baState = 'after';
+
 function renderDrawerBody() {
   if (!activeDrawerItem || !drawerBody) return;
+  const ex = FLAGSHIP_EXTRAS[activeDrawerItem.id] || {};
   if (activeDrawerTab === 'overview') {
     drawerBody.innerHTML = `
       <p>${activeDrawerItem.summary}</p>
+      <div class="ba-switch" role="group" aria-label="Before vs After Comparison">
+        <button class="ba-btn ${baState === 'after' ? 'active' : ''}" data-ba="after" type="button">After: Governed System</button>
+        <button class="ba-btn ${baState === 'before' ? 'active' : ''}" data-ba="before" type="button">Before: Raw Silo</button>
+      </div>
+      <div class="bench-item">
+        <span>${baState === 'after' ? 'GOVERNED ARCHITECTURE IMPACT' : 'BASELINE PAIN POINT'}</span>
+        <strong>${baState === 'after' ? ex.after : ex.before}</strong>
+      </div>
       <div class="bench-item">
         <span>KEY ARCHITECTURAL DECISION</span>
         <strong>${activeDrawerItem.decision}</strong>
       </div>`;
+    drawerBody.querySelectorAll('.ba-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        baState = b.dataset.ba;
+        renderDrawerBody();
+      });
+    });
+  } else if (activeDrawerTab === 'preview') {
+    drawerBody.innerHTML = `
+      <div class="preview-box">
+        <div class="preview-header">
+          <span>${ex.previewTitle || 'EXECUTIVE METRIC PREVIEW'}</span>
+          <span>VERIFIED SNAPSHOT</span>
+        </div>
+        <div class="preview-bars">
+          ${(ex.bars || [])
+            .map(
+              (bar) => `
+            <div class="bar-row" style="margin-top:0">
+              <div class="bar-meta"><span>${bar.label}</span><strong>${bar.val}</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${bar.pct}%"></div></div>
+            </div>`
+            )
+            .join('')}
+        </div>
+      </div>
+      <p style="font-size:0.8rem">Launch the live Streamlit or Tableau Public workbook below for full interactive slicing.</p>`;
   } else if (activeDrawerTab === 'lineage') {
     drawerBody.innerHTML = `
       ${buildLineageSvg(activeDrawerItem.lineage)}
@@ -375,9 +482,20 @@ function renderDrawerBody() {
   }
 }
 
+function updateUrlState(key, val) {
+  try {
+    const u = new URL(window.location.href);
+    if (!val || val === 'all') u.searchParams.delete(key);
+    else u.searchParams.set(key, val);
+    window.history.replaceState({}, '', u.toString());
+  } catch { /* ignore */ }
+}
+
 function openDrawer(item) {
   activeDrawerItem = item;
   activeDrawerTab = 'overview';
+  baState = 'after';
+  updateUrlState('project', item.id);
   document.querySelectorAll('.drawer-tab').forEach((t) => t.classList.toggle('active', t.dataset.dtab === 'overview'));
   document.getElementById('drawer-pin').textContent = item.pin;
   document.getElementById('drawer-title').textContent = item.title;
@@ -401,38 +519,72 @@ document.querySelectorAll('.drawer-tab').forEach((tab) => {
   });
 });
 
+function closeCaseDrawer() {
+  drawer.classList.add('hidden');
+  updateUrlState('project', null);
+}
+
 document.getElementById('close-drawer-btn')?.addEventListener('click', (e) => {
   e.stopPropagation();
-  drawer.classList.add('hidden');
+  closeCaseDrawer();
 });
 
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') drawer.classList.add('hidden');
+  if (e.key === 'Escape') closeCaseDrawer();
 });
 
-flagshipsGrid.innerHTML = FLAGSHIPS.map(
-  (f) => `
-  <article class="glass-panel flagship-card" data-id="${f.id}">
-    <div class="card-top">
-      <span>${f.pin}</span>
-      <span>CASE STUDY →</span>
-    </div>
-    <h3>${f.title}</h3>
-    <div class="metric-line">${f.metric}</div>
-    <p>${f.summary}</p>
-    <div class="tag-row">${f.stack.map((s) => `<span class="tag">${s}</span>`).join('')}</div>
-    <div class="card-foot">
-      <span>Read Specification</span>
-      ${f.links.streamlit ? `<a class="btn-outline btn-sm" href="${f.links.streamlit}" target="_blank" rel="noreferrer">Live App ↗</a>` : ''}
-    </div>
-  </article>`
-).join('');
+function renderFlagships() {
+  const ordered = [...FLAGSHIPS].sort((a, b) => {
+    if (activeRole === 'all') return 0;
+    const am = FLAGSHIP_EXTRAS[a.id]?.roles.includes(activeRole) ? 1 : 0;
+    const bm = FLAGSHIP_EXTRAS[b.id]?.roles.includes(activeRole) ? 1 : 0;
+    return bm - am;
+  });
 
-flagshipsGrid.querySelectorAll('.flagship-card').forEach((card) => {
-  card.addEventListener('click', (e) => {
-    if (e.target.closest('a')) return;
-    const item = FLAGSHIPS.find((x) => x.id === card.dataset.id);
-    if (item) openDrawer(item);
+  flagshipsGrid.innerHTML = ordered
+    .map((f) => {
+      const isMatch = activeRole !== 'all' && FLAGSHIP_EXTRAS[f.id]?.roles.includes(activeRole);
+      return `
+      <article class="glass-panel flagship-card" data-id="${f.id}">
+        <div class="card-top">
+          <span>${f.pin}</span>
+          ${isMatch ? '<span class="lens-match-badge">PRIORITY MATCH</span>' : '<span>CASE STUDY →</span>'}
+        </div>
+        <h3>${f.title}</h3>
+        <div class="metric-line">${f.metric}</div>
+        <p>${f.summary}</p>
+        <div class="tag-row">${f.stack.map((s) => `<span class="tag">${s}</span>`).join('')}</div>
+        <div class="card-foot">
+          <span>Read Specification</span>
+          ${f.links.streamlit ? `<a class="btn-outline btn-sm" href="${f.links.streamlit}" target="_blank" rel="noreferrer">Live App ↗</a>` : ''}
+        </div>
+      </article>`;
+    })
+    .join('');
+
+  flagshipsGrid.querySelectorAll('.flagship-card').forEach((card) => {
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('a')) return;
+      const item = FLAGSHIPS.find((x) => x.id === card.dataset.id);
+      if (item) openDrawer(item);
+    });
+  });
+}
+renderFlagships();
+
+document.querySelectorAll('.lens-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    activeRole = btn.dataset.role || 'all';
+    document.querySelectorAll('.lens-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    updateUrlState('role', activeRole);
+    const notes = {
+      all: 'Select a hiring lens to prioritize matching systems, or click any card to inspect specifications.',
+      mis: 'Prioritizing Power BI (PL-300), Power Query Control-Total MIS & 3-Way Close systems.',
+      eng: 'Prioritizing BigQuery dbt marts, Causal CUPED ML, and DuckDB pipeline systems.',
+    };
+    const roleNote = document.getElementById('role-note');
+    if (roleNote) roleNote.textContent = notes[activeRole] || notes.all;
+    renderFlagships();
   });
 });
 
@@ -586,6 +738,67 @@ function renderLab(tab) {
       document.getElementById('gate-toggle-btn').addEventListener('click', () => drawGate(!clean));
     };
     drawGate(true);
+  } else if (tab === 'code') {
+    const SNIPPETS = {
+      bigquery: {
+        label: 'BigQuery Scalar UNNEST & Partition Pruning (GA4)',
+        code: `SELECT
+  (SELECT value.int_value FROM UNNEST(event_params) WHERE key = 'ga_session_id') AS session_id,
+  device.category AS device_category,
+  COUNTIF(event_name = 'purchase') AS purchases
+FROM \`bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*\`
+WHERE _TABLE_SUFFIX BETWEEN '20201101' AND '20210131'
+GROUP BY 1, 2; -- 92.38% bytes pruned vs full scan`,
+      },
+      dax: {
+        label: 'Power BI Deposit Beta NIM Shock & Dynamic RLS (PL-300)',
+        code: `NIM Shock Impact (bps) =
+VAR ShockBps = SELECTEDVALUE('Scenario'[YieldShockBps], 200)
+RETURN
+SUMX(
+  FactCallReports,
+  (FactCallReports[AssetBeta] - FactCallReports[DepositBeta]) * (ShockBps / 100.0)
+)
+
+// Dynamic Row-Level Security Role Filter:
+[ExecutiveEmail] = USERPRINCIPALNAME()`,
+      },
+      python: {
+        label: 'Python CUPED Variance Reduction Estimator (SciPy / NumPy)',
+        code: `def apply_cuped(y: np.ndarray, x_pre: np.ndarray) -> tuple[np.ndarray, float]:
+    """Adjust post-metric y using pre-experiment covariate x_pre."""
+    cov_xy = np.cov(y, x_pre, ddof=1)[0, 1]
+    var_x = np.var(x_pre, ddof=1)
+    theta = cov_xy / var_x if var_x > 0 else 0.0
+    y_cuped = y - theta * (x_pre - np.mean(x_pre))
+    return y_cuped, float(theta)  # Cuts Hillstrom variance by 48.8%`,
+      },
+    };
+
+    const drawCode = (key) => {
+      const s = SNIPPETS[key];
+      labStage.innerHTML = `
+        <div>
+          <div class="code-vault-tabs">
+            <button class="btn-outline btn-sm ${key === 'bigquery' ? 'btn-primary' : ''}" data-ck="bigquery" type="button">BigQuery UNNEST</button>
+            <button class="btn-outline btn-sm ${key === 'dax' ? 'btn-primary' : ''}" data-ck="dax" type="button">DAX &amp; RLS (PL-300)</button>
+            <button class="btn-outline btn-sm ${key === 'python' ? 'btn-primary' : ''}" data-ck="python" type="button">Python CUPED</button>
+          </div>
+          <div class="lab-chart-title" style="margin-bottom:8px"><span>${s.label}</span><span>PRODUCTION VERIFIED</span></div>
+          <div class="code-block-wrap">
+            <button id="copy-snippet-btn" class="btn-outline btn-sm copy-code-btn" type="button">Copy</button>
+            <pre><code></code></pre>
+          </div>
+        </div>`;
+      labStage.querySelector('code').textContent = s.code;
+      labStage.querySelectorAll('[data-ck]').forEach((b) => b.addEventListener('click', () => drawCode(b.dataset.ck)));
+      document.getElementById('copy-snippet-btn').addEventListener('click', (e) => {
+        navigator.clipboard?.writeText(s.code);
+        e.target.textContent = 'Copied ✓';
+        setTimeout(() => (e.target.textContent = 'Copy'), 1800);
+      });
+    };
+    drawCode('bigquery');
   }
 }
 
@@ -834,3 +1047,88 @@ window.addEventListener('keydown', (e) => {
     el.classList.toggle('selected', i === cmdkIndex);
   });
 });
+
+
+// -------------------------------------------------------------------------
+// 8. SCROLL PROGRESS, SCROLL-SPY, SPECULAR SHEEN, IST CLOCK & DEEP-LINKING
+// -------------------------------------------------------------------------
+const scrollBar = document.getElementById('scroll-progress');
+window.addEventListener(
+  'scroll',
+  () => {
+    if (!scrollBar) return;
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    scrollBar.style.width = `${Math.min(100, (window.scrollY / max) * 100).toFixed(2)}%`;
+  },
+  { passive: true }
+);
+
+const navAnchors = document.querySelectorAll('.nav-links a');
+const spyObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const id = entry.target.id;
+      navAnchors.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#${id}`));
+    });
+  },
+  { threshold: 0.32 }
+);
+document.querySelectorAll('section[id]').forEach((s) => spyObserver.observe(s));
+
+document.addEventListener('pointermove', (e) => {
+  const card = e.target.closest?.('.flagship-card, .exp-item');
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty('--cmx', `${(e.clientX - r.left).toFixed(1)}px`);
+  card.style.setProperty('--cmy', `${(e.clientY - r.top).toFixed(1)}px`);
+});
+
+function updateIstClock() {
+  const el = document.getElementById('ist-clock');
+  if (!el) return;
+  try {
+    const fmt = new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    }).format(new Date());
+    el.textContent = `Bengaluru (IST) ${fmt}`;
+  } catch {
+    el.textContent = 'Bengaluru (IST) Online';
+  }
+}
+updateIstClock();
+setInterval(updateIstClock, 30000);
+
+const copyBundleBtn = document.getElementById('copy-bundle-btn');
+copyBundleBtn?.addEventListener('click', () => {
+  const bundle = [
+    'Pritam Palit — Data Analyst | Analytics Engineer | Microsoft PL-300',
+    'Portfolio 2.0: https://pritampalit-official.github.io/portfolio-2.0/',
+    'Resume PDF: https://pritampalit-official.github.io/portfolio-2.0/assets/Pritam_Palit_Resume.pdf',
+    'Tableau Public: https://public.tableau.com/app/profile/pritam.palit/vizzes',
+    'GitHub (64 Live Apps): https://github.com/PritamPalit-official',
+    'Email: pritampalit02@gmail.com',
+  ].join('\n');
+  navigator.clipboard?.writeText(bundle);
+  copyBundleBtn.textContent = 'Bundle Copied ✓';
+  setTimeout(() => (copyBundleBtn.textContent = 'Copy Recruiter Bundle'), 2200);
+});
+
+// Hydrate ?role= and ?project= URL deep-links on initial load
+(function hydrateUrlState() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const roleParam = params.get('role');
+    if (roleParam && ['all', 'mis', 'eng'].includes(roleParam)) {
+      document.querySelector(`.lens-btn[data-role="${roleParam}"]`)?.click();
+    }
+    const projParam = params.get('project');
+    if (projParam) {
+      const target = FLAGSHIPS.find((f) => f.id === projParam);
+      if (target) openDrawer(target);
+    }
+  } catch { /* ignore */ }
+})();

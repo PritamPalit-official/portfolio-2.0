@@ -1194,3 +1194,307 @@ body[data-mode="daylight"] .metric-line {
     backdrop-filter: none !important;
   }
 }
+
+
+/* v2.2 Executive Refinements (#1-#10) */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0%;
+  z-index: 70;
+  background: linear-gradient(90deg, var(--sage), var(--accent));
+  pointer-events: none;
+  transition: width 0.08s linear;
+}
+
+.nav-links a.active {
+  color: var(--text);
+  position: relative;
+}
+
+.nav-links a.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background: var(--accent);
+}
+
+/* Raycast Specular Card Border Sheen */
+.flagship-card,
+.exp-item {
+  position: relative;
+  overflow: hidden;
+}
+
+.flagship-card::before,
+.exp-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(380px circle at var(--cmx, 50%) var(--cmy, 50%), rgba(231, 223, 209, 0.08), transparent 45%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.flagship-card:hover::before,
+.exp-item:hover::before {
+  opacity: 1;
+}
+
+/* Recruiter Role Lens */
+.role-lens-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.role-lens {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lens-btn {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.lens-btn.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+
+.lens-match-badge {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(134, 239, 172, 0.14);
+  color: var(--sage);
+  border: 1px solid rgba(134, 239, 172, 0.3);
+}
+
+/* Engineering Methodology 4-Pillar Strip */
+.method-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.method-card {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.method-num {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--sage);
+}
+
+.method-card h3 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.method-card p {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+/* Before / After Toggle inside Drawer */
+.ba-switch {
+  display: inline-flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  width: fit-content;
+}
+
+.ba-btn {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+.ba-btn.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Visual Preview Card inside Drawer */
+.preview-box {
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(128, 128, 128, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.preview-header {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.preview-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Production Code Vault */
+.code-vault-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.code-block-wrap {
+  position: relative;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(6, 8, 12, 0.85);
+  padding: 16px;
+  overflow-x: auto;
+}
+
+body[data-mode="daylight"] .code-block-wrap {
+  background: rgba(20, 22, 26, 0.94);
+}
+
+.code-block-wrap pre {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: #e5e7eb;
+}
+
+.copy-code-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+/* Stack Matrix */
+.stack-matrix {
+  padding: 20px 22px;
+  margin-bottom: 16px;
+}
+
+.matrix-head {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.matrix-table-wrap {
+  overflow-x: auto;
+}
+
+/* Global Timezone Pill */
+.tz-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--text);
+  margin-bottom: 18px;
+}
+
+.tz-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--sage);
+}
+
+.tz-meta {
+  color: var(--muted);
+}
+
+/* 3-Column Architectural Footer */
+.site-footer-grid {
+  margin-top: 72px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 28px;
+}
+
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer-title {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.footer-col p {
+  font-size: 0.84rem;
+  color: var(--muted);
+  max-width: 36ch;
+}
+
+.footer-col a {
+  text-decoration: none;
+  color: var(--text);
+  font-size: 0.84rem;
+  width: fit-content;
+}
+
+.footer-col a:hover {
+  color: var(--sage);
+}
+
+@media (max-width: 920px) {
+  .role-lens-wrap {
+    align-items: flex-start;
+  }
+  .method-grid,
+  .site-footer-grid {
+    grid-template-columns: 1fr;
+  }
+}

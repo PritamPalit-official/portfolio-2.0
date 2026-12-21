@@ -15,9 +15,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
 </head>
 <body>
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
   <!-- Subtle GLSL Liquid-Silk Ambient Canvas -->
   <canvas id="silk-canvas" aria-hidden="true"></canvas>
   <div class="grain-veil" aria-hidden="true"></div>
@@ -100,10 +101,49 @@
           <span class="section-kicker">01 · SELECTED WORK</span>
           <h2>Six Flagship Production Systems</h2>
         </div>
-        <p class="section-note">Each system ships automated validation, live cloud deployment, and executive telemetry. Select any card to inspect specifications.</p>
+        <div class="role-lens-wrap">
+          <div class="role-lens" id="role-lens" role="group" aria-label="Recruiter Role Lens">
+            <button class="lens-btn active" data-role="all" type="button">All Roles</button>
+            <button class="lens-btn" data-role="mis" type="button">BI &amp; MIS Analyst</button>
+            <button class="lens-btn" data-role="eng" type="button">Analytics Engineer</button>
+          </div>
+          <p class="section-note" id="role-note">Select a hiring lens to prioritize matching systems, or click any card to inspect specifications.</p>
+        </div>
       </div>
 
       <div id="flagships-grid" class="flagships-grid"></div>
+    </section>
+
+    <!-- ENGINEERING METHODOLOGY -->
+    <section id="methodology" class="section reveal">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">METHODOLOGY · HOW SYSTEMS ARE BUILT</span>
+          <h2>Four-Stage Analytical Engineering Standard</h2>
+        </div>
+      </div>
+      <div class="method-grid">
+        <div class="glass-panel method-card">
+          <span class="method-num">01</span>
+          <h3>Grain &amp; Null Audit</h3>
+          <p>Verify join keys, isolate fan-out traps, and enforce zero missing primary identifiers prior to modeling.</p>
+        </div>
+        <div class="glass-panel method-card">
+          <span class="method-num">02</span>
+          <h3>Idempotent SQL / M</h3>
+          <p>Partitioned BigQuery, DuckDB marts, and Power Query modules built for deterministic, repeatable refreshes.</p>
+        </div>
+        <div class="glass-panel method-card">
+          <span class="method-num">03</span>
+          <h3>Pytest &amp; dbt Contracts</h3>
+          <p>Automated reconciliation gates, control totals (Rules R1–R6), and unit suites catching silent drift.</p>
+        </div>
+        <div class="glass-panel method-card">
+          <span class="method-num">04</span>
+          <h3>Executive BI &amp; Decision</h3>
+          <p>Row-level secured Power BI (PL-300), Tableau LOD cockpits, and measurable operational ROI.</p>
+        </div>
+      </div>
     </section>
 
     <!-- EXPERIENCE & CREDENTIALS -->
@@ -183,6 +223,7 @@
           <button class="lab-tab active" data-tab="cuped" type="button">CUPED Variance Model</button>
           <button class="lab-tab" data-tab="alm" type="button">Banking NIM Sensitivity</button>
           <button class="lab-tab" data-tab="mis" type="button">Control-Total Close Gate</button>
+          <button class="lab-tab" data-tab="code" type="button">Production Code Vault</button>
         </div>
         <div id="lab-stage" class="lab-stage"></div>
       </div>
@@ -196,6 +237,24 @@
           <h2>All 64 Deployed Repositories</h2>
         </div>
         <p class="section-note">Select any core capability below to filter verified cloud deployments across your stack.</p>
+      </div>
+
+      <div class="glass-panel stack-matrix" id="stack-matrix">
+        <div class="matrix-head">VERIFIED IMPACT &amp; STACK MATRIX</div>
+        <div class="matrix-table-wrap">
+          <table class="gate-table">
+            <thead>
+              <tr><th>Core Capability</th><th>Primary Tooling</th><th>Verified Benchmark</th><th>Flagship Proof</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Cloud Warehousing</td><td>BigQuery · dbt-core · DuckDB</td><td>92.38% scan cut · 236k events/s</td><td>GA4 Clickstream Warehouse</td></tr>
+              <tr><td>Enterprise BI (PL-300)</td><td>Power BI TOM · DAX · Dynamic RLS</td><td>302.9k rows/s · 80 FDIC banks</td><td>Banking Treasury ALM Cockpit</td></tr>
+              <tr><td>Clinical &amp; Visual BI</td><td>Tableau Public Nested LODs</td><td>+18.56 pp bias exposed · $4.76M</td><td>Synthea Care-Gap Cockpit</td></tr>
+              <tr><td>Experimentation &amp; ML</td><td>Python · SciPy · CUPED · mSPRT</td><td>-48.8% variance · 44 pytest (90%)</td><td>A/B &amp; Uplift Platform</td></tr>
+              <tr><td>MIS &amp; Close Automation</td><td>Power Query M · OpenPyXL · FastAPI</td><td>18 files · Rules R1–R6 · 0.0 PVM</td><td>PowerQuery Control-Total Pack</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div class="glass-panel skill-strip" id="skill-strip" aria-label="Skill to Live Proof Filter">
@@ -238,9 +297,15 @@
             Available for <strong>Data Analyst</strong>, <strong>Business Analyst</strong>,
             <strong>Analytics Engineer</strong>, and <strong>MIS / BI Analyst</strong> roles in Bengaluru or Remote.
           </p>
+          <div class="tz-strip">
+            <span class="tz-dot"></span>
+            <span id="ist-clock">IST --:--</span>
+            <span class="tz-meta">Remote Overlap: IST · GMT · EST</span>
+          </div>
           <div class="contact-actions">
             <a class="btn-primary" href="./assets/Pritam_Palit_Resume.pdf" download="Pritam_Palit_Resume.pdf">Download Resume ↓</a>
             <button id="copy-email-btn" class="btn-outline" type="button">Copy pritampalit02@gmail.com</button>
+            <button id="copy-bundle-btn" class="btn-subtle" type="button">Copy Recruiter Bundle</button>
           </div>
           <div class="contact-links">
             <a href="https://github.com/PritamPalit-official" target="_blank" rel="noreferrer">GitHub ↗</a>
@@ -263,9 +328,24 @@
         </form>
       </div>
 
-      <footer class="site-footer">
-        <span>© 2026 PRITAM PALIT · PORTFOLIO 2.0 (OBSIDIAN &amp; ALABASTER SILK EDITION)</span>
-        <a href="https://pritampalit-official.github.io/" target="_blank" rel="noreferrer">3D Observatory 1.0 ↗</a>
+      <footer class="site-footer-grid">
+        <div class="footer-col">
+          <span class="footer-title">PORTFOLIO 2.0</span>
+          <p>Pritam Palit · Data Analyst, Analytics Engineer &amp; Microsoft PL-300 BI Architect based in Bengaluru, India.</p>
+        </div>
+        <div class="footer-col">
+          <span class="footer-title">SECTIONS</span>
+          <a href="#work">Selected Work</a>
+          <a href="#experience">Experience &amp; PL-300</a>
+          <a href="#systems">Interactive Architecture</a>
+          <a href="#archive">All 64 Repositories</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-title">EDITIONS &amp; PROFILES</span>
+          <a href="https://github.com/PritamPalit-official" target="_blank" rel="noreferrer">GitHub Profile ↗</a>
+          <a href="https://public.tableau.com/app/profile/pritam.palit/vizzes" target="_blank" rel="noreferrer">Tableau Public ↗</a>
+          <a href="https://pritampalit-official.github.io/" target="_blank" rel="noreferrer">3D Observatory 1.0 ↗</a>
+        </div>
       </footer>
     </section>
   </main>
@@ -280,7 +360,8 @@
     <div id="drawer-metric" class="drawer-metric"></div>
     <div class="drawer-tabs" role="tablist">
       <button class="drawer-tab active" data-dtab="overview" type="button">Overview</button>
-      <button class="drawer-tab" data-dtab="lineage" type="button">Lineage Diagram</button>
+      <button class="drawer-tab" data-dtab="preview" type="button">Visual Preview</button>
+      <button class="drawer-tab" data-dtab="lineage" type="button">Lineage</button>
       <button class="drawer-tab" data-dtab="benchmarks" type="button">Benchmarks</button>
     </div>
     <div id="drawer-body" class="drawer-body"></div>
@@ -304,6 +385,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=2"></script>
+  <script type="module" src="./app.js?v=3"></script>
 </body>
 </html>
