@@ -47,33 +47,45 @@ jobs:
           python3 -m pip install --quiet playwright
           python3 -m playwright install chromium
           python3 - <<'EOF'
-          import subprocess, time
+          import functools, http.server, threading, time
           from playwright.sync_api import sync_playwright
 
-          srv = subprocess.Popen(["python3", "-m", "http.server", "8765"])
-          time.sleep(1.2)
+          class PagesHandler(http.server.SimpleHTTPRequestHandler):
+              def translate_path(self, path):
+                  if path.startswith("/portfolio-2.0/"):
+                      path = path[len("/portfolio-2.0"):]
+                  elif path == "/portfolio-2.0":
+                      path = "/"
+                  return super().translate_path(path)
+              def log_message(self, *args):
+                  pass
+
+          srv = http.server.ThreadingHTTPServer(("127.0.0.1", 8765), PagesHandler)
+          t = threading.Thread(target=srv.serve_forever, daemon=True)
+          t.start()
+          time.sleep(0.5)
           errors = []
           try:
               with sync_playwright() as p:
                   browser = p.chromium.launch()
                   for url in [
-                      "http://127.0.0.1:8765/",
-                      "http://127.0.0.1:8765/?role=invalid&project=missing&mood=unknown",
-                      "http://127.0.0.1:8765/404.html"
+                      "http://127.0.0.1:8765/portfolio-2.0/",
+                      "http://127.0.0.1:8765/portfolio-2.0/?role=invalid&project=missing&mood=unknown",
+                      "http://127.0.0.1:8765/portfolio-2.0/404.html"
                   ]:
                       for w, h in [(1440, 900), (390, 844)]:
-                          if url != "http://127.0.0.1:8765/" and w == 390:
+                          if url != "http://127.0.0.1:8765/portfolio-2.0/" and w == 390:
                               continue
                           page = browser.new_page(viewport={"width": w, "height": h})
                           page.on("pageerror", lambda e: errors.append(f"pageerror({w}): {e}"))
                           page.on("console", lambda m: errors.append(f"console({w}): {m.text}") if m.type == "error" else None)
                           page.goto(url, wait_until="networkidle")
-                          if url == "http://127.0.0.1:8765/":
+                          if url.endswith("/portfolio-2.0/"):
                               assert page.locator(".flagship-card").count() == 6
                           page.close()
                   browser.close()
           finally:
-              srv.terminate()
+              srv.shutdown()
           assert not errors, f"Browser errors found: {errors}"
           print("PLAYWRIGHT_MULTI_VIEWPORT_OK")
           EOF
