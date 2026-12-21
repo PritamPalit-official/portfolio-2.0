@@ -1,6 +1,7 @@
 import { FLAGSHIPS } from './js/catalog_data.js';
 import { initExecutiveModules } from './js/executive_modules.js';
 import { renderLabSuite } from './js/labs_suite.js';
+import { initRecruiterTools } from './js/recruiter_tools.js';
 
 const srLive = document.getElementById('sr-live');
 function announce(msg) {
@@ -258,7 +259,7 @@ function updateUrlState(key, val) {
   } catch { /* ignore */ }
 }
 
-function buildLineageSvg(nodes) {
+function buildLineageSvg(nodes, activeStage = -1) {
   const boxW = 164;
   const boxH = 44;
   const coords = [
@@ -270,8 +271,9 @@ function buildLineageSvg(nodes) {
   const boxes = nodes
     .map((label, idx) => {
       const [x, y] = coords[idx] || [18, 22];
+      const cls = idx === activeStage ? 'class="lineage-step-active"' : '';
       return `
-        <rect x="${x}" y="${y}" width="${boxW}" height="${boxH}" rx="10" fill="rgba(128,128,128,0.1)" stroke="currentColor" stroke-opacity="0.28" />
+        <rect ${cls} x="${x}" y="${y}" width="${boxW}" height="${boxH}" rx="10" fill="rgba(128,128,128,0.1)" stroke="currentColor" stroke-opacity="0.28" />
         <text x="${x + 12}" y="${y + 17}" fill="currentColor" fill-opacity="0.55" font-size="8.5" font-family="JetBrains Mono, monospace">STAGE 0${idx + 1}</text>
         <text x="${x + 12}" y="${y + 33}" fill="currentColor" font-size="11" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">${label}</text>`;
     })
@@ -291,31 +293,61 @@ function buildLineageSvg(nodes) {
     </svg>`;
 }
 
+let drawerLens = 'exec';
+let lineageTimer = null;
+
 function renderDrawerBody() {
   if (!activeDrawerItem || !drawerBody) return;
+  clearInterval(lineageTimer);
   if (activeDrawerTab === 'overview') {
     drawerBody.innerHTML = `
-      <p>${activeDrawerItem.summary}</p>
-      <div class="ba-switch" role="group" aria-label="Before vs After Comparison">
-        <button class="ba-btn ${baState === 'after' ? 'active' : ''}" data-ba="after" type="button">After: Governed System</button>
-        <button class="ba-btn ${baState === 'before' ? 'active' : ''}" data-ba="before" type="button">Before: Raw Silo</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div class="ba-switch" role="group" aria-label="Before vs After Comparison">
+          <button class="ba-btn ${baState === 'after' ? 'active' : ''}" data-ba="after" type="button">After: Governed</button>
+          <button class="ba-btn ${baState === 'before' ? 'active' : ''}" data-ba="before" type="button">Before: Raw Silo</button>
+        </div>
+        <div class="ba-switch" role="group" aria-label="Story Lens">
+          <button class="ba-btn lens-mode-btn ${drawerLens === 'exec' ? 'active' : ''}" data-dl="exec" type="button">Business</button>
+          <button class="ba-btn lens-mode-btn ${drawerLens === 'tech' ? 'active' : ''}" data-dl="tech" type="button">Technical</button>
+        </div>
       </div>
+      <p>${drawerLens === 'exec' ? activeDrawerItem.summary : activeDrawerItem.decision}</p>
       <div class="bench-item">
         <span>${baState === 'after' ? 'GOVERNED ARCHITECTURE IMPACT' : 'BASELINE PAIN POINT'}</span>
         <strong>${baState === 'after' ? activeDrawerItem.after : activeDrawerItem.before}</strong>
-      </div>
-      <div class="bench-item">
-        <span>KEY ARCHITECTURAL DECISION</span>
-        <strong>${activeDrawerItem.decision}</strong>
       </div>`;
-    drawerBody.querySelectorAll('.ba-btn').forEach((b) => {
+    drawerBody.querySelectorAll('.ba-btn[data-ba]').forEach((b) => {
       b.addEventListener('click', () => {
         baState = b.dataset.ba;
         renderDrawerBody();
       });
     });
+    drawerBody.querySelectorAll('.lens-mode-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        drawerLens = b.dataset.dl;
+        renderDrawerBody();
+      });
+    });
   } else if (activeDrawerTab === 'preview') {
     drawerBody.innerHTML = `
+      <div class="preview-box">
+        <div class="preview-header">
+          <span>BEFORE / AFTER WIPE COMPARISON</span>
+          <span id="curtain-pct">50%</span>
+        </div>
+        <div class="curtain-box">
+          <div class="curtain-pane curtain-after">
+            <span style="font-family:var(--mono);font-size:0.65rem;color:var(--sage)">AFTER · GOVERNED SYSTEM</span>
+            <strong>${activeDrawerItem.after}</strong>
+          </div>
+          <div class="curtain-pane curtain-before" id="curtain-before-pane">
+            <span style="font-family:var(--mono);font-size:0.65rem;color:#fb7185">BEFORE · RAW SILO</span>
+            <strong>${activeDrawerItem.before}</strong>
+          </div>
+          <div class="curtain-divider" id="curtain-div"></div>
+        </div>
+        <input id="curtain-range" class="curtain-slider" type="range" min="10" max="90" value="50" aria-label="Compare Before vs After" />
+      </div>
       <div class="preview-box">
         <div class="preview-header">
           <span>${activeDrawerItem.previewTitle}</span>
@@ -332,12 +364,39 @@ function renderDrawerBody() {
             )
             .join('')}
         </div>
-      </div>
-      <p style="font-size:0.8rem">Launch the live Streamlit or Tableau Public workbook below for full interactive slicing.</p>`;
+      </div>`;
+    const cRange = document.getElementById('curtain-range');
+    cRange?.addEventListener('input', (e) => {
+      const v = parseInt(e.target.value, 10);
+      document.getElementById('curtain-pct').textContent = `${v}%`;
+      document.getElementById('curtain-before-pane').style.clipPath = `inset(0 ${100 - v}% 0 0)`;
+      document.getElementById('curtain-div').style.left = `${v}%`;
+    });
   } else if (activeDrawerTab === 'lineage') {
-    drawerBody.innerHTML = `
-      ${buildLineageSvg(activeDrawerItem.lineage)}
-      <p style="font-size:0.82rem">End-to-end deterministic flow from raw ingestion through governance validation to stakeholder delivery.</p>`;
+    let stage = 0;
+    const drawLin = () => {
+      drawerBody.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-family:var(--mono);font-size:0.7rem;color:var(--sage)">STAGE 0${stage + 1}: ${activeDrawerItem.lineage[stage]}</span>
+          <button id="play-lineage-btn" class="btn-outline btn-sm" type="button">Play Flow ▶</button>
+        </div>
+        ${buildLineageSvg(activeDrawerItem.lineage, stage)}
+        <p style="font-size:0.82rem">End-to-end deterministic flow from raw ingestion through governance validation to stakeholder delivery.</p>`;
+      document.getElementById('play-lineage-btn')?.addEventListener('click', () => {
+        clearInterval(lineageTimer);
+        stage = 0;
+        drawLin();
+        lineageTimer = setInterval(() => {
+          stage = (stage + 1) % activeDrawerItem.lineage.length;
+          if (activeDrawerTab !== 'lineage') {
+            clearInterval(lineageTimer);
+            return;
+          }
+          drawLin();
+        }, 900);
+      });
+    };
+    drawLin();
   } else {
     drawerBody.innerHTML = `
       <div class="bench-list">
@@ -356,6 +415,7 @@ function openDrawer(item) {
   activeDrawerTab = 'overview';
   baState = 'after';
   updateUrlState('project', item.id);
+  document.title = `${item.title} · Pritam Palit 2.0`;
   document.querySelectorAll('.drawer-tab').forEach((t) => t.classList.toggle('active', t.dataset.dtab === 'overview'));
   document.getElementById('drawer-pin').textContent = `${item.pin} · ${item.readTime}`;
   document.getElementById('drawer-title').textContent = item.title;
@@ -374,8 +434,10 @@ function openDrawer(item) {
 }
 
 function closeCaseDrawer() {
+  clearInterval(lineageTimer);
   drawer.classList.add('hidden');
   document.body.classList.remove('zen-dim');
+  document.title = 'Pritam Palit · Portfolio 2.0 — Data & BI Architect';
   updateUrlState('project', null);
 }
 
@@ -535,7 +597,9 @@ document.querySelectorAll('.lab-tab[data-tab]').forEach((btn) => {
   btn.addEventListener('click', () => {
     activeLabTab = btn.dataset.tab;
     document.querySelectorAll('.lab-tab[data-tab]').forEach((b) => b.classList.toggle('active', b === btn));
-    renderLabSuite(labStage, activeLabTab, formatMoney);
+    const runSwitch = () => renderLabSuite(labStage, activeLabTab, formatMoney);
+    if (document.startViewTransition) document.startViewTransition(runSwitch);
+    else runSwitch();
     window.triggerSilkWave?.();
   });
 });
@@ -563,7 +627,37 @@ function classifyRepo(name) {
   return 'ml';
 }
 
+let timelineMode = false;
+const timelineBtn = document.getElementById('toggle-timeline-btn');
+timelineBtn?.addEventListener('click', () => {
+  timelineMode = !timelineMode;
+  timelineBtn.textContent = timelineMode ? 'Grid View' : 'Timeline View';
+  renderArchive();
+});
+
 function renderArchive() {
+  if (timelineMode) {
+    archiveGrid.className = 'timeline-list';
+    const phases = [
+      { yr: '2024 · FOUNDATION & DATA HYGIENE', desc: 'Initial EDA notebooks, Olist e-commerce cleaning, SQL segmentation at HDFC Life, and Excel MIS templates.', count: '18 Projects' },
+      { yr: '2025 · BI GOVERNANCE & CLOUD APPS', desc: 'Microsoft PL-300 Star Schemas, DAX Calculation Groups, Dynamic RLS, Tableau nested LODs, and Streamlit deployments.', count: '26 Projects' },
+      { yr: '2026 · 21× PRODUCTION BREAKOUT', desc: 'BigQuery dbt-core marts (92.38% cut), CUPED/mSPRT causal engines, FastAPI, Docker & 64/64 cloud portals.', count: '20 Flagship Systems' },
+    ];
+    archiveCount.textContent = `Chronological Velocity · ${allRepos.length} repositories across 2024–2026`;
+    toggleArchiveBtn.style.display = 'none';
+    archiveGrid.innerHTML = phases
+      .map(
+        (p) => `
+      <div class="timeline-col">
+        <span class="timeline-year">${p.yr}</span>
+        <h4>${p.count}</h4>
+        <p style="font-size:0.84rem;color:var(--muted);margin-top:8px">${p.desc}</p>
+      </div>`
+      )
+      .join('');
+    return;
+  }
+  archiveGrid.className = 'archive-grid';
   const q = archiveSearch.value.trim().toLowerCase();
   const filtered = allRepos.filter((r) => {
     if (activeCat !== 'all' && classifyRepo(r.name) !== activeCat) return false;
@@ -716,6 +810,7 @@ contactForm?.addEventListener('submit', async (e) => {
 // 7. EXECUTIVE MODULES, ⌘K SPOTLIGHT, SCROLL-SPY & KEYBOARD NAVIGATION
 // -------------------------------------------------------------------------
 const { closeInfoModal, closeTourBar } = initExecutiveModules({ openDrawer, setSilkMood, announce });
+const { closeRecruiterModals, openJdModal } = initRecruiterTools({ getAllRepos: () => allRepos, openDrawer });
 
 const cmdkBackdrop = document.getElementById('cmdk-backdrop');
 const cmdkInput = document.getElementById('cmdk-input');
@@ -740,6 +835,11 @@ function closeCmdk() {
 function buildCmdkItems(q) {
   const query = q.trim().toLowerCase();
   const baseActions = [
+    { label: 'Match Any Job Description (JD-to-Portfolio Score)', tag: 'MATCHER', run: () => openJdModal() },
+    { label: 'Apply Circadian Time-of-Day Silk Mood', tag: 'MOOD', run: () => {
+      const hr = new Date().getHours();
+      setSilkMood(hr >= 7 && hr < 17 ? 'daylight' : hr >= 17 && hr < 21 ? 'slate' : 'obsidian');
+    }},
     { label: 'Theme: Switch Obsidian / Daylight / Midnight Slate', tag: 'MOOD', run: () => {
       const order = ['obsidian', 'daylight', 'slate'];
       setSilkMood(order[(order.indexOf(currentMood) + 1) % order.length]);
@@ -820,6 +920,7 @@ window.addEventListener('keydown', (e) => {
     closeCaseDrawer();
     closeInfoModal();
     closeTourBar();
+    closeRecruiterModals();
     return;
   }
 

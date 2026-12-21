@@ -1,3 +1,5 @@
+import { downloadLiveMisXlsx, renderFuzzyAndEtlLab, renderLiveSqlLab } from './frontier_labs.js';
+
 function buildCupedCurveSvg(rho) {
   const pts = [];
   for (let i = 0; i <= 10; i++) {
@@ -221,7 +223,10 @@ export function renderLabSuite(labStage, tab, formatMoneyFn) {
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
               <strong>${clean ? 'Control-Total Gate: 18/18 Regional Files Reconciled' : 'Control-Total Gate: Exceptions Flagged (15 Pass · 2 Fail · 1 Missing)'}</strong>
-              <button id="gate-toggle-btn" class="btn-outline btn-sm" type="button">${clean ? 'Simulate Close Defects' : 'Restore Clean Close'}</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button id="export-xlsx-btn" class="btn-primary btn-sm" type="button">Export Live .xlsx ↓</button>
+                <button id="gate-toggle-btn" class="btn-outline btn-sm" type="button">${clean ? 'Simulate Close Defects' : 'Restore Clean Close'}</button>
+              </div>
             </div>
             <table class="gate-table">
               <thead><tr><th>SourceFile</th><th>Ingestion Layout</th><th>Money Variance</th><th>Month Guard</th><th>Status</th></tr></thead>
@@ -254,6 +259,11 @@ export function renderLabSuite(labStage, tab, formatMoneyFn) {
             </div>
           </div>
         </div>`;
+      document.getElementById('export-xlsx-btn').addEventListener('click', () => {
+        const pVal = parseFloat(document.getElementById('pvm-p-in')?.value || -4);
+        const vVal = parseFloat(document.getElementById('pvm-v-in')?.value || -6);
+        downloadLiveMisXlsx(pVal, vVal);
+      });
       document.getElementById('gate-toggle-btn').addEventListener('click', () => drawMis(!clean));
       document.getElementById('qc-drift-btn').addEventListener('click', () => {
         qcDrift = !qcDrift;
@@ -340,6 +350,10 @@ export function renderLabSuite(labStage, tab, formatMoneyFn) {
       reader.readAsText(f);
     });
     auditCsv(SAMPLES.hdfc, 'HDFC_Policies.csv');
+  } else if (tab === 'livesql') {
+    renderLiveSqlLab(labStage);
+  } else if (tab === 'etl') {
+    renderFuzzyAndEtlLab(labStage);
   } else {
     const SNIPPETS = {
       bigquery: {

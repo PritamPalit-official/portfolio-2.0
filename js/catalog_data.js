@@ -289,6 +289,7 @@ export const DATASET_PROVENANCE = [
 ];
 
 export const CHANGELOG_ITEMS = [
+  ['v2.4 · Frontier Interactive', 'Added pure-JS Live SQL Engine + Auto-Visualizer, Fuzzy Entity Resolution, ETL Row-Trace, Risk Cutoff Optimizer, client-side .xlsx binary export, Before/After Split Curtain, Animated Lineage Walkthrough, JD-to-Portfolio Matcher, QR Card, .vcf/.ics downloads & Archive Velocity Timeline.'],
   ['v2.3 · Executive Complete', 'Added 50-point architectural suite: CSV Quality Auditor, DAX Context Debugger, SQL Fan-Out Simulator, Power & PVM Calculators, Cohort Heatmap, Westgard QC, Star Schema ERD, Guided Tour, Resume Teardown, Shortlist Tray, PWA offline mode, JSON-LD & CI sync.'],
   ['v2.2 · Recruiter Intelligence', 'Added Role Lens URL deep-linking (?role=mis / ?role=eng), Before/After toggles, Visual Preview tabs, Production Code Vault, Methodology strip, Stack Matrix, and Bengaluru IST clock.'],
   ['v2.1 · Editorial Polish', 'Added 4-stage SVG Data-Lineage diagrams, live hairline SVG charts, Skill-to-Proof filter, bespoke Obsidian OG card, and minimalist ⌘K Spotlight.'],

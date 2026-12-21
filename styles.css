@@ -1908,3 +1908,105 @@ body.zen-dim .container {
     transform: none !important;
   }
 }
+
+
+/* v2.4 Frontier Interactive Suite Styles */
+.sql-box {
+  width: 100%;
+  min-height: 88px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-hover);
+  background: rgba(6, 8, 12, 0.72);
+  color: #e5e7eb;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+body[data-mode="daylight"] .sql-box {
+  background: rgba(20, 22, 26, 0.92);
+}
+
+/* Interactive Split-Curtain Wipe inside Drawer */
+.curtain-box {
+  position: relative;
+  height: 112px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  user-select: none;
+}
+
+.curtain-pane {
+  position: absolute;
+  inset: 0;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.8rem;
+}
+
+.curtain-after {
+  background: rgba(134, 239, 172, 0.08);
+  color: var(--text);
+}
+
+.curtain-before {
+  background: rgba(251, 113, 133, 0.14);
+  color: #fecdd3;
+  clip-path: inset(0 50% 0 0);
+}
+
+.curtain-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.curtain-slider {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+/* Lineage Stage Highlight during Walkthrough */
+.lineage-step-active {
+  stroke: var(--sage) !important;
+  stroke-opacity: 1 !important;
+  stroke-width: 2 !important;
+}
+
+/* Archive Chronological Velocity Timeline */
+.timeline-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.timeline-col {
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.timeline-year {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--sage);
+  margin-bottom: 10px;
+  display: block;
+}
+
+@media (max-width: 920px) {
+  .timeline-list {
+    grid-template-columns: 1fr;
+  }
+}

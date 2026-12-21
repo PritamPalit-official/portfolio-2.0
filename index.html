@@ -57,7 +57,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=7" />
+  <link rel="stylesheet" href="./styles.css?v=8" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -122,6 +122,7 @@
       <div class="hero-cta">
         <a class="btn-primary" href="#work">Explore Selected Work ↓</a>
         <a class="btn-outline" href="#systems">Inspect System Models</a>
+        <button id="open-jd-btn" class="btn-outline" type="button">Match Any JD ⚡</button>
         <button id="start-tour-btn" class="btn-subtle" type="button">60s Guided Tour ▶</button>
         <a class="btn-ghost" href="./assets/Pritam_Palit_Resume.pdf" target="_blank" rel="noreferrer">View Resume ↗</a>
       </div>
@@ -299,8 +300,10 @@
         <div class="lab-tabs" role="tablist">
           <button class="lab-tab active" data-tab="cuped" type="button">CUPED &amp; Power Planner</button>
           <button class="lab-tab" data-tab="alm" type="button">NIM &amp; DAX Context</button>
+          <button class="lab-tab" data-tab="livesql" type="button">Live SQL + Chart</button>
           <button class="lab-tab" data-tab="sql" type="button">SQL Plan &amp; Fan-Out</button>
           <button class="lab-tab" data-tab="mis" type="button">Close, PVM &amp; Cohort QC</button>
+          <button class="lab-tab" data-tab="etl" type="button">Fuzzy, ETL &amp; Cutoff</button>
           <button class="lab-tab" data-tab="csv" type="button">Drop CSV Auditor</button>
           <button class="lab-tab" data-tab="schema" type="button">ERD &amp; Code Vault</button>
         </div>
@@ -380,7 +383,11 @@
         </div>
         <div class="archive-meta">
           <span id="archive-count">Showing 12 of 64 applications</span>
-          <button id="toggle-archive-btn" class="btn-outline btn-sm" type="button">View All 64</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <span id="github-pulse-text" style="color:var(--sage);font-size:0.7rem">Live Pulse · 64/64 cloud portals active</span>
+            <button id="toggle-timeline-btn" class="btn-subtle" type="button">Timeline View</button>
+            <button id="toggle-archive-btn" class="btn-outline btn-sm" type="button">View All 64</button>
+          </div>
         </div>
       </div>
 
@@ -407,6 +414,9 @@
             <button id="copy-email-btn" class="btn-outline" type="button">Copy pritampalit02@gmail.com</button>
             <button id="copy-bundle-btn" class="btn-subtle" type="button">Copy Recruiter Bundle</button>
             <button id="copy-ats-btn" class="btn-subtle" type="button">Copy ATS Plain-Text</button>
+            <button id="download-vcf-btn" class="btn-subtle" type="button">Save .vcf Contact</button>
+            <button id="download-ics-btn" class="btn-subtle" type="button">Book .ics Slot</button>
+            <button id="open-qr-btn" class="btn-subtle" type="button">QR Card</button>
           </div>
           <div class="contact-links">
             <a href="https://github.com/PritamPalit-official" target="_blank" rel="noreferrer">GitHub ↗</a>
@@ -437,9 +447,9 @@
 
       <footer class="site-footer-grid">
         <div class="footer-col">
-          <span class="footer-title">PORTFOLIO 2.0 · v2.3</span>
+          <span class="footer-title">PORTFOLIO 2.0 · v2.4</span>
           <p>Pritam Palit · Data Analyst, Analytics Engineer &amp; Microsoft PL-300 BI Architect based in Bengaluru, India.</p>
-          <button id="open-changelog-btn" class="btn-subtle" style="width:fit-content;margin-top:4px" type="button">Release Notes (v2.0 → v2.3)</button>
+          <button id="open-changelog-btn" class="btn-subtle" style="width:fit-content;margin-top:4px" type="button">Release Notes (v2.0 → v2.4)</button>
         </div>
         <div class="footer-col">
           <span class="footer-title">SECTIONS</span>
@@ -532,6 +542,37 @@
     <a href="./assets/Pritam_Palit_Resume.pdf" download="Pritam_Palit_Resume.pdf">Resume</a>
   </nav>
 
-  <script type="module" src="./app.js?v=7"></script>
+  <!-- JD-to-Portfolio Matcher Modal -->
+  <div id="jd-modal" class="cmdk-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="jd-modal-title">
+    <div class="glass-panel info-modal-card">
+      <div class="drawer-head">
+        <span class="section-kicker">CLIENT-SIDE JD-TO-PORTFOLIO MATCHER</span>
+        <button id="close-jd-btn" class="close-btn" type="button" aria-label="Close JD Matcher">✕</button>
+      </div>
+      <h3 id="jd-modal-title">Paste Any Job Description</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-outline btn-sm jd-sample-btn" data-jd="mis" type="button">Sample: Senior Power BI / MIS</button>
+        <button class="btn-outline btn-sm jd-sample-btn" data-jd="eng" type="button">Sample: Analytics Engineer (BigQuery + dbt)</button>
+      </div>
+      <textarea id="jd-input" class="sql-box" rows="4" placeholder="Paste job requirements here (SQL, Power BI, DAX, BigQuery, dbt, CUPED, Python)..."></textarea>
+      <button id="run-jd-btn" class="btn-primary btn-sm" style="width:fit-content" type="button">Score Portfolio Fit ▶</button>
+      <div id="jd-results"></div>
+    </div>
+  </div>
+
+  <!-- QR Business Card Modal -->
+  <div id="qr-modal" class="cmdk-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="glass-panel info-modal-card" style="width:min(380px,100%);text-align:center;align-items:center">
+      <div class="drawer-head" style="width:100%">
+        <span class="section-kicker">MOBILE SHARE</span>
+        <button id="close-qr-btn" class="close-btn" type="button" aria-label="Close QR Modal">✕</button>
+      </div>
+      <h3 id="qr-modal-title">Pritam Palit · Portfolio 2.0</h3>
+      <div id="qr-svg-wrap"></div>
+      <p>https://pritampalit-official.github.io/portfolio-2.0/</p>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js?v=8"></script>
 </body>
 </html>
