@@ -1,0 +1,12 @@
+{
+  "checked_at": "2026-12-21T09:58:00Z",
+  "infra_cost_inr_per_year": 0,
+  "endpoints": {
+    "ga4": { "status": "200 OK", "tests": "16/16 dbt Tests" },
+    "synthea": { "status": "200 OK", "tests": "Pydantic v2 Verified" },
+    "banking": { "status": "200 OK", "tests": "TOM & RLS Synced" },
+    "abkit": { "status": "200 OK", "tests": "44 Pytest (90%)" },
+    "misclose": { "status": "200 OK", "tests": "0.0-Residual PVM" },
+    "pqpack": { "status": "200 OK", "tests": "Rules R1-R6 Gate" }
+  }
+}

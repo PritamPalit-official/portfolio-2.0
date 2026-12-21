@@ -11,14 +11,61 @@
   <meta property="og:url" content="https://pritampalit-official.github.io/portfolio-2.0/" />
   <meta property="og:image" content="https://pritampalit-official.github.io/portfolio-2.0/assets/og_preview.png" />
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#07080b" />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "Pritam Palit · Portfolio 2.0",
+          "url": "https://pritampalit-official.github.io/portfolio-2.0/"
+        },
+        {
+          "@type": "Person",
+          "name": "Pritam Palit",
+          "jobTitle": "Data Analyst, Analytics Engineer & Microsoft PL-300 BI Architect",
+          "url": "https://pritampalit-official.github.io/portfolio-2.0/",
+          "email": "mailto:pritampalit02@gmail.com",
+          "address": { "@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN" },
+          "alumniOf": { "@type": "CollegeOrUniversity", "name": "JIS College of Engineering" },
+          "hasCredential": "Microsoft Certified: Power BI Data Analyst Associate (PL-300)",
+          "sameAs": [
+            "https://github.com/PritamPalit-official",
+            "https://www.linkedin.com/in/pritam-palit-77b2071b4/",
+            "https://public.tableau.com/app/profile/pritam.palit/vizzes"
+          ]
+        },
+        {
+          "@type": "ItemList",
+          "name": "Selected Flagship Systems",
+          "itemListElement": [
+            { "@type": "SoftwareSourceCode", "position": 1, "name": "GA4 Clickstream & Funnel Warehouse", "codeRepository": "https://github.com/PritamPalit-official/ga4-dbt-clickstream-warehouse" },
+            { "@type": "SoftwareSourceCode", "position": 2, "name": "Synthea Patient Care-Gap Clinical Cockpit", "codeRepository": "https://github.com/PritamPalit-official/synthea-care-gap-clinical-cockpit" },
+            { "@type": "SoftwareSourceCode", "position": 3, "name": "Banking Treasury NIM, ALM & RLS Cockpit", "codeRepository": "https://github.com/PritamPalit-official/banking-nim-alm-rls-cockpit" },
+            { "@type": "SoftwareSourceCode", "position": 4, "name": "A/B Test, CUPED & Uplift Analytics Platform", "codeRepository": "https://github.com/PritamPalit-official/ab-uplift-toolkit" },
+            { "@type": "SoftwareSourceCode", "position": 5, "name": "Automated Monthly MIS Close & Audit API", "codeRepository": "https://github.com/PritamPalit-official/automated-mis-reconciliation-engine" },
+            { "@type": "SoftwareSourceCode", "position": 6, "name": "PowerQuery Control-Total MIS Pack", "codeRepository": "https://github.com/PritamPalit-official/powerquery-control-total-mis-pack" }
+          ]
+        }
+      ]
+    }
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=3" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div id="sr-live" class="sr-only" aria-live="polite"></div>
   <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+  <div id="cursor-halo" class="cursor-halo" aria-hidden="true"></div>
+  <div id="glossary-tip" class="glossary-tip glass-panel hidden" role="tooltip"></div>
+
   <!-- Subtle GLSL Liquid-Silk Ambient Canvas -->
   <canvas id="silk-canvas" aria-hidden="true"></canvas>
   <div class="grain-veil" aria-hidden="true"></div>
@@ -34,21 +81,24 @@
         <a href="#work">Work</a>
         <a href="#experience">Experience</a>
         <a href="#systems">Architecture</a>
+        <a href="#governance">Governance</a>
         <a href="#archive">Archive (64)</a>
         <a href="#contact">Contact</a>
       </nav>
       <div class="nav-actions">
-        <button id="open-cmdk-btn" class="btn-subtle" type="button" title="Quick Command Spotlight (Ctrl+K)">Search <kbd>⌘K</kbd></button>
-        <button id="theme-mode-btn" class="btn-subtle" type="button" title="Switch Obsidian / Daylight Silk">
-          <span class="mode-dot"></span>
-          <span id="theme-mode-label">Daylight</span>
-        </button>
+        <button id="open-cmdk-btn" class="btn-subtle" type="button" title="Command Spotlight (Ctrl+K)">Search <kbd>⌘K</kbd></button>
+        <div class="mood-pills" role="group" aria-label="Silk Atmosphere Mood">
+          <button class="mood-btn active" data-mood="obsidian" title="Obsidian Gold Silk" type="button"></button>
+          <button class="mood-btn" data-mood="daylight" title="Daylight Sage Silk" type="button"></button>
+          <button class="mood-btn" data-mood="slate" title="Midnight Slate Silk" type="button"></button>
+        </div>
+        <button id="open-cv-btn" class="btn-subtle" type="button">CV</button>
         <a class="btn-primary btn-sm" href="./assets/Pritam_Palit_Resume.pdf" download="Pritam_Palit_Resume.pdf">Resume ↓</a>
       </div>
     </div>
   </header>
 
-  <main class="container">
+  <main id="main-content" class="container">
     <!-- HERO -->
     <section id="hero" class="hero reveal">
       <div class="eyebrow">
@@ -57,24 +107,26 @@
       </div>
 
       <h1 class="hero-title">
-        Designing analytical systems<br />
-        of <em>quiet precision.</em>
+        <span class="clip-line">Designing analytical systems</span>
+        <span class="clip-line">of <em>quiet precision.</em></span>
       </h1>
 
       <p class="hero-subtitle">
         I'm <strong>Pritam Palit</strong> — Data Analyst, Analytics Engineer, and Microsoft
         <strong>PL-300</strong> BI Architect (Ex-<strong>HDFC Life</strong> &amp; <strong>Coding Ninjas</strong>).
-        I replace fragmented spreadsheets with governed SQL warehouses, causal experimentation frameworks,
-        and executive BI platforms.
+        I replace fragile spreadsheets with <span class="gloss-term" data-term="TOM">semantic Star Schemas</span>,
+        <span class="gloss-term" data-term="CUPED">CUPED</span> / <span class="gloss-term" data-term="mSPRT">mSPRT</span> experimentation,
+        and <span class="gloss-term" data-term="PVM">zero-residual PVM</span> executive MIS.
       </p>
 
       <div class="hero-cta">
         <a class="btn-primary" href="#work">Explore Selected Work ↓</a>
         <a class="btn-outline" href="#systems">Inspect System Models</a>
+        <button id="start-tour-btn" class="btn-subtle" type="button">60s Guided Tour ▶</button>
         <a class="btn-ghost" href="./assets/Pritam_Palit_Resume.pdf" target="_blank" rel="noreferrer">View Resume ↗</a>
       </div>
 
-      <div class="kpi-strip glass-panel">
+      <div class="kpi-strip glass-panel tabular">
         <div class="kpi-cell">
           <span class="kpi-num">64 / 64</span>
           <span class="kpi-label">LIVE CLOUD APPS</span>
@@ -102,12 +154,34 @@
           <h2>Six Flagship Production Systems</h2>
         </div>
         <div class="role-lens-wrap">
-          <div class="role-lens" id="role-lens" role="group" aria-label="Recruiter Role Lens">
-            <button class="lens-btn active" data-role="all" type="button">All Roles</button>
-            <button class="lens-btn" data-role="mis" type="button">BI &amp; MIS Analyst</button>
-            <button class="lens-btn" data-role="eng" type="button">Analytics Engineer</button>
+          <div class="toolbar-cluster">
+            <div class="role-lens" id="role-lens" role="group" aria-label="Recruiter Role Lens">
+              <button class="lens-btn active" data-role="all" type="button">All Roles</button>
+              <button class="lens-btn" data-role="mis" type="button">BI &amp; MIS Analyst</button>
+              <button class="lens-btn" data-role="eng" type="button">Analytics Engineer</button>
+            </div>
+            <div class="role-lens" id="currency-pills" role="group" aria-label="Currency Format">
+              <button class="curr-btn active" data-curr="usd" type="button">USD $</button>
+              <button class="curr-btn" data-curr="inr" type="button">INR ₹</button>
+              <button class="curr-btn" data-curr="gbp" type="button">GBP £</button>
+            </div>
           </div>
-          <p class="section-note" id="role-note">Select a hiring lens to prioritize matching systems, or click any card to inspect specifications.</p>
+          <div class="role-lens" id="domain-lens" role="group" aria-label="Industry Domain Filter">
+            <button class="dom-btn active" data-dom="all" type="button">All Domains</button>
+            <button class="dom-btn" data-dom="bfsi" type="button">BFSI</button>
+            <button class="dom-btn" data-dom="healthcare" type="button">Healthcare</button>
+            <button class="dom-btn" data-dom="ecommerce" type="button">E-Commerce</button>
+            <button class="dom-btn" data-dom="growth" type="button">Growth</button>
+          </div>
+          <p class="section-note" id="role-note">Press keys 1–6 to inspect any flagship, or star cards to build a hiring shortlist.</p>
+        </div>
+      </div>
+
+      <div id="shortlist-bar" class="glass-panel shortlist-bar hidden">
+        <span id="shortlist-summary">0 systems shortlisted</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="copy-shortlist-btn" class="btn-primary btn-sm" type="button">Copy Shortlist Summary</button>
+          <button id="clear-shortlist-btn" class="btn-subtle" type="button">Clear</button>
         </div>
       </div>
 
@@ -161,6 +235,9 @@
             <span class="cred-badge">MICROSOFT PL-300</span>
             <h3>Power BI Data Analyst Associate</h3>
             <p>Verified expertise in semantic Star Schemas, DAX Calculation Groups, Tabular Object Model (TOM), Dynamic RLS, and Power Query M.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+              <button id="open-creds-btn" class="btn-outline btn-sm" type="button">Credentials Vault ↗</button>
+            </div>
             <div class="cred-links">
               <a href="https://public.tableau.com/app/profile/pritam.palit/vizzes" target="_blank" rel="noreferrer">Tableau Public ↗</a>
               <a href="https://github.com/PritamPalit-official" target="_blank" rel="noreferrer">GitHub ↗</a>
@@ -215,17 +292,40 @@
           <span class="section-kicker">03 · INTERACTIVE ARCHITECTURE</span>
           <h2>Inspect the Underlying Models</h2>
         </div>
-        <p class="section-note">Evaluate live statistical sensitivity, banking ALM rate shocks, and multi-file reconciliation gates directly below.</p>
+        <p class="section-note">Stress-test statistical power, DAX context, SQL execution plans, CSV audits, PVM bridges &amp; Star Schema ERDs below.</p>
+      </div>
+
+      <div class="glass-panel lab-shell tabular">
+        <div class="lab-tabs" role="tablist">
+          <button class="lab-tab active" data-tab="cuped" type="button">CUPED &amp; Power Planner</button>
+          <button class="lab-tab" data-tab="alm" type="button">NIM &amp; DAX Context</button>
+          <button class="lab-tab" data-tab="sql" type="button">SQL Plan &amp; Fan-Out</button>
+          <button class="lab-tab" data-tab="mis" type="button">Close, PVM &amp; Cohort QC</button>
+          <button class="lab-tab" data-tab="csv" type="button">Drop CSV Auditor</button>
+          <button class="lab-tab" data-tab="schema" type="button">ERD &amp; Code Vault</button>
+        </div>
+        <div id="lab-stage" class="lab-stage"></div>
+      </div>
+    </section>
+
+    <!-- GOVERNANCE, PROVENANCE & INTERVIEW FAQ -->
+    <section id="governance" class="section reveal">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">04 · GOVERNANCE, PROVENANCE &amp; INTERVIEW Q&amp;A</span>
+          <h2>Trust, Standards &amp; Engineering Depth</h2>
+        </div>
       </div>
 
       <div class="glass-panel lab-shell">
         <div class="lab-tabs" role="tablist">
-          <button class="lab-tab active" data-tab="cuped" type="button">CUPED Variance Model</button>
-          <button class="lab-tab" data-tab="alm" type="button">Banking NIM Sensitivity</button>
-          <button class="lab-tab" data-tab="mis" type="button">Control-Total Close Gate</button>
-          <button class="lab-tab" data-tab="code" type="button">Production Code Vault</button>
+          <button class="gov-tab lab-tab active" data-gov="notebook" type="button">Notebook vs. Production</button>
+          <button class="gov-tab lab-tab" data-gov="topology" type="button">₹0/yr Cloud Topology</button>
+          <button class="gov-tab lab-tab" data-gov="provenance" type="button">Dataset Provenance</button>
+          <button class="gov-tab lab-tab" data-gov="kpi" type="button">Semantic KPI Dictionary</button>
+          <button class="gov-tab lab-tab" data-gov="qa" type="button">Interview Q&amp;A (6)</button>
         </div>
-        <div id="lab-stage" class="lab-stage"></div>
+        <div id="governance-stage"></div>
       </div>
     </section>
 
@@ -233,13 +333,13 @@
     <section id="archive" class="section reveal">
       <div class="section-head">
         <div>
-          <span class="section-kicker">04 · SKILL-TO-PROOF &amp; COMPLETE INDEX</span>
+          <span class="section-kicker">05 · SKILL-TO-PROOF &amp; COMPLETE INDEX</span>
           <h2>All 64 Deployed Repositories</h2>
         </div>
         <p class="section-note">Select any core capability below to filter verified cloud deployments across your stack.</p>
       </div>
 
-      <div class="glass-panel stack-matrix" id="stack-matrix">
+      <div class="glass-panel stack-matrix tabular" id="stack-matrix">
         <div class="matrix-head">VERIFIED IMPACT &amp; STACK MATRIX</div>
         <div class="matrix-table-wrap">
           <table class="gate-table">
@@ -291,21 +391,22 @@
     <section id="contact" class="section reveal">
       <div class="contact-layout">
         <div class="glass-panel contact-info">
-          <span class="section-kicker">05 · DIRECT INQUIRY</span>
+          <span class="section-kicker">06 · DIRECT INQUIRY</span>
           <h2>Let's build reliable data products.</h2>
           <p>
             Available for <strong>Data Analyst</strong>, <strong>Business Analyst</strong>,
             <strong>Analytics Engineer</strong>, and <strong>MIS / BI Analyst</strong> roles in Bengaluru or Remote.
           </p>
-          <div class="tz-strip">
+          <div class="tz-strip tabular">
             <span class="tz-dot"></span>
             <span id="ist-clock">IST --:--</span>
-            <span class="tz-meta">Remote Overlap: IST · GMT · EST</span>
+            <span class="tz-meta">Overlap: IST · GMT · EST</span>
           </div>
           <div class="contact-actions">
             <a class="btn-primary" href="./assets/Pritam_Palit_Resume.pdf" download="Pritam_Palit_Resume.pdf">Download Resume ↓</a>
             <button id="copy-email-btn" class="btn-outline" type="button">Copy pritampalit02@gmail.com</button>
             <button id="copy-bundle-btn" class="btn-subtle" type="button">Copy Recruiter Bundle</button>
+            <button id="copy-ats-btn" class="btn-subtle" type="button">Copy ATS Plain-Text</button>
           </div>
           <div class="contact-links">
             <a href="https://github.com/PritamPalit-official" target="_blank" rel="noreferrer">GitHub ↗</a>
@@ -314,8 +415,14 @@
           </div>
         </div>
 
-        <form id="contact-form" class="glass-panel contact-form">
+        <form id="contact-form" class="glass-panel contact-form" novalidate>
           <div class="form-kicker">SEND A MESSAGE</div>
+          <div class="preset-row">
+            <button class="btn-subtle preset-msg-btn" data-msg="Hi Pritam, we'd love to schedule a 30-min technical screening for a Data / MIS Analyst role." type="button">Schedule Screening</button>
+            <button class="btn-subtle preset-msg-btn" data-msg="Hi Pritam, could you walk us through your Power BI (PL-300) RLS & BigQuery dbt architecture?" type="button">Walkthrough BI / SQL</button>
+            <button class="btn-subtle preset-msg-btn" data-msg="Hi Pritam, reaching out regarding a full-time Analytics Engineer / Data Analyst opening." type="button">Full-Time Role</button>
+          </div>
+          <input type="text" name="_gotcha" class="sr-only" tabindex="-1" autocomplete="off" />
           <input type="text" name="name" placeholder="Your Name" required />
           <input type="email" name="email" placeholder="Work Email" required />
           <input type="text" name="company" placeholder="Company &amp; Role (Optional)" />
@@ -330,61 +437,101 @@
 
       <footer class="site-footer-grid">
         <div class="footer-col">
-          <span class="footer-title">PORTFOLIO 2.0</span>
+          <span class="footer-title">PORTFOLIO 2.0 · v2.3</span>
           <p>Pritam Palit · Data Analyst, Analytics Engineer &amp; Microsoft PL-300 BI Architect based in Bengaluru, India.</p>
+          <button id="open-changelog-btn" class="btn-subtle" style="width:fit-content;margin-top:4px" type="button">Release Notes (v2.0 → v2.3)</button>
         </div>
         <div class="footer-col">
           <span class="footer-title">SECTIONS</span>
           <a href="#work">Selected Work</a>
           <a href="#experience">Experience &amp; PL-300</a>
           <a href="#systems">Interactive Architecture</a>
+          <a href="#governance">Governance &amp; FAQ</a>
           <a href="#archive">All 64 Repositories</a>
         </div>
         <div class="footer-col">
-          <span class="footer-title">EDITIONS &amp; PROFILES</span>
+          <span class="footer-title">EDITIONS &amp; TRACKS</span>
+          <a href="./mis/">BI &amp; MIS Track ↗</a>
+          <a href="./analytics-engineering/">Analytics Eng Track ↗</a>
           <a href="https://github.com/PritamPalit-official" target="_blank" rel="noreferrer">GitHub Profile ↗</a>
-          <a href="https://public.tableau.com/app/profile/pritam.palit/vizzes" target="_blank" rel="noreferrer">Tableau Public ↗</a>
           <a href="https://pritampalit-official.github.io/" target="_blank" rel="noreferrer">3D Observatory 1.0 ↗</a>
         </div>
       </footer>
     </section>
   </main>
 
+  <!-- Guided Tour Floating Bar -->
+  <aside id="tour-bar" class="glass-panel tour-bar hidden" aria-label="Guided Recruiter Tour">
+    <strong id="tour-title">Step 1/4</strong>
+    <p id="tour-body"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button id="tour-exit-btn" class="btn-subtle" type="button">Exit</button>
+      <button id="tour-next-btn" class="btn-primary btn-sm" type="button">Next Stop →</button>
+    </div>
+  </aside>
+
   <!-- Slide-Over Case Study Drawer -->
   <aside id="case-drawer" class="glass-panel drawer hidden" aria-label="System Case Study">
     <div class="drawer-head">
       <span id="drawer-pin" class="section-kicker">PIN 01</span>
-      <button id="close-drawer-btn" class="close-btn" type="button" aria-label="Close Case Study">✕</button>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button id="drawer-share-btn" class="btn-subtle" type="button">Copy Link</button>
+        <button id="drawer-print-btn" class="btn-subtle" type="button">Print Spec</button>
+        <button id="close-drawer-btn" class="close-btn" type="button" aria-label="Close Case Study">✕</button>
+      </div>
     </div>
     <h3 id="drawer-title">Project Title</h3>
-    <div id="drawer-metric" class="drawer-metric"></div>
+    <div id="drawer-metric" class="drawer-metric tabular"></div>
     <div class="drawer-tabs" role="tablist">
       <button class="drawer-tab active" data-dtab="overview" type="button">Overview</button>
       <button class="drawer-tab" data-dtab="preview" type="button">Visual Preview</button>
       <button class="drawer-tab" data-dtab="lineage" type="button">Lineage</button>
-      <button class="drawer-tab" data-dtab="benchmarks" type="button">Benchmarks</button>
+      <button class="drawer-tab" data-dtab="benchmarks" type="button">ADRs &amp; Tests</button>
     </div>
     <div id="drawer-body" class="drawer-body"></div>
     <div id="drawer-stack" class="tag-row"></div>
     <div id="drawer-links" class="drawer-links"></div>
   </aside>
 
+  <!-- Reusable Editorial Modal (CV / Credentials / Changelog) -->
+  <div id="info-modal" class="cmdk-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div class="glass-panel info-modal-card">
+      <div class="drawer-head">
+        <span id="info-modal-kicker" class="section-kicker">DETAILS</span>
+        <button id="close-info-btn" class="close-btn" type="button" aria-label="Close Modal">✕</button>
+      </div>
+      <h3 id="info-modal-title">Modal Title</h3>
+      <div id="info-modal-body" class="drawer-body"></div>
+    </div>
+  </div>
+
   <!-- Minimalist Linear-Style Command Spotlight (Ctrl/Cmd + K) -->
   <div id="cmdk-backdrop" class="cmdk-backdrop hidden" role="dialog" aria-modal="true" aria-label="Quick Command Spotlight">
     <div class="glass-panel cmdk-panel">
       <div class="cmdk-head">
-        <input id="cmdk-input" type="text" placeholder="Jump to case study, filter 64 apps, switch theme, or copy email..." autocomplete="off" />
+        <input id="cmdk-input" type="text" placeholder="Search 64 apps, jump sections, toggle Compact / High-Contrast, or copy email..." autocomplete="off" />
         <button id="close-cmdk-btn" class="close-btn" type="button" aria-label="Close Spotlight">✕</button>
       </div>
       <div id="cmdk-results" class="cmdk-results"></div>
       <div class="cmdk-foot">
         <span>↑↓ Navigate</span>
-        <span>↵ Open</span>
-        <span>Esc Close</span>
+        <span>↵ Run</span>
+        <span>1–6 Open Flagship</span>
+        <span>T Theme</span>
+        <span>J/K Scroll</span>
       </div>
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=5"></script>
+  <!-- Mobile Frosted Thumb Bar (< 768px only) -->
+  <nav class="mobile-thumb-bar glass-panel" aria-label="Mobile Quick Navigation">
+    <a href="#work">Work</a>
+    <a href="#systems">Lab</a>
+    <a href="#archive">64 Apps</a>
+    <button id="mob-cmdk-btn" type="button">Search</button>
+    <a href="./assets/Pritam_Palit_Resume.pdf" download="Pritam_Palit_Resume.pdf">Resume</a>
+  </nav>
+
+  <script type="module" src="./app.js?v=6"></script>
 </body>
 </html>

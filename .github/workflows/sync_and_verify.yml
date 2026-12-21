@@ -1,0 +1,59 @@
+name: Sync Catalog & Integrity CI
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 4 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify_and_sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify JSON & Asset Integrity
+        run: |
+          python3 - <<'EOF'
+          import json, pathlib
+          repos = json.loads(pathlib.Path("data/repos_catalog.json").read_text(encoding="utf-8"))
+          health = json.loads(pathlib.Path("data/health_status.json").read_text(encoding="utf-8"))
+          assert len(repos) >= 60, f"Unexpected repo count: {len(repos)}"
+          assert len(health["endpoints"]) == 6
+          for p in ["index.html", "styles.css", "app.js", "404.html", "manifest.json", "sw.js", "assets/Pritam_Palit_Resume.pdf", "assets/og_preview.png"]:
+              assert pathlib.Path(p).exists(), f"Missing required file: {p}"
+          print(f"CI_INTEGRITY_OK: {len(repos)} repos & all core assets verified.")
+          EOF
+
+      - name: Refresh Live Catalog from GitHub API (Weekly Schedule)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'EOF'
+          import json, subprocess, pathlib
+          raw = subprocess.check_output(
+              ["gh", "api", "users/PritamPalit-official/repos?per_page=100&sort=updated"],
+              text=True,
+          )
+          items = json.loads(raw)
+          cleaned = [
+              {
+                  "name": r["name"],
+                  "description": r.get("description") or "",
+                  "url": r["html_url"],
+                  "homepageUrl": r.get("homepage") or "",
+              }
+              for r in items
+              if not r.get("fork")
+          ]
+          if len(cleaned) >= 60:
+              pathlib.Path("data/repos_catalog.json").write_text(json.dumps(cleaned, indent=2), encoding="utf-8")
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet || (git add data/repos_catalog.json && git commit -m "chore: weekly catalog sync" && git push)

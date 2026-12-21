@@ -1,0 +1,16 @@
+{
+  "name": "Pritam Palit · Portfolio 2.0",
+  "short_name": "Pritam 2.0",
+  "description": "Obsidian & Daylight Silk portfolio of Pritam Palit — 64 live Data Analytics, SQL/dbt, Power BI PL-300 & Causal ML systems.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#07080b",
+  "theme_color": "#07080b",
+  "icons": [
+    {
+      "src": "./assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
