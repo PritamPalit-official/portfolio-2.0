@@ -28,7 +28,7 @@ jobs:
               "index.html", "styles.css", "app.js",
               "js/catalog_data.js", "js/labs_suite.js", "js/frontier_labs.js",
               "js/nextgen_labs.js", "js/executive_modules.js", "js/recruiter_tools.js",
-              "js/frontier_showcase.js", "404.html", "manifest.json", "sw.js",
+              "js/frontier_showcase.js", "js/kinetic_atelier.js", "404.html", "manifest.json", "sw.js",
               "assets/Pritam_Palit_Resume.pdf", "assets/og_preview.png",
               "assets/og_mis.png", "assets/og_eng.png"
           ]

@@ -64,17 +64,22 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400..700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=10" />
+  <link rel="stylesheet" href="./styles.css?v=11" />
 </head>
 <body>
+  <div id="atelier-veil" class="atelier-veil" aria-hidden="true"></div>
   <a class="skip-link" href="#main-content">Skip to content</a>
   <div id="sr-live" class="sr-only" aria-live="polite"></div>
   <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
   <div id="cursor-halo" class="cursor-halo" aria-hidden="true"></div>
+  <div id="cursor-core" class="cursor-core" aria-hidden="true"></div>
+  <div id="cursor-tag" class="cursor-tag" aria-hidden="true"></div>
   <div id="glossary-tip" class="glossary-tip glass-panel hidden" role="tooltip"></div>
 
-  <!-- Subtle GLSL Liquid-Silk Ambient Canvas -->
+  <!-- Subtle GLSL Liquid-Silk Ambient Canvas + Architectural Grid + Light Orbs -->
   <canvas id="silk-canvas" aria-hidden="true"></canvas>
+  <div class="architect-grid" aria-hidden="true"></div>
+  <div class="atelier-aura" aria-hidden="true"></div>
   <div class="grain-veil" aria-hidden="true"></div>
 
   <!-- Minimalist Floating Navigation -->
@@ -111,48 +116,87 @@
   <main id="main-content" class="container">
     <!-- HERO -->
     <section id="hero" class="hero reveal">
-      <div class="eyebrow">
-        <span class="status-pulse"></span>
-        <span>PORTFOLIO 2.0 · BENGALURU, IN · OPEN FOR DATA &amp; BI ROLES</span>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="status-pulse"></span>
+            <span>PORTFOLIO 2.0 · BENGALURU, IN · OPEN FOR DATA &amp; BI ROLES</span>
+          </div>
+
+          <h1 class="hero-title">
+            <span class="clip-line">Designing analytical systems</span>
+            <span class="clip-line">of <em class="hero-shimmer">quiet precision.</em></span>
+          </h1>
+
+          <p class="hero-subtitle">
+            I'm <strong>Pritam Palit</strong> — Data Analyst, Analytics Engineer, and Microsoft
+            <strong>PL-300</strong> BI Architect (Ex-<strong>HDFC Life</strong> &amp; <strong>Coding Ninjas</strong>).
+            I replace fragile spreadsheets with <span class="gloss-term" data-term="TOM">semantic Star Schemas</span>,
+            <span class="gloss-term" data-term="CUPED">CUPED</span> / <span class="gloss-term" data-term="mSPRT">mSPRT</span> experimentation,
+            and <span class="gloss-term" data-term="PVM">zero-residual PVM</span> executive MIS.
+          </p>
+
+          <div class="hero-cta">
+            <a class="btn-primary beam-border" href="#work">Explore Selected Work ↓</a>
+            <a class="btn-outline" href="#systems">Inspect System Models</a>
+            <button id="open-jd-btn" class="btn-outline" type="button">Match Any JD ⚡</button>
+            <button id="start-tour-btn" class="btn-subtle" type="button">60s Guided Tour ▶</button>
+            <a class="btn-ghost" href="./assets/Pritam_Palit_Resume.pdf" target="_blank" rel="noreferrer">View Resume ↗</a>
+          </div>
+        </div>
+
+        <aside class="hero-sculpture glass-panel beam-border reticle-corners" aria-label="Interactive 3D Star Schema Model">
+          <div class="sculpture-head">
+            <span>STAR SCHEMA TELEMETRY</span>
+            <span id="hero-mood-label" class="sculpture-mood">OBSIDIAN GOLD</span>
+          </div>
+          <canvas id="hero-prism-canvas" data-cursor="DRAG" width="380" height="330" aria-label="Interactive 3D Star Schema Polyhedron"></canvas>
+          <div class="sculpture-foot">
+            <span><span class="status-pulse"></span> 9 SEMANTIC NODES LIVE</span>
+            <span>DRAG TO ROTATE 3D ↻</span>
+          </div>
+        </aside>
       </div>
 
-      <h1 class="hero-title">
-        <span class="clip-line">Designing analytical systems</span>
-        <span class="clip-line">of <em>quiet precision.</em></span>
-      </h1>
-
-      <p class="hero-subtitle">
-        I'm <strong>Pritam Palit</strong> — Data Analyst, Analytics Engineer, and Microsoft
-        <strong>PL-300</strong> BI Architect (Ex-<strong>HDFC Life</strong> &amp; <strong>Coding Ninjas</strong>).
-        I replace fragile spreadsheets with <span class="gloss-term" data-term="TOM">semantic Star Schemas</span>,
-        <span class="gloss-term" data-term="CUPED">CUPED</span> / <span class="gloss-term" data-term="mSPRT">mSPRT</span> experimentation,
-        and <span class="gloss-term" data-term="PVM">zero-residual PVM</span> executive MIS.
-      </p>
-
-      <div class="hero-cta">
-        <a class="btn-primary" href="#work">Explore Selected Work ↓</a>
-        <a class="btn-outline" href="#systems">Inspect System Models</a>
-        <button id="open-jd-btn" class="btn-outline" type="button">Match Any JD ⚡</button>
-        <button id="start-tour-btn" class="btn-subtle" type="button">60s Guided Tour ▶</button>
-        <a class="btn-ghost" href="./assets/Pritam_Palit_Resume.pdf" target="_blank" rel="noreferrer">View Resume ↗</a>
-      </div>
-
-      <div class="kpi-strip glass-panel tabular">
+      <div class="kpi-strip glass-panel beam-border tabular">
         <div class="kpi-cell">
-          <span class="kpi-num">64 / 64</span>
+          <span class="kpi-num" data-target="64" data-suffix=" / 64">64 / 64</span>
           <span class="kpi-label">LIVE CLOUD APPS</span>
+          <span class="kpi-spark"><i style="width:100%"></i></span>
         </div>
         <div class="kpi-cell">
-          <span class="kpi-num">92.38%</span>
+          <span class="kpi-num" data-target="92.38" data-dec="2" data-suffix="%">92.38%</span>
           <span class="kpi-label">BIGQUERY PRUNING CUT</span>
+          <span class="kpi-spark"><i style="width:92%"></i></span>
         </div>
         <div class="kpi-cell">
-          <span class="kpi-num">30%</span>
+          <span class="kpi-num" data-target="30" data-suffix="%">30%</span>
           <span class="kpi-label">MIS REPORTING TAT SAVED</span>
+          <span class="kpi-spark"><i style="width:68%"></i></span>
         </div>
         <div class="kpi-cell">
-          <span class="kpi-num">445+</span>
+          <span class="kpi-num" data-target="445" data-suffix="+">445+</span>
           <span class="kpi-label">ANNUAL CONTRIBUTIONS</span>
+          <span class="kpi-spark"><i style="width:86%"></i></span>
+        </div>
+      </div>
+
+      <div class="atelier-ticker glass-panel" aria-label="Verified System Telemetry Strip">
+        <div class="ticker-track tabular">
+          <span>BIGQUERY -92.38% SCAN COST</span><i>◆</i>
+          <span>236,000 EVENTS/SEC TELEMETRY</span><i>◆</i>
+          <span>PL-300 DYNAMIC RLS · 80 FDIC BANKS</span><i>◆</i>
+          <span>44 / 44 PYTEST DETERMINISTIC SUITE</span><i>◆</i>
+          <span>0.00 PVM RECONCILIATION RESIDUAL</span><i>◆</i>
+          <span>+18.56 PP HEALTHCARE BIAS EXPOSED</span><i>◆</i>
+          <span>64 / 64 DEPLOYED CLOUD PORTALS</span><i>◆</i>
+          <span>BIGQUERY -92.38% SCAN COST</span><i>◆</i>
+          <span>236,000 EVENTS/SEC TELEMETRY</span><i>◆</i>
+          <span>PL-300 DYNAMIC RLS · 80 FDIC BANKS</span><i>◆</i>
+          <span>44 / 44 PYTEST DETERMINISTIC SUITE</span><i>◆</i>
+          <span>0.00 PVM RECONCILIATION RESIDUAL</span><i>◆</i>
+          <span>+18.56 PP HEALTHCARE BIAS EXPOSED</span><i>◆</i>
+          <span>64 / 64 DEPLOYED CLOUD PORTALS</span><i>◆</i>
         </div>
       </div>
     </section>
@@ -242,7 +286,7 @@
 
       <div class="exp-layout">
         <div class="exp-aside">
-          <div class="glass-panel credential-card">
+          <div class="glass-panel credential-card beam-border">
             <span class="cred-badge">MICROSOFT PL-300</span>
             <h3>Power BI Data Analyst Associate</h3>
             <p>Verified expertise in semantic Star Schemas, DAX Calculation Groups, Tabular Object Model (TOM), Dynamic RLS, and Power Query M.</p>
@@ -307,7 +351,35 @@
         <p class="section-note">Stress-test statistical power, DAX context, SQL execution plans, CSV audits, PVM bridges &amp; Star Schema ERDs below.</p>
       </div>
 
-      <div class="glass-panel lab-shell tabular">
+      <!-- Visible Atelier Command Showcase Strip -->
+      <div class="spotlight-deck" aria-label="Atelier Interactive Showcase">
+        <button id="spot-deck-btn" class="glass-panel spotlight-tile" data-cursor="OPEN" type="button">
+          <div class="spot-top"><span>01 · DECK MODE</span><kbd>P</kbd></div>
+          <strong>Boardroom Slide Deck</strong>
+          <p>6 executive slides with talking points &amp; key ADRs.</p>
+          <div class="spot-viz viz-bars"><span></span><span></span><span></span><span></span></div>
+        </button>
+        <button id="spot-wb-btn" class="glass-panel spotlight-tile" data-cursor="SKETCH" type="button">
+          <div class="spot-top"><span>02 · CANVAS</span><span>PNG ↓</span></div>
+          <strong>Schema Whiteboard</strong>
+          <p>Sketch Star Schemas, drop dimension boxes &amp; export PNG.</p>
+          <div class="spot-viz viz-nodes"><i></i><i></i><i></i></div>
+        </button>
+        <button id="spot-chal-btn" class="glass-panel spotlight-tile" data-cursor="SOLVE" type="button">
+          <div class="spot-top"><span>03 · CHALLENGE</span><span>3 TASKS</span></div>
+          <strong>5-Min SQL &amp; DAX Drill</strong>
+          <p>Debug 1:N join fan-out, 7D windows &amp; PL-300 ALL filters.</p>
+          <div class="spot-viz viz-pulse"><span>QUALIFY · DAX · 1:N</span></div>
+        </button>
+        <button id="spot-priv-btn" class="glass-panel spotlight-tile" data-cursor="AUDIT" type="button">
+          <div class="spot-top"><span>04 · VERIFIED</span><span>0 COOKIES</span></div>
+          <strong>Privacy &amp; Speed Audit</strong>
+          <p>Live IndexedDB benchmark &amp; strict zero-tracker CSP proof.</p>
+          <div class="spot-viz viz-shield"><span class="status-pulse"></span><span>0 TRACKERS · CSP OK</span></div>
+        </button>
+      </div>
+
+      <div class="glass-panel lab-shell reticle-corners tabular">
         <div class="lab-tabs" role="tablist">
           <button class="lab-tab active" data-tab="cuped" type="button">CUPED &amp; Power Planner</button>
           <button class="lab-tab" data-tab="alm" type="button">NIM &amp; DAX Context</button>
@@ -649,6 +721,33 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=10"></script>
+  <!-- Right-Edge Kinetic Chapter Rail (>1280px) -->
+  <nav id="chapter-rail" class="chapter-rail" aria-label="Section Chapter Progress">
+    <button class="chapter-dot active" data-target="hero" data-label="00 Hero" type="button" title="Hero"></button>
+    <button class="chapter-dot" data-target="work" data-label="01 Work" type="button" title="Selected Work"></button>
+    <button class="chapter-dot" data-target="methodology" data-label="Method" type="button" title="Methodology"></button>
+    <button class="chapter-dot" data-target="experience" data-label="02 Pedigree" type="button" title="Experience"></button>
+    <button class="chapter-dot" data-target="systems" data-label="03 Lab" type="button" title="Architecture Lab"></button>
+    <button class="chapter-dot" data-target="governance" data-label="04 Govern" type="button" title="Governance"></button>
+    <button class="chapter-dot" data-target="archive" data-label="05 Index" type="button" title="Archive (64)"></button>
+    <button class="chapter-dot" data-target="contact" data-label="06 Inquiry" type="button" title="Contact"></button>
+  </nav>
+
+  <!-- Floating Bottom-Left Atelier Quick Dock -->
+  <div id="atelier-fab" class="atelier-fab" aria-label="Atelier Quick Controls">
+    <div class="fab-menu glass-panel">
+      <button id="fab-mood" class="btn-subtle" type="button" title="Cycle Silk Theme (T)">Theme (T)</button>
+      <button id="fab-deck" class="btn-subtle" type="button" title="Boardroom Deck (P)">Deck (P)</button>
+      <button id="fab-wb" class="btn-subtle" type="button" title="Architecture Whiteboard">Whiteboard</button>
+      <button id="fab-cmdk" class="btn-subtle" type="button" title="Spotlight Search (⌘K)">⌘K Search</button>
+      <button id="fab-top" class="btn-subtle" type="button" title="Back to Top">Top ↑</button>
+    </div>
+    <button id="atelier-fab-toggle" class="glass-panel fab-trigger" type="button" aria-expanded="false">
+      <span class="status-pulse"></span>
+      <span>Atelier</span>
+    </button>
+  </div>
+
+  <script type="module" src="./app.js?v=11"></script>
 </body>
 </html>

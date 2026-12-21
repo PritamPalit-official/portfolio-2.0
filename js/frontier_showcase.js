@@ -143,13 +143,19 @@ export function initFrontierShowcase({ announce, getAllRepos, openDrawer }) {
         ambFilter.connect(ambGain);
         ambGain.connect(ambCtx.destination);
         ambOn = true;
-        if (btn) btn.textContent = 'Ambient: ON';
+        if (btn) {
+          btn.classList.add('ambient-live');
+          btn.innerHTML = '<span class="eq-bars"><i></i><i></i><i></i><i></i></span>Ambient: ON';
+        }
       } catch { /* ignore */ }
     } else {
       ambCtx?.close().catch(() => {});
       ambCtx = null;
       ambOn = false;
-      if (btn) btn.textContent = 'Ambient: OFF';
+      if (btn) {
+        btn.classList.remove('ambient-live');
+        btn.textContent = 'Ambient: OFF';
+      }
     }
   }
 

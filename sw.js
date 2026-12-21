@@ -1,16 +1,17 @@
-const CACHE = 'pritam-portfolio-2-v28';
+const CACHE = 'pritam-portfolio-2-v29';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=10',
-  './app.js?v=10',
+  './styles.css?v=11',
+  './app.js?v=11',
   './js/catalog_data.js',
-  './js/labs_suite.js?v=10',
+  './js/labs_suite.js?v=11',
   './js/frontier_labs.js',
-  './js/nextgen_labs.js?v=10',
+  './js/nextgen_labs.js?v=11',
   './js/executive_modules.js',
   './js/recruiter_tools.js',
-  './js/frontier_showcase.js',
+  './js/frontier_showcase.js?v=11',
+  './js/kinetic_atelier.js?v=11',
   './data/repos_catalog.json',
   './data/health_status.json',
   './assets/favicon.svg',

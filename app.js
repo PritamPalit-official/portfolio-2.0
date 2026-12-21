@@ -1,8 +1,9 @@
 import { FLAGSHIPS } from './js/catalog_data.js';
 import { initExecutiveModules } from './js/executive_modules.js';
-import { renderLabSuite } from './js/labs_suite.js?v=10';
+import { renderLabSuite } from './js/labs_suite.js?v=11';
 import { initRecruiterTools } from './js/recruiter_tools.js';
-import { initFrontierShowcase } from './js/frontier_showcase.js';
+import { initFrontierShowcase } from './js/frontier_showcase.js?v=11';
+import { initKineticAtelier } from './js/kinetic_atelier.js?v=11';
 
 const srLive = document.getElementById('sr-live');
 function announce(msg) {
@@ -75,27 +76,30 @@ let currentMood = 'obsidian';
       vec2 drift = (uMouse - 0.5) * 0.14;
       float ripple = sin(length(st) * 7.0 - uTime * 2.5) * uImpulse * 0.06;
 
-      float q = fbm(st * 1.35 + vec2(uTime * 0.035, -uTime * 0.025) + drift + ripple);
-      float r = fbm(st * 1.85 + q * 1.6 + vec2(-uTime * 0.02, uTime * 0.03));
-      float silk = smoothstep(0.22, 0.86, r);
+      float q = fbm(st * 1.35 + vec2(uTime * 0.055, -uTime * 0.038) + drift + ripple);
+      float r = fbm(st * 1.95 + q * 1.85 + vec2(-uTime * 0.03, uTime * 0.042));
+      float silk = smoothstep(0.18, 0.88, r);
+      float crest = pow(silk, 2.4) * smoothstep(0.42, 0.95, q);
 
-      vec3 darkBase = vec3(0.027, 0.031, 0.043);
-      vec3 darkSlate = vec3(0.068, 0.088, 0.118);
-      vec3 darkWarm = vec3(0.145, 0.132, 0.105);
-      vec3 darkCol = mix(darkBase, darkSlate, silk);
-      darkCol = mix(darkCol, darkWarm, smoothstep(0.58, 0.95, q) * 0.42);
+      vec3 darkBase = vec3(0.024, 0.028, 0.040);
+      vec3 darkSlate = vec3(0.075, 0.112, 0.162);
+      vec3 darkWarm = vec3(0.240, 0.212, 0.158);
+      vec3 darkSage = vec3(0.085, 0.220, 0.165);
+      vec3 darkCol = mix(darkBase, darkSlate, silk * 0.92);
+      darkCol = mix(darkCol, darkWarm, smoothstep(0.48, 0.94, q) * 0.56);
+      darkCol += darkSage * crest * 0.55;
 
-      vec3 slateBase = vec3(0.027, 0.043, 0.078);
-      vec3 slateMid = vec3(0.062, 0.110, 0.185);
-      vec3 slateGlow = vec3(0.120, 0.180, 0.280);
-      vec3 slateCol = mix(slateBase, slateMid, silk);
-      slateCol = mix(slateCol, slateGlow, smoothstep(0.55, 0.95, q) * 0.4);
+      vec3 slateBase = vec3(0.025, 0.042, 0.082);
+      vec3 slateMid = vec3(0.085, 0.160, 0.275);
+      vec3 slateGlow = vec3(0.180, 0.290, 0.440);
+      vec3 slateCol = mix(slateBase, slateMid, silk * 0.95);
+      slateCol = mix(slateCol, slateGlow, smoothstep(0.48, 0.94, q) * 0.54);
 
-      vec3 lightBase = vec3(0.961, 0.949, 0.925);
-      vec3 lightSage = vec3(0.885, 0.915, 0.898);
-      vec3 lightSand = vec3(0.935, 0.905, 0.858);
-      vec3 lightCol = mix(lightBase, lightSage, silk * 0.75);
-      lightCol = mix(lightCol, lightSand, smoothstep(0.55, 0.95, q) * 0.55);
+      vec3 lightBase = vec3(0.962, 0.950, 0.925);
+      vec3 lightSage = vec3(0.840, 0.905, 0.875);
+      vec3 lightSand = vec3(0.935, 0.885, 0.815);
+      vec3 lightCol = mix(lightBase, lightSage, silk * 0.88);
+      lightCol = mix(lightCol, lightSand, smoothstep(0.48, 0.94, q) * 0.68);
 
       vec3 moodDark = mix(darkCol, slateCol, uSlate);
       vec3 finalCol = mix(moodDark, lightCol, uLight);
@@ -182,7 +186,7 @@ let currentMood = 'obsidian';
   requestAnimationFrame(render);
 })();
 
-function setSilkMood(mood) {
+function setSilkMood(mood, sourceEl) {
   currentMood = mood;
   delete document.body.dataset.mode;
   delete document.body.dataset.mood;
@@ -190,6 +194,7 @@ function setSilkMood(mood) {
   if (mood === 'slate' || mood === 'oled') document.body.dataset.mood = mood;
   document.querySelectorAll('.mood-btn').forEach((b) => b.classList.toggle('active', b.dataset.mood === mood));
   window.setSilkMoodUniforms?.(mood);
+  window.triggerMoodVisual?.(mood, sourceEl || document.querySelector(`.mood-btn[data-mood="${mood}"]`));
   announce(`Switched theme to ${mood}`);
 }
 
@@ -287,9 +292,9 @@ function buildLineageSvg(nodes, activeStage = -1) {
           <path d="M0,0 L6,3 L0,6 Z" fill="#86efac" />
         </marker>
       </defs>
-      <path d="M182,44 L214,44" stroke="#86efac" stroke-width="1.5" marker-end="url(#arrow-head)" />
-      <path d="M300,66 L300,122" stroke="#86efac" stroke-width="1.5" marker-end="url(#arrow-head)" />
-      <path d="M218,148 L186,148" stroke="#86efac" stroke-width="1.5" marker-end="url(#arrow-head)" />
+      <path class="lineage-flow-pipe" d="M182,44 L214,44" stroke="#86efac" stroke-width="1.6" marker-end="url(#arrow-head)" />
+      <path class="lineage-flow-pipe" d="M300,66 L300,122" stroke="#86efac" stroke-width="1.6" marker-end="url(#arrow-head)" />
+      <path class="lineage-flow-pipe" d="M218,148 L186,148" stroke="#86efac" stroke-width="1.6" marker-end="url(#arrow-head)" />
       ${boxes}
     </svg>`;
 }
@@ -494,6 +499,15 @@ document.getElementById('clear-shortlist-btn')?.addEventListener('click', () => 
   renderFlagships();
 });
 
+const CARD_SPARKS = {
+  ga4: { glyph: '<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><path d="M6 9v4h8V9M10 13v4"/>', pts: '0,24 22,22 44,17 66,18 88,11 110,8 132,4', label: 'SCAN PRUNING -92.38%' },
+  synthea: { glyph: '<path d="M2 10h4l2-5 3 10 2-5h5"/>', pts: '0,22 22,20 44,14 66,15 88,9 110,6 132,5', label: 'GAP RECOVERY +18.56PP' },
+  treasury: { glyph: '<path d="M3 16h14M4 13V8M8 13V6M12 13V9M16 13V5"/>', pts: '0,20 22,17 44,19 66,12 88,10 110,7 132,4', label: 'EVE / NIM RLS SYNC' },
+  abtest: { glyph: '<path d="M2 16C6 16 7 4 10 4s4 12 8 12"/>', pts: '0,24 22,23 44,19 66,14 88,10 110,6 132,3', label: 'VARIANCE CUT -48.8%' },
+  misclose: { glyph: '<circle cx="10" cy="10" r="6"/><path d="M7.5 10l1.8 1.8L13 8"/>', pts: '0,20 22,16 44,13 66,9 88,7 110,5 132,5', label: 'CLOSE TAT -30% · 0 ERR' },
+  pqpack: { glyph: '<path d="M4 5h12v10H4zM4 9h12M9 5v10"/>', pts: '0,23 22,18 44,15 66,11 88,9 110,6 132,4', label: 'RULES R1–R6 · 0.0 PVM' },
+};
+
 function renderFlagships() {
   const filtered = FLAGSHIPS.filter((f) => activeDomain === 'all' || f.domain === activeDomain);
   const ordered = [...filtered].sort((a, b) => {
@@ -502,14 +516,16 @@ function renderFlagships() {
   });
 
   flagshipsGrid.innerHTML = ordered
-    .map((f) => {
+    .map((f, idx) => {
       const isMatch = activeRole !== 'all' && f.roles.includes(activeRole);
       const isStar = shortlist.has(f.id);
       const health = healthEndpoints[f.id]?.status || '200 OK';
+      const viz = CARD_SPARKS[f.id] || CARD_SPARKS.ga4;
       return `
-      <article class="glass-panel flagship-card" data-id="${f.id}">
+      <article class="glass-panel flagship-card reticle-corners" data-id="${f.id}" data-cursor="INSPECT" style="--stagger:${idx * 65}ms">
+        <span class="card-laser" aria-hidden="true"></span>
         <div class="card-top">
-          <span>${f.pin}</span>
+          <span class="card-pin-wrap"><svg class="card-sigil" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">${viz.glyph}</svg>${f.pin}</span>
           <div class="card-meta-badges">
             <span>${f.readTime}</span>
             ${isMatch ? '<span class="lens-match-badge">PRIORITY MATCH</span>' : ''}
@@ -518,6 +534,12 @@ function renderFlagships() {
         </div>
         <h3>${f.title}</h3>
         <div class="metric-line tabular">${getMetricLine(f)}</div>
+        <div class="card-telemetry" aria-hidden="true">
+          <svg class="card-spark-svg" viewBox="0 0 132 28" preserveAspectRatio="none">
+            <polyline fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" points="${viz.pts}" />
+          </svg>
+          <span>${viz.label}</span>
+        </div>
         <p>${f.summary}</p>
         <div class="tag-row">
           <span class="tag"><span class="health-dot"></span> ${health}</span>
@@ -525,7 +547,7 @@ function renderFlagships() {
           ${f.stack.slice(0, 3).map((s) => `<span class="tag">${s}</span>`).join('')}
         </div>
         <div class="card-foot">
-          <span>Read Specification</span>
+          <span class="inspect-cta">Inspect Architecture <i class="cta-arrow">→</i></span>
           ${f.links.streamlit ? `<a class="btn-outline btn-sm" href="${itemLink(f)}" target="_blank" rel="noreferrer">Live App ↗</a>` : ''}
         </div>
       </article>`;
@@ -889,6 +911,15 @@ const { openDeck, openWhiteboard, openCopilot, syncCopilotNote, runIdbAndPrivacy
   getAllRepos: () => allRepos,
   openDrawer,
 });
+initKineticAtelier({
+  openDeck,
+  openWhiteboard,
+  openCmdk: () => openCmdk(),
+  cycleMood: () => {
+    const order = ['obsidian', 'daylight', 'slate', 'oled'];
+    setSilkMood(order[(order.indexOf(currentMood) + 1) % order.length]);
+  },
+});
 
 document.getElementById('followup-preset-btn')?.addEventListener('click', () => {
   const ta = document.querySelector('#contact-form textarea[name="message"]');
@@ -1098,6 +1129,8 @@ const spyObserver = new IntersectionObserver(
       const sIdx = SECTIONS.indexOf(id);
       if (sIdx !== -1) secCursor = sIdx;
       navAnchors.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#${id}`));
+      window.syncNavIndicator?.();
+      window.syncChapterRail?.(id);
       window.triggerSilkWave?.();
     });
   },
