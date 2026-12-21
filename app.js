@@ -1,6 +1,6 @@
 import { FLAGSHIPS } from './js/catalog_data.js';
 import { initExecutiveModules } from './js/executive_modules.js';
-import { renderLabSuite } from './js/labs_suite.js';
+import { renderLabSuite } from './js/labs_suite.js?v=10';
 import { initRecruiterTools } from './js/recruiter_tools.js';
 import { initFrontierShowcase } from './js/frontier_showcase.js';
 

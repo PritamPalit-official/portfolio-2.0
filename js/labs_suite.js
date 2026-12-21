@@ -1,5 +1,5 @@
 import { downloadLiveMisXlsx, renderFuzzyAndEtlLab, renderLiveSqlLab } from './frontier_labs.js';
-import { inspectParquetMetadata, renderChallengeLab, renderMonteCarloAndTornado } from './nextgen_labs.js';
+import { inspectParquetMetadata, renderChallengeLab, renderMonteCarloAndTornado } from './nextgen_labs.js?v=10';
 
 function buildCupedCurveSvg(rho) {
   const pts = [];

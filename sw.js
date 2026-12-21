@@ -1,13 +1,13 @@
-const CACHE = 'pritam-portfolio-2-v27';
+const CACHE = 'pritam-portfolio-2-v28';
 const ASSETS = [
   './',
   './index.html',
   './styles.css?v=10',
-  './app.js?v=9',
+  './app.js?v=10',
   './js/catalog_data.js',
-  './js/labs_suite.js',
+  './js/labs_suite.js?v=10',
   './js/frontier_labs.js',
-  './js/nextgen_labs.js',
+  './js/nextgen_labs.js?v=10',
   './js/executive_modules.js',
   './js/recruiter_tools.js',
   './js/frontier_showcase.js',
