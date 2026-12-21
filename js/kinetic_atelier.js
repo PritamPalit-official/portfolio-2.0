@@ -241,7 +241,7 @@ export function initKineticAtelier({ openDeck, openWhiteboard, openCmdk, cycleMo
         ctx.fillStyle = p.node.core || p.node.accent ? `rgba(${sage}, ${depthAlpha})` : `rgba(${gold}, ${depthAlpha})`;
         ctx.fill();
 
-        ctx.font = `${p.node.core ? '600 9.5px' : '500 9px'} JetBrains Mono, monospace`;
+        ctx.font = `${p.node.core ? '600 9.5px' : '500 9px'} IBM Plex Mono, monospace`;
         ctx.fillStyle = txtCol;
         ctx.globalAlpha = Math.max(0.42, depthAlpha);
         ctx.fillText(p.node.id, p.sx + r + 6, p.sy + 3);
@@ -398,16 +398,7 @@ export function initKineticAtelier({ openDeck, openWhiteboard, openCmdk, cycleMo
         card.style.setProperty('--cmy', `${(e.clientY - r.top).toFixed(1)}px`);
       }
 
-      // Magnetic button pull
-      const mag = e.target.closest?.('.hero-cta .btn-primary, .hero-cta .btn-outline, #atelier-fab-toggle');
-      if (mag) {
-        const r = mag.getBoundingClientRect();
-        const dx = ((e.clientX - r.left) / r.width - 0.5) * 8;
-        const dy = ((e.clientY - r.top) / r.height - 0.5) * 6;
-        mag.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
-      }
-
-      // Soft radial cursor halo + contextual pill label
+      // Soft radial cursor halo + contextual pill label (no magnetic jump shifting clickable buttons!)
       const cursorTarget = e.target.closest?.('[data-cursor], .flagship-card, button, a, canvas');
       if (halo) {
         halo.style.opacity = '1';
@@ -428,8 +419,6 @@ export function initKineticAtelier({ openDeck, openWhiteboard, openCmdk, cycleMo
         card.style.setProperty('--rx', '0deg');
         card.style.setProperty('--ry', '0deg');
       }
-      const mag = e.target.closest?.('.hero-cta .btn-primary, .hero-cta .btn-outline, #atelier-fab-toggle');
-      if (mag && !mag.contains(e.relatedTarget)) mag.style.transform = '';
     });
 
     (function loopCursor() {
@@ -440,19 +429,7 @@ export function initKineticAtelier({ openDeck, openWhiteboard, openCmdk, cycleMo
     })();
   }
 
-  // 6. Click Ripple Feedback on Primary Interactive Controls
-  document.addEventListener('pointerdown', (e) => {
-    if (reducedMotion) return;
-    const btn = e.target.closest?.('.btn-primary, .lab-tab, .arch-chip, .spotlight-tile');
-    if (!btn) return;
-    const r = btn.getBoundingClientRect();
-    const ripple = document.createElement('span');
-    ripple.className = 'btn-ripple';
-    ripple.style.left = `${e.clientX - r.left}px`;
-    ripple.style.top = `${e.clientY - r.top}px`;
-    btn.appendChild(ripple);
-    setTimeout(() => ripple.remove(), 550);
-  });
+  // 6. Quiet Tactile Feedback (Pure CSS active state, zero pointerdown DOM mutation)
 
   // 7. Scroll Header Compression, Velocity Skew & Right Chapter Rail
   const header = document.querySelector('.site-header');
@@ -517,7 +494,8 @@ export function initKineticAtelier({ openDeck, openWhiteboard, openCmdk, cycleMo
   window.triggerMoodVisual = (mood, sourceEl) => {
     const lbl = document.getElementById('hero-mood-label');
     if (lbl) lbl.textContent = MOOD_NAMES[mood] || mood.toUpperCase();
-    if (reducedMotion) return;
+    if (reducedMotion || document.hidden) return;
+    document.querySelectorAll('.mood-ripple').forEach((n) => n.remove());
     const ripple = document.createElement('div');
     ripple.className = 'mood-ripple';
     if (sourceEl) {
@@ -593,30 +571,18 @@ export function initKineticAtelier({ openDeck, openWhiteboard, openCmdk, cycleMo
     });
   })();
 
-  // 12. Expanded 3D Pointer Tilt & Global Ambient Lighting Field
+  // 12. Quiet Specular Spot Lighting (Zero 3D Tilt on Cards/Forms to Keep Hitboxes Crisp)
   if (finePointer && !reducedMotion) {
-    const TILT_SEL = '.method-card, .exp-item, .repo-card, .timeline-col, .trust-ring-card, .contact-info, .contact-form';
+    const SPOT_SEL = '.exp-item, .repo-card, .timeline-col, .trust-ring-card, .contact-info, .contact-form';
     window.addEventListener('pointermove', (e) => {
       document.documentElement.style.setProperty('--gx', `${e.clientX}px`);
       document.documentElement.style.setProperty('--gy', `${e.clientY}px`);
-      const el = e.target.closest?.(TILT_SEL);
+      const el = e.target.closest?.(SPOT_SEL);
       if (!el) return;
       const r = el.getBoundingClientRect();
-      const nx = (e.clientX - r.left) / Math.max(r.width, 1) - 0.5;
-      const ny = (e.clientY - r.top) / Math.max(r.height, 1) - 0.5;
-      el.style.setProperty('--rx', `${(-ny * 4.5).toFixed(2)}deg`);
-      el.style.setProperty('--ry', `${(nx * 4.5).toFixed(2)}deg`);
       el.style.setProperty('--cmx', `${(e.clientX - r.left).toFixed(1)}px`);
       el.style.setProperty('--cmy', `${(e.clientY - r.top).toFixed(1)}px`);
     }, { passive: true });
-
-    document.addEventListener('pointerout', (e) => {
-      const el = e.target.closest?.(TILT_SEL);
-      if (el && !el.contains(e.relatedTarget)) {
-        el.style.setProperty('--rx', '0deg');
-        el.style.setProperty('--ry', '0deg');
-      }
-    });
   }
 
   // 13. Scroll-Lit Experience Timeline Spine

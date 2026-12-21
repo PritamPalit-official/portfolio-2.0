@@ -10,17 +10,19 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://pritampalit-official.github.io/portfolio-2.0/" />
   <meta property="og:image" content="https://pritampalit-official.github.io/portfolio-2.0/assets/og_preview.png" />
+  <link rel="canonical" href="https://pritampalit-official.github.io/portfolio-2.0/" />
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#07080b" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <link rel="search" type="application/opensearchdescription+xml" href="./opensearch.xml" title="Pritam Palit 64-App Search" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://api.github.com https://formsubmit.co;" />
-  <script src="./js/prepaint.js"></script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.github.com https://formsubmit.co; base-uri 'self'; form-action 'self' https://formsubmit.co;" />
+  <script src="./js/prepaint.js?v=17"></script>
   <style>
-    /* Critical Zero-CLS Hero Shell + Font Metric Fallbacks */
-    @font-face { font-family: 'Jakarta-Fallback'; src: local('Segoe UI'), local('Arial'); size-adjust: 102%; }
-    body { background: #07080b; color: #f3f4f6; margin: 0; font-family: 'Plus Jakarta Sans', 'Jakarta-Fallback', system-ui, sans-serif; }
+    /* Critical Zero-CLS Hero Shell + Calibrated Typography Fallbacks */
+    @font-face { font-family: 'Manrope-Fallback'; src: local('Segoe UI'), local('Arial'); size-adjust: 101%; ascent-override: 100%; }
+    @font-face { font-family: 'Newsreader-Fallback'; src: local('Georgia'), local('Times New Roman'); size-adjust: 104%; }
+    body { background: #07080b; color: #f3f1ec; margin: 0; font-family: 'Manrope', 'Manrope-Fallback', system-ui, sans-serif; }
     .hidden { display: none !important; }
   </style>
 
@@ -66,8 +68,10 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400..700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=16" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap" rel="stylesheet" />
+  <link rel="modulepreload" href="./app.js?v=17" />
+  <link rel="modulepreload" href="./js/catalog_data.js?v=17" />
+  <link rel="stylesheet" href="./styles.css?v=17" />
 </head>
 <body>
   <div id="atelier-veil" class="atelier-veil" aria-hidden="true"></div>
@@ -122,6 +126,11 @@
     <section id="hero" class="hero reveal">
       <div class="hero-grid">
         <div class="hero-copy">
+          <div class="track-ribbon" aria-label="Curated Edition Tracks">
+            <a class="active" href="./">Master Atelier</a>
+            <a href="./mis/">BI &amp; MIS Track</a>
+            <a href="./analytics-engineering/">Analytics Eng Track</a>
+          </div>
           <div class="eyebrow">
             <span class="status-pulse"></span>
             <span>PORTFOLIO 2.0 · BENGALURU, IN · OPEN FOR DATA &amp; BI ROLES</span>
@@ -145,6 +154,7 @@
             <a class="btn-outline" href="#systems">Inspect System Models</a>
             <button id="open-jd-btn" class="btn-outline" type="button">Match Any JD ⚡</button>
             <button id="start-tour-btn" class="btn-subtle" type="button">60s Guided Tour ▶</button>
+            <button id="open-hotkeys-btn" class="btn-subtle" type="button" title="Keyboard Map & Accessibility (?)">Shortcuts (?)</button>
             <a class="btn-ghost" href="./assets/Pritam_Palit_Resume.pdf" target="_blank" rel="noreferrer">View Resume ↗</a>
           </div>
         </div>
@@ -292,7 +302,7 @@
             <path d="M26 17h36" stroke="#86efac" stroke-dasharray="4 3" class="lineage-flow-pipe"/>
             <circle cx="72" cy="17" r="7" fill="rgba(134,239,172,0.16)" stroke="#86efac"/>
             <path d="M69 17l2 2 4-4" fill="none" stroke="#86efac" stroke-width="1.4"/>
-            <text x="88" y="20" fill="currentColor" fill-opacity="0.65" font-size="8.5" font-family="JetBrains Mono, monospace">100% PK GRAIN</text>
+            <text x="88" y="20" fill="currentColor" fill-opacity="0.65" font-size="8.5" font-family="IBM Plex Mono, monospace">100% PK GRAIN</text>
           </svg>
           <h3>Grain &amp; Null Audit</h3>
           <p>Verify join keys, isolate fan-out traps, and enforce zero missing primary identifiers prior to modeling.</p>
@@ -310,7 +320,7 @@
             <rect x="4" y="6" width="18" height="22" rx="3" fill="rgba(134,239,172,0.16)" stroke="#86efac"/>
             <rect x="26" y="6" width="18" height="22" rx="3" fill="none" stroke="currentColor" stroke-opacity="0.28"/>
             <rect x="48" y="6" width="18" height="22" rx="3" fill="none" stroke="currentColor" stroke-opacity="0.28"/>
-            <text x="76" y="20" fill="currentColor" fill-opacity="0.65" font-size="8.5" font-family="JetBrains Mono, monospace">PRUNED SHARDS</text>
+            <text x="76" y="20" fill="currentColor" fill-opacity="0.65" font-size="8.5" font-family="IBM Plex Mono, monospace">PRUNED SHARDS</text>
           </svg>
           <h3>Idempotent SQL / M</h3>
           <p>Partitioned BigQuery, DuckDB marts, and Power Query modules built for deterministic, repeatable refreshes.</p>
@@ -329,7 +339,7 @@
             <rect x="22" y="9" width="14" height="19" rx="2" fill="#86efac" fill-opacity="0.82"/>
             <rect x="40" y="5" width="14" height="23" rx="2" fill="#86efac"/>
             <rect x="58" y="11" width="14" height="17" rx="2" fill="#e7dfd1" fill-opacity="0.85"/>
-            <text x="82" y="20" fill="currentColor" fill-opacity="0.65" font-size="8.5" font-family="JetBrains Mono, monospace">R1–R6 + DBT PASS</text>
+            <text x="82" y="20" fill="currentColor" fill-opacity="0.65" font-size="8.5" font-family="IBM Plex Mono, monospace">R1–R6 + DBT PASS</text>
           </svg>
           <h3>Pytest &amp; dbt Contracts</h3>
           <p>Automated reconciliation gates, control totals (Rules R1–R6), and unit suites catching silent drift.</p>
@@ -346,7 +356,7 @@
           <svg class="method-viz" viewBox="0 0 180 34" aria-hidden="true">
             <polyline fill="none" stroke="#86efac" stroke-width="1.8" points="4,25 22,22 38,16 54,17 70,8"/>
             <circle cx="70" cy="8" r="3" fill="#e7dfd1"/>
-            <text x="82" y="20" fill="currentColor" fill-opacity="0.65" font-size="8.5" font-family="JetBrains Mono, monospace">ZERO-RESIDUAL BI</text>
+            <text x="82" y="20" fill="currentColor" fill-opacity="0.65" font-size="8.5" font-family="IBM Plex Mono, monospace">ZERO-RESIDUAL BI</text>
           </svg>
           <h3>Executive BI &amp; Decision</h3>
           <p>Row-level secured Power BI (PL-300), Tableau LOD cockpits, and measurable operational ROI.</p>
@@ -519,8 +529,10 @@
           <button class="lab-tab" data-tab="msprt" type="button">mSPRT Race &amp; Parquet</button>
           <button class="lab-tab" data-tab="sqlos" type="button">SQL OS &amp; DDL Lab</button>
           <button class="lab-tab" data-tab="mispro" type="button">VertiPaq &amp; Benford Pro</button>
+          <button class="lab-tab" data-tab="bi_tps" type="button">Tableau TPS &amp; DAX Forge</button>
+          <button class="lab-tab" data-tab="signal" type="button">Signal, Kalman &amp; STL</button>
           <button class="lab-tab" data-tab="etl" type="button">Fuzzy, ETL &amp; Cutoff</button>
-          <button class="lab-tab" data-tab="csv" type="button">Drop CSV Auditor</button>
+          <button class="lab-tab" data-tab="csv" type="button">Drop CSV &amp; Parquet Auditor</button>
           <button class="lab-tab" data-tab="schema" type="button">ERD &amp; Code Vault</button>
         </div>
         <div id="lab-stage" class="lab-stage"></div>
@@ -628,8 +640,12 @@
           <span id="archive-count">Showing 12 of 64 applications</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <span id="github-pulse-text" style="color:var(--sage);font-size:0.7rem">Live Pulse · 64/64 cloud portals active</span>
-            <button id="toggle-skillgraph-btn" class="btn-subtle" type="button">Skill Graph</button>
-            <button id="toggle-timeline-btn" class="btn-subtle" type="button">Timeline View</button>
+            <div class="archive-view-pills" id="archive-view-pills" role="group" aria-label="Archive View Layout">
+              <button class="active" data-view="grid" type="button">Grid</button>
+              <button data-view="table" type="button">Matrix Table</button>
+              <button data-view="constellation" type="button">Constellation</button>
+              <button data-view="timeline" type="button">Timeline</button>
+            </div>
             <button id="export-archive-csv-btn" class="btn-subtle" type="button">Export CSV</button>
             <button id="toggle-archive-btn" class="btn-outline btn-sm" type="button">View All 64</button>
           </div>
@@ -718,7 +734,7 @@
       <div class="footer-horizon" aria-hidden="true"></div>
       <footer class="site-footer-grid">
         <div class="footer-col">
-          <span class="footer-title">PORTFOLIO 2.0 · v5.0 CONTINUUM</span>
+          <span class="footer-title">PORTFOLIO 2.0 · v17.0 SOVEREIGN</span>
           <p>Pritam Palit · Data Analyst, Analytics Engineer &amp; Microsoft PL-300 BI Architect based in Bengaluru, India.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
             <button id="open-changelog-btn" class="btn-subtle" type="button">Release Notes (v2.0 → v5.0)</button>
@@ -790,20 +806,27 @@
     </div>
   </div>
 
-  <!-- Minimalist Linear-Style Command Spotlight (Ctrl/Cmd + K) -->
+  <!-- Minimalist Linear-Style Sovereign Command Spotlight (Ctrl/Cmd + K) -->
   <div id="cmdk-backdrop" class="cmdk-backdrop hidden" role="dialog" aria-modal="true" aria-label="Quick Command Spotlight">
     <div class="glass-panel cmdk-panel">
       <div class="cmdk-head">
-        <input id="cmdk-input" type="text" placeholder="Search 64 apps, jump sections, toggle Compact / High-Contrast, or copy email..." autocomplete="off" />
+        <input id="cmdk-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="cmdk-results" placeholder="Search 64 apps, slash commands (/lab, /theme), math (= 1-0.7^2), or jump..." autocomplete="off" />
         <button id="close-cmdk-btn" class="close-btn" type="button" aria-label="Close Spotlight">✕</button>
       </div>
-      <div id="cmdk-results" class="cmdk-results"></div>
+      <div class="cmdk-split">
+        <div id="cmdk-results" class="cmdk-results" role="listbox"></div>
+        <aside id="cmdk-preview" class="cmdk-preview" aria-live="polite">
+          <span class="section-kicker" style="margin:0">LIVE COMMAND PREVIEW</span>
+          <strong>Select any item</strong>
+          <p style="color:var(--muted);margin:0">Type keywords, acronyms (<code>tps</code>, <code>alm</code>, <code>cuped</code>, <code>kalman</code>), slash commands (<code>/theme</code>, <code>/lab</code>), or math (<code>= 44/44</code>).</p>
+        </aside>
+      </div>
       <div class="cmdk-foot">
         <span>↑↓ Navigate</span>
         <span>↵ Run</span>
-        <span>1–6 Open Flagship</span>
+        <span>1–6 Flagships</span>
         <span>T Theme</span>
-        <span>J/K Scroll</span>
+        <span>? Shortcuts</span>
       </div>
     </div>
   </div>
@@ -870,19 +893,45 @@
     </div>
   </div>
 
-  <!-- Minimalist Architecture Whiteboard Modal (#117) -->
+  <!-- Sovereign Vector Architecture Whiteboard & Scratchpad Modal (#1951-#2050) -->
   <div id="wb-modal" class="cmdk-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wb-title">
-    <div class="glass-panel info-modal-card" style="width:min(720px,100%)">
+    <div class="glass-panel info-modal-card" style="width:min(940px,100%)">
       <div class="drawer-head">
-        <span class="section-kicker">INTERVIEW WHITEBOARD PAD</span>
+        <span class="section-kicker">SOVEREIGN ARCHITECTURE WHITEBOARD &amp; INDEXEDDB SCRATCHPAD</span>
         <button id="close-wb-btn" class="close-btn" type="button" aria-label="Close Whiteboard">✕</button>
       </div>
-      <h3 id="wb-title">Sketch Star Schemas &amp; Lineage</h3>
-      <canvas id="wb-canvas" width="660" height="270" style="width:100%;height:270px;border-radius:12px;border:1px solid var(--border);cursor:crosshair"></canvas>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button id="wb-box-btn" class="btn-outline btn-sm" type="button">+ Add Schema Box</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <h3 id="wb-title">Star Schema Drafting &amp; Lineage Studio</h3>
+        <span id="wb-stats-lbl" style="font-family:var(--mono);font-size:0.68rem;color:var(--sage)">3 Nodes · 2 Links · Snap 16px</span>
+      </div>
+      <div class="wb-toolbar">
+        <button id="wb-tool-select" class="btn-subtle wb-tool active" data-tool="select" type="button" aria-pressed="true">Select / Move</button>
+        <button id="wb-tool-wire" class="btn-subtle wb-tool" data-tool="wire" type="button" aria-pressed="false">Wire 1:N Arrow</button>
+        <button id="wb-tool-pen" class="btn-subtle wb-tool" data-tool="pen" type="button" aria-pressed="false">Freehand Ink</button>
+        <button id="wb-box-btn" class="btn-outline btn-sm" type="button">+ Fact / Dim Box</button>
+        <button id="wb-tpl-star" class="btn-subtle" type="button">Load GA4 Star</button>
+        <button id="wb-undo-btn" class="btn-subtle" type="button">Undo</button>
+        <button id="wb-redo-btn" class="btn-subtle" type="button">Redo</button>
         <button id="wb-clear-btn" class="btn-subtle" type="button">Clear</button>
-        <button id="wb-save-btn" class="btn-primary btn-sm" type="button">Export PNG ↓</button>
+      </div>
+      <div class="wb-grid-wrap">
+        <div>
+          <canvas id="wb-canvas" width="600" height="310" style="width:100%;height:310px;border-radius:12px;border:1px solid var(--border);cursor:crosshair"></canvas>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            <button id="wb-save-btn" class="btn-primary btn-sm" type="button">Export PNG ↓</button>
+            <button id="wb-export-svg-btn" class="btn-outline btn-sm" type="button">Export SVG ↓</button>
+            <button id="wb-copy-mermaid-btn" class="btn-subtle" type="button">Copy Mermaid LR</button>
+            <button id="wb-gen-ddl-btn" class="btn-subtle" type="button">Compile SQL DDL</button>
+          </div>
+        </div>
+        <div class="wb-scratch-pane">
+          <div class="lab-chart-title"><span>LOCAL SCRATCHPAD (INDEXEDDB)</span><span id="wb-note-stats">0 words</span></div>
+          <textarea id="wb-notes-area" class="sql-box" rows="9" placeholder="Jot grain assumptions, Star Schema foreign keys, or interview trade-offs (saved locally offline)..."></textarea>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button id="wb-export-md-btn" class="btn-subtle" type="button">Export Notes .md ↓</button>
+            <button id="wb-import-dsl-btn" class="btn-subtle" type="button">Parse A->B Line</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -969,6 +1018,6 @@
     <button id="ctx-copy-url" type="button" role="menuitem">Copy Page Permalink</button>
   </div>
 
-  <script type="module" src="./app.js?v=16"></script>
+  <script type="module" src="./app.js?v=17"></script>
 </body>
 </html>

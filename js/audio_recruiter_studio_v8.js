@@ -1,4 +1,6 @@
-// Portfolio 2.0 v8.0 — Procedural Audio DSP Studio, Archive CSV Export, Flagship Dossier & Native Share
+// Portfolio 2.0 v17.0 — Procedural Audio DSP Studio, Safe Archive CSV Export, Flagship Dossier & Native Share
+
+import { sanitizeCsvCell } from './security_utils.js?v=17';
 
 export function initAudioAndRecruiterStudio({ FLAGSHIPS, getAllRepos, announce }) {
   // 1. Download Complete 6-Flagship Markdown Architecture Dossier (#412)
@@ -24,13 +26,12 @@ export function initAudioAndRecruiterStudio({ FLAGSHIPS, getAllRepos, announce }
     window.showAtelierToast?.('Downloaded Architecture Dossier (.md) ✓');
   });
 
-  // 2. Export Filtered 64-Repo Catalog as Structured CSV (#433)
+  // 2. Export Filtered 64-Repo Catalog as Structured Formula-Safe CSV (#433)
   document.getElementById('export-archive-csv-btn')?.addEventListener('click', () => {
     const repos = getAllRepos?.() || [];
-    const esc = (s) => `"${String(s || '').replace(/"/g, '""')}"`;
     const csv = [
       'name,description,github_url,live_app_url',
-      ...repos.map((r) => [esc(r.name), esc(r.description), esc(r.url), esc(r.homepageUrl)].join(',')),
+      ...repos.map((r) => [sanitizeCsvCell(r.name), sanitizeCsvCell(r.description), sanitizeCsvCell(r.url), sanitizeCsvCell(r.homepageUrl)].join(',')),
     ].join('\n');
     const a = document.createElement('a');
     a.href = `data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`;

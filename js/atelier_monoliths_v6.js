@@ -115,7 +115,7 @@ export function initAtelierMonoliths({ setSilkMood, openCmdk }) {
       // Unpartitioned Full Scan Cube (wireframe) vs Pruned Mart Cube (7.62% glowing emerald)
       drawBox(0, 0, 0, 1.55, 1.35, 1.55, `rgba(${gold}, 0.28)`, null);
       drawBox(-0.28, 0.34, 0.22, 0.56, 0.48, 0.56, `rgba(${sage}, 0.95)`, `rgba(${sage}, 0.22)`);
-      ctx.font = '600 9.5px JetBrains Mono, monospace';
+      ctx.font = '600 9.5px IBM Plex Mono, monospace';
       ctx.fillStyle = txt;
       ctx.fillText('FULL SCAN: 100% BYTES (WIREFRAME)', 16, 22);
       ctx.fillStyle = `rgb(${sage})`;
@@ -130,7 +130,7 @@ export function initAtelierMonoliths({ setSilkMood, openCmdk }) {
       bars.forEach((b) => {
         drawBox(b.x, 0.55 - b.h / 2, 0, 0.36, b.h, 0.36, `rgba(${b.col}, 0.92)`, `rgba(${b.col}, 0.2)`);
       });
-      ctx.font = '600 9.5px JetBrains Mono, monospace';
+      ctx.font = '600 9.5px IBM Plex Mono, monospace';
       ctx.fillStyle = `rgb(${sage})`;
       ctx.fillText('3D PVM BRIDGE · ZERO-RESIDUAL TIE-OUT', 16, 22);
       ctx.fillStyle = txt;
@@ -148,7 +148,7 @@ export function initAtelierMonoliths({ setSilkMood, openCmdk }) {
           drawBox(x, 0.5 - h / 2, z, 0.09, h, 0.09, `rgba(${sage}, 0.85)`, `rgba(${sage}, 0.25)`);
         }
       }
-      ctx.font = '600 9.5px JetBrains Mono, monospace';
+      ctx.font = '600 9.5px IBM Plex Mono, monospace';
       ctx.fillStyle = `rgb(${sage})`;
       ctx.fillText('445+ ANNUAL CONTRIBUTIONS · 3D RELIEF', 16, 22);
       ctx.fillStyle = txt;
@@ -238,20 +238,9 @@ export function initAtelierMonoliths({ setSilkMood, openCmdk }) {
     next?.click();
   });
 
-  // 6. Cross-Tab Theme BroadcastChannel Sync (#458)
+  // 6. Cross-Tab Theme BroadcastChannel Sync (#458 — guarded against ping-pong loop)
   const themeBc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('pritam-theme-sync') : null;
   themeBc?.addEventListener('message', (e) => {
-    if (e.data?.mood) setSilkMood?.(e.data.mood);
-  });
-
-  // 7. Interactive Self-Audit Broken Asset / JSON Integrity Test (#431, #460)
-  document.getElementById('run-self-audit-btn')?.addEventListener('click', async () => {
-    const out = document.getElementById('self-audit-out');
-    if (!out) return;
-    out.textContent = 'Running client-side JSON & asset integrity checks...';
-    const checks = ['./data/repos_catalog.json', './data/health_status.json', './data/contributions_3d.json', './assets/og_preview.png'];
-    const res = await Promise.all(checks.map((u) => fetch(u).then((r) => `${u.split('/').pop()}:${r.status}`).catch(() => 'ERR')));
-    out.textContent = `VERIFIED ✓ ${res.join(' · ')} · STRICT CSP SELF`;
-    window.showAtelierToast?.('All Local JSON & Assets Verified ✓');
+    if (e.data?.mood) (window.__atelierSetSilkMood || setSilkMood)?.(e.data.mood, null, true);
   });
 }

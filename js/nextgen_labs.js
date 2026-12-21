@@ -20,20 +20,20 @@ export function renderMonteCarloAndTornado(stage) {
         <div class="lab-chart-title"><span>EBITDA MARGIN SENSITIVITY TORNADO (+1% LEVER)</span><span>ELASTICITY</span></div>
         <svg class="lab-svg" style="height:170px" viewBox="0 0 410 170">
           <line x1="226" y1="12" x2="226" y2="156" stroke="currentColor" stroke-opacity="0.25" />
-          <text x="4" y="34" fill="currentColor" font-size="10" font-family="JetBrains Mono, monospace">Unit Price +1%</text>
+          <text x="4" y="34" fill="currentColor" font-size="10" font-family="IBM Plex Mono, monospace">Unit Price +1%</text>
           <rect x="226" y="22" width="128" height="16" rx="4" fill="#86efac" fill-opacity="0.88" />
-          <text x="360" y="34" fill="currentColor" font-size="9.5" font-family="JetBrains Mono, monospace">+6.4%</text>
+          <text x="360" y="34" fill="currentColor" font-size="9.5" font-family="IBM Plex Mono, monospace">+6.4%</text>
 
-          <text x="4" y="68" fill="currentColor" font-size="10" font-family="JetBrains Mono, monospace">Cohort Retention +1%</text>
+          <text x="4" y="68" fill="currentColor" font-size="10" font-family="IBM Plex Mono, monospace">Cohort Retention +1%</text>
           <rect x="226" y="56" width="98" height="16" rx="4" fill="#86efac" fill-opacity="0.72" />
-          <text x="330" y="68" fill="currentColor" font-size="9.5" font-family="JetBrains Mono, monospace">+4.8%</text>
+          <text x="330" y="68" fill="currentColor" font-size="9.5" font-family="IBM Plex Mono, monospace">+4.8%</text>
 
-          <text x="4" y="102" fill="currentColor" font-size="10" font-family="JetBrains Mono, monospace">Mobile Conv +1%</text>
+          <text x="4" y="102" fill="currentColor" font-size="10" font-family="IBM Plex Mono, monospace">Mobile Conv +1%</text>
           <rect x="226" y="90" width="76" height="16" rx="4" fill="#e7dfd1" fill-opacity="0.82" />
-          <text x="308" y="102" fill="currentColor" font-size="9.5" font-family="JetBrains Mono, monospace">+3.7%</text>
+          <text x="308" y="102" fill="currentColor" font-size="9.5" font-family="IBM Plex Mono, monospace">+3.7%</text>
 
-          <text x="4" y="136" fill="currentColor" font-size="10" font-family="JetBrains Mono, monospace">Wholesale Beta +1%</text>
-          <text x="168" y="136" text-anchor="end" fill="#fb7185" font-size="9.5" font-family="JetBrains Mono, monospace">-2.9%</text>
+          <text x="4" y="136" fill="currentColor" font-size="10" font-family="IBM Plex Mono, monospace">Wholesale Beta +1%</text>
+          <text x="168" y="136" text-anchor="end" fill="#fb7185" font-size="9.5" font-family="IBM Plex Mono, monospace">-2.9%</text>
           <rect x="174" y="124" width="52" height="16" rx="4" fill="#fb7185" fill-opacity="0.8" />
         </svg>
         <p class="section-note" style="font-size:0.78rem">Ranks P&amp;L leverage across Pricing, Cohort Retention, GA4 Funnel &amp; Treasury Funding Betas.</p>

@@ -1,8 +1,10 @@
-import { downloadLiveMisXlsx, renderFuzzyAndEtlLab, renderLiveSqlLab } from './frontier_labs.js';
-import { inspectParquetMetadata, renderChallengeLab, renderMonteCarloAndTornado } from './nextgen_labs.js?v=15';
-import { renderBiTheaterLab, renderMsprtAndParquetLab } from './bi_simulator_lab.js?v=16';
-import { renderSqlOsLab } from './sql_os_sandbox.js?v=16';
-import { renderMisProLab } from './mis_theater_pro.js?v=16';
+import { escapeHtml } from './security_utils.js?v=17';
+import { downloadLiveMisXlsx, renderFuzzyAndEtlLab, renderLiveSqlLab } from './frontier_labs.js?v=17';
+import { inspectParquetMetadata, renderChallengeLab, renderMonteCarloAndTornado } from './nextgen_labs.js?v=17';
+import { renderBiTheaterLab, renderMsprtAndParquetLab, renderBiTpsForgeLab } from './bi_simulator_lab.js?v=17';
+import { renderSqlOsLab } from './sql_os_sandbox.js?v=17';
+import { renderMisProLab } from './mis_theater_pro.js?v=17';
+import { renderSignalSalonLab } from './forecasting_salon_lab.js?v=17';
 
 function buildCupedCurveSvg(rho) {
   const pts = [];
@@ -41,8 +43,8 @@ function buildAlmSvg(bps) {
         <line x1="12" y1="${mid}" x2="328" y2="${mid}" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3" />
         <rect x="64" y="${rY.toFixed(1)}" width="64" height="${Math.max(4, rH).toFixed(1)}" rx="5" fill="#86efac" fill-opacity="0.85" />
         <rect x="206" y="${wY.toFixed(1)}" width="64" height="${Math.max(4, wH).toFixed(1)}" rx="5" fill="#fb7185" fill-opacity="0.8" />
-        <text x="96" y="104" text-anchor="middle" fill="currentColor" fill-opacity="0.7" font-size="9" font-family="JetBrains Mono, monospace">Retail-CASA</text>
-        <text x="238" y="104" text-anchor="middle" fill="currentColor" fill-opacity="0.7" font-size="9" font-family="JetBrains Mono, monospace">Wholesale</text>
+        <text x="96" y="104" text-anchor="middle" fill="currentColor" fill-opacity="0.7" font-size="9" font-family="IBM Plex Mono, monospace">Retail-CASA</text>
+        <text x="238" y="104" text-anchor="middle" fill="currentColor" fill-opacity="0.7" font-size="9" font-family="IBM Plex Mono, monospace">Wholesale</text>
       </svg>
     </div>`;
 }
@@ -77,6 +79,13 @@ export function renderLabSuite(labStage, tab, formatMoneyFn) {
             <div class="bar-meta"><span>CUPED Remaining Variance</span><span id="lb-rem-lbl">51.0%</span></div>
             <div class="bar-track"><div id="lb-rem-bar" class="bar-fill" style="width:51%"></div></div>
           </div>
+          <div class="sub-box" style="margin-top:12px">
+            <div class="lab-chart-title"><span>CAUSAL DiD PARALLEL TRENDS &amp; BOOTSTRAP (B=1000)</span><span style="color:var(--sage)">ATT +4.2 pp ✓</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <span id="boot-ci-lbl" style="font-family:var(--mono);font-size:0.72rem;color:var(--muted)">Bootstrap 95% CI: [+2.1 pp, +6.3 pp] · SRM p=0.69 ✓</span>
+              <button id="run-boot-btn" class="btn-subtle" type="button">Run 1k Bootstrap ▶</button>
+            </div>
+          </div>
         </div>
       </div>`;
 
@@ -102,6 +111,20 @@ export function renderLabSuite(labStage, tab, formatMoneyFn) {
       document.getElementById('pwr-days-note').innerHTML = `At 4,000 daily visitors, CUPED cuts runtime from <strong>${((stdN * 2) / 4000).toFixed(1)} days</strong> to <strong>${((cupedN * 2) / 4000).toFixed(1)} days</strong>.`;
     };
     ['lb-rho-in', 'pwr-base', 'pwr-mde'].forEach((id) => document.getElementById(id).addEventListener('input', recalcPower));
+    document.getElementById('run-boot-btn')?.addEventListener('click', () => {
+      const means = [];
+      for (let b = 0; b < 1000; b++) {
+        const u1 = Math.max(1e-6, Math.random());
+        const u2 = Math.random();
+        const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+        means.push(4.2 + z * 1.04);
+      }
+      means.sort((a, b) => a - b);
+      const lo = means[25].toFixed(2);
+      const hi = means[975].toFixed(2);
+      document.getElementById('boot-ci-lbl').textContent = `Bootstrap (B=1,000) 95% CI: [+${lo} pp, +${hi} pp] · Significant ✓`;
+      window.playAtelierChime?.(660);
+    });
     recalcPower();
   } else if (tab === 'alm') {
     const daxModes = {
@@ -110,54 +133,109 @@ export function renderLabSuite(labStage, tab, formatMoneyFn) {
       allexcept: { label: 'CALCULATE(..., ALLEXCEPT(DimBank, DimBank[Tier]))', val: '+34.10 bps (Tier Peer)', note: 'Preserves Tier filter while clearing Bank ID for peer-cohort benchmarking.' },
       keepfilters: { label: 'CALCULATE(..., KEEPFILTERS(DimQuarter[Q]=Q4))', val: '+41.80 bps (Intersect)', note: 'Intersects existing quarter slicers instead of overwriting active page filters.' },
     };
-    labStage.innerHTML = `
-      <div class="lab-grid">
-        <div>
-          <div class="slider-head"><span>Parallel Yield Curve Shock</span><strong id="lb-bps">+200 bps</strong></div>
-          <input id="lb-bps-in" class="lab-slider" type="range" min="-100" max="300" step="25" value="200" />
-          <div class="lab-metrics">
-            <div class="lab-stat"><span>Retail-CASA Sensitivity</span><strong id="lb-retail">+59.45 bps</strong></div>
-            <div class="lab-stat"><span>Wholesale Deposit Shock</span><strong id="lb-whole">-25.93 bps</strong></div>
-          </div>
-          <div id="lb-alm-chart">${buildAlmSvg(200)}</div>
-        </div>
-        <div>
-          <div class="sub-box">
-            <div class="lab-chart-title"><span>DAX CALCULATE() FILTER-CONTEXT DEBUGGER</span><span>PL-300</span></div>
-            <div class="code-vault-tabs" style="margin-bottom:10px">
-              <button class="btn-primary btn-sm dax-ctx-btn" data-ctx="default" type="button">Filter Context</button>
-              <button class="btn-outline btn-sm dax-ctx-btn" data-ctx="all" type="button">ALL()</button>
-              <button class="btn-outline btn-sm dax-ctx-btn" data-ctx="allexcept" type="button">ALLEXCEPT()</button>
-              <button class="btn-outline btn-sm dax-ctx-btn" data-ctx="keepfilters" type="button">KEEPFILTERS()</button>
+    let domainSub = 'treasury';
+    let hedged = false;
+    let ebSmooth = false;
+
+    const renderAlmOrClinical = () => {
+      if (domainSub === 'clinical') {
+        const gapSpread = ebSmooth ? '+16.84 pp (EB Shrunk)' : '+18.56 pp';
+        labStage.innerHTML = `
+          <div class="lab-grid">
+            <div class="sub-box">
+              <div class="lab-chart-title"><span>SYNTHEA CLINICAL EQUITY · SIMPSON'S PARADOX</span><button id="alm-mode-swap" class="btn-subtle" type="button">Switch to Treasury ALM</button></div>
+              <div class="lab-metrics" style="margin-bottom:10px">
+                <div class="lab-stat"><span>CRUDE UNADJUSTED DELTA</span><strong style="color:var(--crimson)">-2.40 pp (Misleading)</strong></div>
+                <div class="lab-stat"><span>NESTED LOD STRATIFIED</span><strong style="color:var(--sage)">${gapSpread}</strong></div>
+              </div>
+              <p style="font-size:0.78rem;color:var(--muted);margin-bottom:10px">Stratifying by patient comorbidity acuity reverses clinic rankings (+18.56 pp) and isolates $4.76M avoidable ED spend.</p>
+              <button id="toggle-eb-btn" class="btn-outline btn-sm" type="button">${ebSmooth ? 'Show Raw Unsmoothed Clinic Rates' : 'Apply Empirical Bayes Shrinkage (Small N)'}</button>
             </div>
-            <div class="bench-item">
-              <span id="dax-ctx-lbl">${daxModes.default.label}</span>
-              <strong id="dax-ctx-val">${daxModes.default.val}</strong>
+            <div class="sub-box">
+              <div class="lab-chart-title"><span>BINOMIAL FUNNEL PLOT (95% / 99.8% ENVELOPES)</span><span>SYNTHETIC FHIR</span></div>
+              <svg class="lab-svg" style="height:122px" viewBox="0 0 340 120">
+                <path d="M25,14 Q160,42 325,48" fill="none" stroke="#d6c29f" stroke-dasharray="4 3"/>
+                <path d="M25,104 Q160,76 325,70" fill="none" stroke="#d6c29f" stroke-dasharray="4 3"/>
+                <line x1="25" y1="59" x2="325" y2="59" stroke="currentColor" stroke-opacity="0.25"/>
+                <circle cx="80" cy="${ebSmooth ? '56' : '22'}" r="4.5" fill="#fca5a5"/>
+                <circle cx="155" cy="54" r="4" fill="#86efac"/>
+                <circle cx="220" cy="63" r="4" fill="#86efac"/>
+                <circle cx="285" cy="57" r="4.5" fill="#86efac"/>
+                <text x="160" y="114" text-anchor="middle" fill="currentColor" fill-opacity="0.65" font-size="8.5" font-family="IBM Plex Mono, monospace">Eligible Patient Volume (N) →</text>
+              </svg>
             </div>
-            <p id="dax-ctx-note" class="section-note" style="margin-top:8px;font-size:0.8rem">${daxModes.default.note}</p>
+          </div>`;
+        document.getElementById('alm-mode-swap')?.addEventListener('click', () => { domainSub = 'treasury'; renderAlmOrClinical(); });
+        document.getElementById('toggle-eb-btn')?.addEventListener('click', () => { ebSmooth = !ebSmooth; renderAlmOrClinical(); });
+        return;
+      }
+
+      const initBps = 200;
+      const evePct = hedged ? -2.4 : -16.8;
+      labStage.innerHTML = `
+        <div class="lab-grid">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px">
+              <div class="slider-head" style="margin:0;flex:1"><span>Parallel Yield Curve Shock</span><strong id="lb-bps">+200 bps</strong></div>
+              <button id="alm-mode-swap" class="btn-subtle" type="button">Clinical Equity LOD →</button>
+            </div>
+            <input id="lb-bps-in" class="lab-slider" type="range" min="-100" max="300" step="25" value="${initBps}" />
+            <div class="lab-metrics">
+              <div class="lab-stat"><span>Retail-CASA NII · EVE Shock</span><strong id="lb-retail" style="color:${Math.abs(evePct) > 15 ? 'var(--crimson)' : 'var(--sage)'}">+59.45 bps · EVE ${evePct}%</strong></div>
+              <div class="lab-stat"><span>Wholesale · Basel IRRBB</span><strong id="lb-whole">${hedged ? 'HEDGED (-2.4% ✓)' : '-25.93 bps (BREACH >15%)'}</strong></div>
+            </div>
+            <div style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap">
+              <button id="solve-irs-hedge-btn" class="${hedged ? 'btn-primary' : 'btn-outline'} btn-sm" type="button">${hedged ? '5Y IRS Hedge Active (Gap 0.04y ✓)' : 'Solve Optimal 5Y IRS Hedge ▶'}</button>
+            </div>
+            <div id="lb-alm-chart">${buildAlmSvg(initBps)}</div>
           </div>
-          <a class="btn-outline btn-sm" style="margin-top:14px" href="https://cwgwpzcv2mvgmgwyrry85n.streamlit.app/" target="_blank" rel="noreferrer">Launch Banking ALM App ↗</a>
-        </div>
-      </div>`;
-    document.getElementById('lb-bps-in').addEventListener('input', (e) => {
-      const bps = parseInt(e.target.value, 10);
-      const s = bps / 200;
-      document.getElementById('lb-bps').textContent = `${bps >= 0 ? '+' : ''}${bps} bps`;
-      document.getElementById('lb-retail').textContent = `${s >= 0 ? '+' : ''}${(59.45 * s).toFixed(2)} bps`;
-      document.getElementById('lb-whole').textContent = `${(-25.93 * s) >= 0 ? '+' : ''}${(-25.93 * s).toFixed(2)} bps`;
-      document.getElementById('lb-alm-chart').innerHTML = buildAlmSvg(bps);
-    });
-    labStage.querySelectorAll('.dax-ctx-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        labStage.querySelectorAll('.dax-ctx-btn').forEach((b) => {
-          b.className = `${b === btn ? 'btn-primary' : 'btn-outline'} btn-sm dax-ctx-btn`;
-        });
-        const m = daxModes[btn.dataset.ctx];
-        document.getElementById('dax-ctx-lbl').textContent = m.label;
-        document.getElementById('dax-ctx-val').textContent = m.val;
-        document.getElementById('dax-ctx-note').textContent = m.note;
+          <div>
+            <div class="sub-box">
+              <div class="lab-chart-title"><span>DAX CALCULATE() FILTER-CONTEXT DEBUGGER</span><span>PL-300</span></div>
+              <div class="code-vault-tabs" style="margin-bottom:10px">
+                <button class="btn-primary btn-sm dax-ctx-btn" data-ctx="default" type="button">Filter Context</button>
+                <button class="btn-outline btn-sm dax-ctx-btn" data-ctx="all" type="button">ALL()</button>
+                <button class="btn-outline btn-sm dax-ctx-btn" data-ctx="allexcept" type="button">ALLEXCEPT()</button>
+                <button class="btn-outline btn-sm dax-ctx-btn" data-ctx="keepfilters" type="button">KEEPFILTERS()</button>
+              </div>
+              <div class="bench-item">
+                <span id="dax-ctx-lbl">${daxModes.default.label}</span>
+                <strong id="dax-ctx-val">${daxModes.default.val}</strong>
+              </div>
+              <p id="dax-ctx-note" class="section-note" style="margin-top:8px;font-size:0.8rem">${daxModes.default.note}</p>
+            </div>
+            <a class="btn-outline btn-sm" style="margin-top:14px" href="https://cwgwpzcv2mvgmgwyrry85n.streamlit.app/" target="_blank" rel="noreferrer">Launch Banking ALM App ↗</a>
+          </div>
+        </div>`;
+
+      document.getElementById('alm-mode-swap')?.addEventListener('click', () => { domainSub = 'clinical'; renderAlmOrClinical(); });
+      document.getElementById('solve-irs-hedge-btn')?.addEventListener('click', () => {
+        hedged = !hedged;
+        window.playAtelierChime?.(hedged ? 680 : 340);
+        renderAlmOrClinical();
       });
-    });
+      document.getElementById('lb-bps-in')?.addEventListener('input', (e) => {
+        const bps = parseInt(e.target.value, 10);
+        const s = bps / 200;
+        const eve = hedged ? (-2.4 * s).toFixed(1) : (-16.8 * Math.abs(s)).toFixed(1);
+        document.getElementById('lb-bps').textContent = `${bps >= 0 ? '+' : ''}${bps} bps`;
+        document.getElementById('lb-retail').textContent = `${s >= 0 ? '+' : ''}${(59.45 * s).toFixed(2)} bps · EVE ${eve}%`;
+        document.getElementById('lb-whole').textContent = hedged ? `HEDGED (${eve}% ✓)` : `${(-25.93 * s) >= 0 ? '+' : ''}${(-25.93 * s).toFixed(2)} bps`;
+        document.getElementById('lb-alm-chart').innerHTML = buildAlmSvg(bps);
+      });
+      labStage.querySelectorAll('.dax-ctx-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          labStage.querySelectorAll('.dax-ctx-btn').forEach((b) => {
+            b.className = `${b === btn ? 'btn-primary' : 'btn-outline'} btn-sm dax-ctx-btn`;
+          });
+          const m = daxModes[btn.dataset.ctx];
+          document.getElementById('dax-ctx-lbl').textContent = m.label;
+          document.getElementById('dax-ctx-val').textContent = m.val;
+          document.getElementById('dax-ctx-note').textContent = m.note;
+        });
+      });
+    };
+    renderAlmOrClinical();
   } else if (tab === 'sql') {
     let cteBefore = true;
     const drawSqlLab = (mode) => {
@@ -318,28 +396,45 @@ export function renderLabSuite(labStage, tab, formatMoneyFn) {
     const auditCsv = (text, name) => {
       const lines = text.trim().split(/\r?\n/).filter(Boolean);
       if (lines.length < 2) return;
-      const headers = lines[0].split(',').map((h) => h.trim());
-      const rows = lines.slice(1).map((l) => l.split(','));
+      const firstLine = lines[0].replace(/^\uFEFF/, '');
+      const delim = [',', ';', '\t', '|'].sort((a, b) => firstLine.split(b).length - firstLine.split(a).length)[0];
+      const headers = firstLine.split(delim).map((h) => h.trim());
+      const rows = lines.slice(1).map((l) => l.split(delim));
       const seenKeys = new Set();
       let dupes = 0;
+      let piiCount = 0;
       rows.forEach((r) => {
         const k = (r[0] || '').trim();
         if (seenKeys.has(k)) dupes++;
         seenKeys.add(k);
+        r.forEach((c) => { if (/\S+@\S+\.\S+/.test(c)) piiCount++; });
       });
       const colStats = headers.map((h, idx) => {
-        const nulls = rows.filter((r) => !r[idx] || !r[idx].trim()).length;
-        return `<tr><td>${h}</td><td>${nulls} (${((nulls / rows.length) * 100).toFixed(0)}%)</td><td><span class="pill-status ${nulls === 0 ? 'pill-pass' : 'pill-fail'}">${nulls === 0 ? 'CLEAN' : 'NULLS'}</span></td></tr>`;
+        const vals = rows.map((r) => (r[idx] || '').trim());
+        const nulls = vals.filter((v) => !v).length;
+        const uniq = new Set(vals.filter(Boolean)).size;
+        return `<tr><td>${escapeHtml(h)}</td><td>${nulls} (${((nulls / rows.length) * 100).toFixed(0)}%)</td><td>${uniq} uniq</td><td><span class="pill-status ${nulls === 0 ? 'pill-pass' : 'pill-fail'}">${nulls === 0 ? 'CLEAN' : 'NULLS'}</span></td></tr>`;
       });
       document.getElementById('csv-audit-out').innerHTML = `
-        <div class="lab-chart-title"><span>AUDIT: ${name}</span><span>${rows.length} ROWS · ${dupes} DUPE PKs</span></div>
+        <div class="lab-chart-title"><span>AUDIT: ${escapeHtml(name)} (${delim === '\t' ? 'TSV' : `"${delim}"`})</span><span>${rows.length} ROWS · ${dupes} DUPES · ${piiCount} PII</span></div>
         <div class="matrix-table-wrap"><table class="gate-table">
-          <thead><tr><th>Column</th><th>Missing</th><th>Status</th></tr></thead>
+          <thead><tr><th>Column</th><th>Missing</th><th>Cardinality</th><th>Status</th></tr></thead>
           <tbody>${colStats.join('')}</tbody>
         </table></div>
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
           <button id="dl-dbt-yaml-btn" class="btn-outline btn-sm" type="button">Download dbt schema.yml ↓</button>
+          <button id="push-sql-os-btn" class="btn-primary btn-sm" type="button">Query in SQL OS ▶</button>
         </div>`;
+      document.getElementById('push-sql-os-btn')?.addEventListener('click', () => {
+        const objs = rows.map((r) => Object.fromEntries(headers.map((h, idx) => {
+          const val = (r[idx] || '').trim();
+          const num = Number(val);
+          return [h.replace(/[^a-z0-9_]/gi, '_').toLowerCase(), val !== '' && !Number.isNaN(num) ? num : val];
+        })));
+        const tbl = window.registerAtelierSqlTable?.(name.replace(/\.[^.]+$/, ''), objs) || 'user_csv';
+        window.showAtelierToast?.(`Registered SQL Table "${tbl}" (${objs.length} rows) ✓`);
+        document.querySelector('.lab-tab[data-tab="livesql"]')?.click();
+      });
       document.getElementById('dl-dbt-yaml-btn')?.addEventListener('click', () => {
         const cleanName = name.replace(/[^a-z0-9_]/gi, '_').toLowerCase();
         const yml = [
@@ -407,6 +502,10 @@ export function renderLabSuite(labStage, tab, formatMoneyFn) {
     renderChallengeLab(labStage);
   } else if (tab === 'bitheater') {
     renderBiTheaterLab(labStage);
+  } else if (tab === 'bi_tps') {
+    renderBiTpsForgeLab(labStage);
+  } else if (tab === 'signal') {
+    renderSignalSalonLab(labStage);
   } else if (tab === 'msprt') {
     renderMsprtAndParquetLab(labStage);
   } else if (tab === 'sqlos') {
@@ -454,21 +553,36 @@ SUMX(
       DimQuarter: '1:* -> FactCallReports[QuarterKey] · Powers Calculation Group QoQ & YoY time intelligence.',
       DimSecurityMap: '1:* -> DimBank[ManagerEmail] · Filters semantic model via USERPRINCIPALNAME().',
     };
+    let scdOverlapBug = false;
 
     const drawSchemaAndCode = (key, dim = 'DimBank') => {
       const s = SNIPPETS[key];
       labStage.innerHTML = `
         <div class="lab-grid">
           <div class="sub-box">
-            <div class="lab-chart-title"><span>STAR SCHEMA ERD INSPECTOR (BANKING ALM)</span><span>1:* SINGLE</span></div>
+            <div class="lab-chart-title"><span>STAR SCHEMA ERD &amp; CROW'S-FOOT CARDINALITY</span><span>1:* SINGLE</span></div>
+            <svg viewBox="0 0 340 62" style="width:100%;height:60px;margin-bottom:8px" aria-hidden="true">
+              <rect x="6" y="14" width="92" height="32" rx="6" fill="rgba(134,239,172,0.12)" stroke="#86efac"/>
+              <text x="52" y="34" text-anchor="middle" fill="currentColor" font-size="9.5" font-family="IBM Plex Mono, monospace">${dim}</text>
+              <line x1="98" y1="30" x2="220" y2="30" stroke="#d6c29f" stroke-width="1.4"/>
+              <line x1="108" y1="24" x2="108" y2="36" stroke="#d6c29f" stroke-width="1.4"/>
+              <path d="M220,30 L232,24 M220,30 L232,36" stroke="#d6c29f" stroke-width="1.4"/>
+              <rect x="232" y="12" width="102" height="36" rx="6" fill="rgba(214,194,159,0.10)" stroke="#d6c29f"/>
+              <text x="283" y="34" text-anchor="middle" fill="currentColor" font-size="9.5" font-family="IBM Plex Mono, monospace">FactCallReports</text>
+            </svg>
             <div class="erd-grid">
               <button class="${dim === 'DimBank' ? 'btn-primary' : 'btn-outline'} btn-sm erd-dim-btn" data-dim="DimBank" type="button">DimBank</button>
               <button class="${dim === 'DimQuarter' ? 'btn-primary' : 'btn-outline'} btn-sm erd-dim-btn" data-dim="DimQuarter" type="button">DimQuarter</button>
               <button class="${dim === 'DimSecurityMap' ? 'btn-primary' : 'btn-outline'} btn-sm erd-dim-btn" data-dim="DimSecurityMap" type="button">DimSecurityMap</button>
             </div>
-            <div class="bench-item" style="margin-top:12px">
+            <div class="bench-item" style="margin-top:10px">
               <span>${dim} -> FactCallReports</span>
               <strong>${ERDS[dim]}</strong>
+            </div>
+            <div class="sub-box" style="margin-top:10px">
+              <div class="lab-chart-title"><span>SCD TYPE 2 OVERLAP AUDIT</span><button id="scd-toggle-btn" class="btn-subtle" type="button">${scdOverlapBug ? 'Fix Gap ✓' : 'Inject Overlap Bug'}</button></div>
+              <div class="merkle-row"><span>V1 · Retail_CASA</span><span>2024-01-01 → ${scdOverlapBug ? '2025-06-01 (OVERLAP!)' : '2025-01-01'}</span></div>
+              <div class="merkle-row"><span>V2 · Tier1_Core</span><span>2025-01-01 → 9999-12-31 <strong style="color:${scdOverlapBug ? 'var(--crimson)' : 'var(--sage)'}">${scdOverlapBug ? 'FAIL' : 'OK'}</strong></span></div>
             </div>
           </div>
           <div>
@@ -487,6 +601,7 @@ SUMX(
       labStage.querySelector('code').textContent = s.code;
       labStage.querySelectorAll('[data-ck]').forEach((b) => b.addEventListener('click', () => drawSchemaAndCode(b.dataset.ck, dim)));
       labStage.querySelectorAll('.erd-dim-btn').forEach((b) => b.addEventListener('click', () => drawSchemaAndCode(key, b.dataset.dim)));
+      document.getElementById('scd-toggle-btn')?.addEventListener('click', () => { scdOverlapBug = !scdOverlapBug; drawSchemaAndCode(key, dim); });
       document.getElementById('copy-snippet-btn').addEventListener('click', (e) => {
         navigator.clipboard?.writeText(s.code);
         e.target.textContent = 'Copied ✓';

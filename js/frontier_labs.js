@@ -1,46 +1,134 @@
 // Pure-JS In-Browser SQL Engine, Auto-Charting, Fuzzy Entity Matcher, ETL Stepper, Risk Curve & Client-Side XLSX Exporter
 
+import { escapeHtml, sanitizeCsvCell } from './security_utils.js?v=17';
+
 const TABLES = {
   ga4_sessions: [
-    { device: 'desktop', source: 'organic', sessions: 14200, purchases: 6946, avg_rev: 74.2 },
-    { device: 'desktop', source: 'paid_search', sessions: 10820, purchases: 5291, avg_rev: 68.5 },
-    { device: 'desktop', source: 'direct', sessions: 6400, purchases: 3132, avg_rev: 81.0 },
-    { device: 'mobile', source: 'organic', sessions: 12900, purchases: 1165, avg_rev: 52.4 },
-    { device: 'mobile', source: 'paid_search', sessions: 10180, purchases: 919, avg_rev: 49.1 },
-    { device: 'mobile', source: 'direct', sessions: 5500, purchases: 497, avg_rev: 55.8 },
+    { event_date: '2026-01-12', device: 'desktop', source: 'organic', sessions: 14200, purchases: 6946, avg_rev: 74.2 },
+    { event_date: '2026-01-12', device: 'desktop', source: 'paid_search', sessions: 10820, purchases: 5291, avg_rev: 68.5 },
+    { event_date: '2026-01-13', device: 'desktop', source: 'direct', sessions: 6400, purchases: 3132, avg_rev: 81.0 },
+    { event_date: '2026-01-12', device: 'mobile', source: 'organic', sessions: 12900, purchases: 1165, avg_rev: 52.4 },
+    { event_date: '2026-01-13', device: 'mobile', source: 'paid_search', sessions: 10180, purchases: 919, avg_rev: 49.1 },
+    { event_date: '2026-01-14', device: 'mobile', source: 'direct', sessions: 5500, purchases: 497, avg_rev: 55.8 },
   ],
   banking_alm: [
-    { tier: 'Retail_CASA', region: 'West', banks: 28, nim_bps: 59.45, deposit_beta: 0.25 },
-    { tier: 'Retail_CASA', region: 'East', banks: 22, nim_bps: 52.10, deposit_beta: 0.27 },
-    { tier: 'Wholesale', region: 'West', banks: 18, nim_bps: -25.93, deposit_beta: 0.78 },
-    { tier: 'Wholesale', region: 'North', banks: 12, nim_bps: -21.40, deposit_beta: 0.74 },
+    { bank_id: 'B01', tier: 'Retail_CASA', region: 'West', banks: 28, nim_bps: 59.45, deposit_beta: 0.25 },
+    { bank_id: 'B02', tier: 'Retail_CASA', region: 'East', banks: 22, nim_bps: 52.10, deposit_beta: 0.27 },
+    { bank_id: 'B03', tier: 'Wholesale', region: 'West', banks: 18, nim_bps: -25.93, deposit_beta: 0.78 },
+    { bank_id: 'B04', tier: 'Wholesale', region: 'North', banks: 12, nim_bps: -21.40, deposit_beta: 0.74 },
   ],
   mis_orders: [
     { region: 'UK', layout: 'Layout_A_CSV', orders: 794, gross_gbp: 205941, net_gbp: 194390 },
     { region: 'Europe', layout: 'Layout_B_SAP', orders: 468, gross_gbp: 118575, net_gbp: 116232 },
     { region: 'Rest_of_World', layout: 'Layout_C_000', orders: 300, gross_gbp: 77868, net_gbp: 76539 },
   ],
+  synthea_episodes: [
+    { clinic: 'Metro_Safety_Net', age_band: '65+', eligible: 420, closed: 294, avg_cost: 4120 },
+    { clinic: 'Metro_Safety_Net', age_band: '18-64', eligible: 180, closed: 162, avg_cost: 1940 },
+    { clinic: 'Suburban_Health', age_band: '65+', eligible: 110, closed: 68, avg_cost: 3890 },
+    { clinic: 'Suburban_Health', age_band: '18-64', eligible: 490, closed: 416, avg_cost: 1620 },
+  ],
+  ab_experiments: [
+    { exp_id: 'CUPED_01', cohort: 'desktop', n_arm: 15984, rho_pre: 0.70, var_cut_pct: 48.8, mde_lift: 8.2 },
+    { exp_id: 'CUPED_02', cohort: 'mobile', n_arm: 18420, rho_pre: 0.64, var_cut_pct: 41.0, mde_lift: 7.4 },
+  ],
 };
 
-function runInMemorySql(sqlText) {
-  const clean = sqlText.replace(/--.*$/gm, '').replace(/;/g, '').replace(/\s+/g, ' ').trim();
-  const m = clean.match(/^SELECT\s+(.+?)\s+FROM\s+(\w+)(?:\s+WHERE\s+(.+?))?(?:\s+GROUP BY\s+(.+?))?(?:\s+ORDER BY\s+(.+?))?(?:\s+LIMIT\s+(\d+))?$/i);
-  if (!m) {
-    throw new Error('Use SELECT <cols/aggs> FROM <table> [WHERE ...] [GROUP BY ...] [ORDER BY ...] [LIMIT N]');
+window.registerAtelierSqlTable = (name, rows) => {
+  const safeName = String(name || 'user_csv').toLowerCase().replace(/[^a-z0-9_]/g, '_');
+  if (Array.isArray(rows) && rows.length) {
+    TABLES[safeName] = rows.slice(0, 2000);
   }
-  const [, selectPart, tableName, wherePart, groupPart, orderPart, limitPart] = m;
-  const baseRows = TABLES[tableName.toLowerCase()];
-  if (!baseRows) throw new Error(`Unknown table "${tableName}". Available: ga4_sessions, banking_alm, mis_orders`);
+  return safeName;
+};
 
+function evalScalarExpr(expr, row) {
+  const trimmed = expr.trim();
+  const safeDiv = trimmed.match(/^SAFE_DIVIDE\(([^,]+),\s*([^)]+)\)$/i);
+  if (safeDiv) {
+    const a = Number(evalScalarExpr(safeDiv[1], row));
+    const b = Number(evalScalarExpr(safeDiv[2], row));
+    return b === 0 || Number.isNaN(b) ? null : Number((a / b).toFixed(4));
+  }
+  const rnd = trimmed.match(/^ROUND\(([^,]+),\s*(\d+)\)$/i);
+  if (rnd) {
+    const v = Number(evalScalarExpr(rnd[1], row));
+    return Number.isNaN(v) ? null : Number(v.toFixed(parseInt(rnd[2], 10)));
+  }
+  if (/^\d+(?:\.\d+)?$/.test(trimmed)) return Number(trimmed);
+  if (trimmed.includes('*') || trimmed.includes('+') || trimmed.includes('-')) {
+    const parts = trimmed.match(/^(\w+)\s*([*+\-])\s*(\d+(?:\.\d+)?|\w+)$/);
+    if (parts) {
+      const l = isNaN(Number(parts[1])) ? Number(row[parts[1]] || 0) : Number(parts[1]);
+      const r = isNaN(Number(parts[3])) ? Number(row[parts[3]] || 0) : Number(parts[3]);
+      if (parts[2] === '*') return Number((l * r).toFixed(4));
+      if (parts[2] === '+') return Number((l + r).toFixed(4));
+      if (parts[2] === '-') return Number((l - r).toFixed(4));
+    }
+  }
+  return row[trimmed];
+}
+
+function splitTopLevelCommas(str) {
+  const res = [];
+  let depth = 0;
+  let cur = '';
+  for (const ch of str) {
+    if (ch === '(') depth++;
+    else if (ch === ')') depth = Math.max(0, depth - 1);
+    if (ch === ',' && depth === 0) { res.push(cur.trim()); cur = ''; }
+    else cur += ch;
+  }
+  if (cur.trim()) res.push(cur.trim());
+  return res;
+}
+
+function runSingleSelect(sqlText, localCtes = {}) {
+  const clean = sqlText.replace(/--.*$/gm, '').replace(/;/g, '').replace(/\s+/g, ' ').trim();
+  const m = clean.match(/^SELECT\s+(.+?)\s+FROM\s+(\w+)(?:\s+(?:INNER\s+|LEFT\s+)?JOIN\s+(\w+)\s+ON\s+([\w.]+)\s*=\s*([\w.]+))?(?:\s+WHERE\s+(.+?))?(?:\s+GROUP BY\s+(.+?))?(?:\s+HAVING\s+(.+?))?(?:\s+ORDER BY\s+(.+?))?(?:\s+LIMIT\s+(\d+))?$/i);
+  if (!m) {
+    throw new Error('Use [WITH cte AS (...)] SELECT <cols/aggs> FROM <table> [JOIN ... ON ...] [WHERE ...] [GROUP BY ...] [HAVING ...] [ORDER BY ...] [LIMIT N]');
+  }
+  const [, selectPart, rawTbl, joinTbl, joinL, joinR, wherePart, groupPart, havingPart, orderPart, limitPart] = m;
+  const tblKey = rawTbl.toLowerCase();
+  const baseRows = localCtes[tblKey] || TABLES[tblKey];
+  if (!baseRows) throw new Error(`Unknown table "${rawTbl}". Available: ${Object.keys(TABLES).join(', ')}`);
+
+  const plan = [`Seq Scan (${rawTbl}: ${baseRows.length} rows)`];
+  let fanoutWarning = '';
   let rows = baseRows.map((r) => ({ ...r }));
 
+  if (joinTbl) {
+    const jKey = joinTbl.toLowerCase();
+    const rightRows = localCtes[jKey] || TABLES[jKey];
+    if (!rightRows) throw new Error(`Unknown joined table "${joinTbl}".`);
+    const lCol = joinL.split('.').pop();
+    const rCol = joinR.split('.').pop();
+    const joined = [];
+    rows.forEach((lr) => {
+      rightRows.forEach((rr) => {
+        if (lr[lCol] !== undefined && lr[lCol] === rr[rCol]) {
+          joined.push({ ...rr, ...lr });
+        }
+      });
+    });
+    if (joined.length > rows.length) {
+      fanoutWarning = `1:N FAN-OUT ALERT: ${rawTbl} (${rows.length} rows) expanded to ${joined.length} rows via ${lCol}=${rCol}. Pre-aggregate in CTE!`;
+    }
+    plan.push(`Hash Join (${rawTbl} ⋈ ${joinTbl} ON ${lCol}=${rCol} → ${joined.length} rows)`);
+    rows = joined;
+  }
+
+  let prunedRatio = 0;
   if (wherePart) {
     const conds = wherePart.split(/\s+AND\s+/i);
+    const before = rows.length;
     rows = rows.filter((row) =>
       conds.every((c) => {
-        const cm = c.trim().match(/^(\w+)\s*(=|!=|>|<|>=|<=)\s*'?([^']+)'?$/);
+        const cm = c.trim().match(/^([\w.]+)\s*(=|!=|>|<|>=|<=)\s*'?([^']+)'?$/);
         if (!cm) return true;
-        const [, col, op, rawVal] = cm;
+        const [, rawCol, op, rawVal] = cm;
+        const col = rawCol.split('.').pop();
         const rv = isNaN(Number(rawVal)) ? rawVal : Number(rawVal);
         const lv = row[col];
         if (op === '=') return lv == rv;
@@ -52,9 +140,11 @@ function runInMemorySql(sqlText) {
         return true;
       })
     );
+    prunedRatio = before ? Math.round(((before - rows.length) / before) * 100) : 0;
+    plan.push(`Filter Pushdown (${wherePart} → pruned ${prunedRatio}%)`);
   }
 
-  const selectCols = selectPart.split(',').map((s) => s.trim());
+  const selectCols = splitTopLevelCommas(selectPart);
 
   if (groupPart) {
     const gKeys = groupPart.split(',').map((g) => g.trim());
@@ -64,6 +154,7 @@ function runInMemorySql(sqlText) {
       if (!groups.has(k)) groups.set(k, []);
       groups.get(k).push(r);
     });
+    plan.push(`Hash Aggregate (GROUP BY ${gKeys.join(', ')} → ${groups.size} buckets)`);
     rows = [...groups.values()].map((bucket) => {
       const out = {};
       selectCols.forEach((expr) => {
@@ -80,19 +171,38 @@ function runInMemorySql(sqlText) {
           else if (fn === 'MAX') out[alias] = Math.max(...bucket.map((b) => Number(b[col] || 0)));
           else if (fn === 'MIN') out[alias] = Math.min(...bucket.map((b) => Number(b[col] || 0)));
         } else {
-          out[alias] = bucket[0][rawExpr];
+          out[alias] = evalScalarExpr(rawExpr, bucket[0]);
         }
       });
       return out;
     });
+
+    if (havingPart) {
+      const hm = havingPart.trim().match(/^(\w+)\s*(=|!=|>|<|>=|<=)\s*(-?\d+(?:\.\d+)?)$/);
+      if (hm) {
+        const [, col, op, num] = hm;
+        const v = Number(num);
+        rows = rows.filter((r) => op === '>' ? r[col] > v : op === '>=' ? r[col] >= v : op === '<' ? r[col] < v : r[col] == v);
+        plan.push(`Having Filter (${havingPart})`);
+      }
+    }
   } else if (selectPart.trim() !== '*') {
-    rows = rows.map((r) => {
+    const hasWin = selectCols.some((c) => /\bOVER\s*\(/i.test(c));
+    if (hasWin) plan.push('Window Operator (ROW_NUMBER / Running SUM)');
+    rows = rows.map((r, rIdx) => {
       const out = {};
       selectCols.forEach((expr) => {
         const aliasMatch = expr.match(/^(.+?)\s+AS\s+(\w+)$/i);
         const rawExpr = aliasMatch ? aliasMatch[1].trim() : expr;
-        const alias = aliasMatch ? aliasMatch[2].trim() : rawExpr;
-        out[alias] = r[rawExpr];
+        const alias = aliasMatch ? aliasMatch[2].trim() : rawExpr.replace(/[^\w]/g, '_');
+        if (/^ROW_NUMBER\(\)\s+OVER\s*\(/i.test(rawExpr)) {
+          out[alias] = rIdx + 1;
+        } else if (/^SUM\((\w+)\)\s+OVER\s*\(/i.test(rawExpr)) {
+          const sumCol = rawExpr.match(/^SUM\((\w+)\)/i)[1];
+          out[alias] = Number(rows.slice(0, rIdx + 1).reduce((a, b) => a + Number(b[sumCol] || 0), 0).toFixed(2));
+        } else {
+          out[alias] = evalScalarExpr(rawExpr, r);
+        }
       });
       return out;
     });
@@ -104,11 +214,29 @@ function runInMemorySql(sqlText) {
       const col = om[1];
       const dir = (om[2] || 'ASC').toUpperCase() === 'DESC' ? -1 : 1;
       rows.sort((a, b) => (a[col] > b[col] ? dir : a[col] < b[col] ? -dir : 0));
+      plan.push(`Sort (${col} ${dir < 0 ? 'DESC' : 'ASC'})`);
     }
   }
 
-  if (limitPart) rows = rows.slice(0, parseInt(limitPart, 10));
-  return rows;
+  if (limitPart) {
+    rows = rows.slice(0, parseInt(limitPart, 10));
+    plan.push(`Limit (${limitPart})`);
+  }
+
+  return { rows, plan, prunedRatio, fanoutWarning };
+}
+
+function runInMemorySql(sqlText) {
+  const clean = sqlText.replace(/--.*$/gm, '').replace(/;/g, '').trim();
+  const cteMatch = clean.match(/^WITH\s+(\w+)\s+AS\s*\(([\s\S]+?)\)\s*(SELECT[\s\S]+)$/i);
+  if (cteMatch) {
+    const [, cteName, cteBody, mainSelect] = cteMatch;
+    const cteRes = runSingleSelect(cteBody);
+    const mainRes = runSingleSelect(mainSelect, { [cteName.toLowerCase()]: cteRes.rows });
+    mainRes.plan.unshift(`CTE Build (${cteName}: ${cteRes.rows.length} rows)`);
+    return mainRes;
+  }
+  return runSingleSelect(clean);
 }
 
 function buildSqlAutoChart(rows) {
@@ -124,13 +252,13 @@ function buildSqlAutoChart(rows) {
     const y = 14 + i * 24;
     const col = val >= 0 ? '#86efac' : '#fb7185';
     return `
-      <text x="8" y="${y + 12}" fill="currentColor" fill-opacity="0.75" font-size="10" font-family="JetBrains Mono, monospace">${String(r[labelKey]).slice(0, 14)}</text>
+      <text x="8" y="${y + 12}" fill="currentColor" fill-opacity="0.75" font-size="10" font-family="IBM Plex Mono, monospace">${escapeHtml(String(r[labelKey]).slice(0, 14))}</text>
       <rect x="128" y="${y + 2}" width="${w.toFixed(1)}" height="14" rx="4" fill="${col}" fill-opacity="0.85" />
-      <text x="${(134 + w).toFixed(1)}" y="${y + 12}" fill="currentColor" font-size="10" font-family="JetBrains Mono, monospace">${val.toLocaleString()}</text>`;
+      <text x="${(134 + w).toFixed(1)}" y="${y + 12}" fill="currentColor" font-size="10" font-family="IBM Plex Mono, monospace">${val.toLocaleString()}</text>`;
   });
   return `
     <div class="lab-chart-box">
-      <div class="lab-chart-title"><span>AUTO-VISUALIZED SQL OUTPUT (${numKey} BY ${labelKey})</span><span>CLIENT ENGINE</span></div>
+      <div class="lab-chart-title"><span>AUTO-VISUALIZED SQL OUTPUT (${escapeHtml(numKey)} BY ${escapeHtml(labelKey)})</span><span>CLIENT ENGINE</span></div>
       <svg style="width:100%;height:${24 + rows.slice(0, 6).length * 24}px;display:block" viewBox="0 0 430 ${24 + rows.slice(0, 6).length * 24}">
         ${bars.join('')}
       </svg>
@@ -139,51 +267,64 @@ function buildSqlAutoChart(rows) {
 
 export function renderLiveSqlLab(stage) {
   const PRESETS = {
-    ga4: `SELECT device, SUM(sessions) AS total_sessions, SUM(purchases) AS total_orders\nFROM ga4_sessions\nGROUP BY device\nORDER BY total_orders DESC;`,
-    alm: `SELECT tier, SUM(banks) AS bank_count, AVG(nim_bps) AS avg_nim_bps\nFROM banking_alm\nGROUP BY tier\nORDER BY avg_nim_bps DESC;`,
+    ga4: `SELECT device, SUM(sessions) AS total_sessions, SUM(purchases) AS total_orders\nFROM ga4_sessions\nWHERE event_date >= '2026-01-12'\nGROUP BY device\nORDER BY total_orders DESC;`,
+    cte: `WITH regional_alm AS (\n  SELECT region, SUM(banks) AS bank_cnt, AVG(nim_bps) AS avg_nim\n  FROM banking_alm\n  GROUP BY region\n)\nSELECT region, bank_cnt, ROUND(avg_nim, 1) AS net_nim_bps\nFROM regional_alm\nORDER BY net_nim_bps DESC;`,
+    fanout: `SELECT g.device, g.sessions, e.var_cut_pct\nFROM ga4_sessions g\nJOIN ab_experiments e ON g.device = e.cohort\nLIMIT 6;`,
     mis: `SELECT region, SUM(orders) AS total_orders, SUM(net_gbp) AS realized_net_gbp\nFROM mis_orders\nGROUP BY region\nORDER BY realized_net_gbp DESC;`,
   };
 
   stage.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:12px">
-      <div class="code-vault-tabs" style="margin-bottom:0">
-        <button class="btn-primary btn-sm lsql-pre" data-p="ga4" type="button">1. GA4 Device Funnel</button>
-        <button class="btn-outline btn-sm lsql-pre" data-p="alm" type="button">2. Banking NIM Tiers</button>
-        <button class="btn-outline btn-sm lsql-pre" data-p="mis" type="button">3. Multi-Region MIS</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div class="code-vault-tabs" style="margin-bottom:0">
+          <button class="btn-primary btn-sm lsql-pre" data-p="ga4" type="button">1. GA4 Partition Funnel</button>
+          <button class="btn-outline btn-sm lsql-pre" data-p="cte" type="button">2. WITH CTE Treasury</button>
+          <button class="btn-outline btn-sm lsql-pre" data-p="fanout" type="button">3. Join Fan-Out Guard</button>
+          <button class="btn-outline btn-sm lsql-pre" data-p="mis" type="button">4. Multi-Region MIS</button>
+        </div>
+        <button id="lsql-fmt-btn" class="btn-subtle" type="button">Format SQL</button>
       </div>
-      <textarea id="lsql-in" class="sql-box">${PRESETS.ga4}</textarea>
+      <textarea id="lsql-in" class="sql-box" rows="5">${PRESETS.ga4}</textarea>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button id="lsql-run" class="btn-primary btn-sm" type="button">Execute Live Query ▶</button>
-          <button id="wasm-upgrade-btn" class="btn-outline btn-sm" type="button">Upgrade to DuckDB WASM ⚡</button>
+          <button id="lsql-run" class="btn-primary btn-sm" type="button">Execute AST Query ▶</button>
+          <button id="lsql-export-csv" class="btn-outline btn-sm" type="button">Export Result CSV ↓</button>
         </div>
-        <span id="lsql-meta" style="font-family:var(--mono);font-size:0.72rem;color:var(--sage)">Tables: ga4_sessions · banking_alm · mis_orders</span>
+        <span id="lsql-meta" style="font-family:var(--mono);font-size:0.72rem;color:var(--sage)">Tables: ${Object.keys(TABLES).join(' · ')}</span>
       </div>
       <div id="lsql-out"></div>
     </div>`;
 
+  let lastRows = [];
   const exec = () => {
     const out = document.getElementById('lsql-out');
     const meta = document.getElementById('lsql-meta');
     const t0 = performance.now();
     try {
-      const rows = runInMemorySql(document.getElementById('lsql-in').value);
+      const { rows, plan, prunedRatio, fanoutWarning } = runInMemorySql(document.getElementById('lsql-in').value);
+      lastRows = rows;
       const ms = (performance.now() - t0).toFixed(2);
       if (!rows.length) {
-        out.innerHTML = '<p class="section-note">0 rows matched.</p>';
+        out.innerHTML = `<p class="section-note">0 rows matched. Plan: ${escapeHtml(plan.join(' → '))}</p>`;
         return;
       }
       const cols = Object.keys(rows[0]);
-      meta.textContent = `Returned ${rows.length} rows in ${ms} ms (In-Browser SQL)`;
+      meta.textContent = `${rows.length} rows in ${ms} ms · ${prunedRatio ? `${prunedRatio}% Pruned · ` : ''}Tables: ${Object.keys(TABLES).length}`;
       out.innerHTML = `
-        <table class="gate-table">
-          <thead><tr>${cols.map((c) => `<th>${c}</th>`).join('')}</tr></thead>
-          <tbody>${rows.map((r) => `<tr>${cols.map((c) => `<td>${typeof r[c] === 'number' ? r[c].toLocaleString() : r[c]}</td>`).join('')}</tr>`).join('')}</tbody>
-        </table>
+        ${fanoutWarning ? `<div class="bench-item" style="border-color:var(--crimson);color:var(--crimson);margin-bottom:8px"><span>GRAIN GUARDRAIL</span><strong>${escapeHtml(fanoutWarning)}</strong></div>` : ''}
+        <div class="sub-box" style="margin-bottom:10px;padding:8px 12px;font-family:var(--mono);font-size:0.68rem;color:var(--muted)">
+          <strong style="color:var(--champagne)">PHYSICAL PLAN:</strong> ${plan.map(escapeHtml).join(' → ')}
+        </div>
+        <div class="matrix-table-wrap">
+          <table class="gate-table">
+            <thead><tr>${cols.map((c) => `<th>${escapeHtml(c)}</th>`).join('')}</tr></thead>
+            <tbody>${rows.slice(0, 60).map((r) => `<tr>${cols.map((c) => `<td>${r[c] === null || r[c] === undefined ? '<em style="opacity:0.55">NULL</em>' : typeof r[c] === 'number' ? r[c].toLocaleString() : escapeHtml(r[c])}</td>`).join('')}</tr>`).join('')}</tbody>
+          </table>
+        </div>
         ${buildSqlAutoChart(rows)}`;
     } catch (err) {
-      meta.textContent = 'Query syntax note';
-      out.innerHTML = `<div class="bench-item"><span>SQL PARSER</span><strong>${err.message}</strong></div>`;
+      meta.textContent = 'SQL Parser Diagnostic';
+      out.innerHTML = `<div class="bench-item"><span>SQL PARSER</span><strong>${escapeHtml(err.message)}</strong></div>`;
     }
   };
 
@@ -197,10 +338,23 @@ export function renderLiveSqlLab(stage) {
     });
   });
   document.getElementById('lsql-run').addEventListener('click', exec);
-  document.getElementById('wasm-upgrade-btn')?.addEventListener('click', (e) => {
-    const btn = e.target;
-    btn.textContent = 'WASM Ready (Fallback Active) ✓';
-    document.getElementById('lsql-meta').textContent = 'DuckDB-Wasm Bridge Verified · Instant Client SQL Active';
+  document.getElementById('lsql-fmt-btn')?.addEventListener('click', () => {
+    const el = document.getElementById('lsql-in');
+    if (!el) return;
+    el.value = el.value
+      .replace(/\b(select|from|where|group by|having|order by|limit|with|join|left join)\b/gi, (m) => `\n${m.toUpperCase()}`)
+      .trim();
+    window.showAtelierToast?.('Formatted SQL Query ✓');
+  });
+  document.getElementById('lsql-export-csv')?.addEventListener('click', () => {
+    if (!lastRows.length) return;
+    const cols = Object.keys(lastRows[0]);
+    const csv = [cols.map(sanitizeCsvCell).join(','), ...lastRows.map((r) => cols.map((c) => sanitizeCsvCell(r[c])).join(','))].join('\n');
+    const a = document.createElement('a');
+    a.href = `data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`;
+    a.download = 'sql_os_query_output.csv';
+    a.click();
+    window.showAtelierToast?.(`Exported ${lastRows.length} rows to CSV ✓`);
   });
   exec();
 }

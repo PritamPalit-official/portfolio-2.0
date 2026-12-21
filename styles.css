@@ -1,31 +1,4 @@
-:root {
-  --bg: #07080b;
-  --surface: rgba(15, 18, 25, 0.68);
-  --surface-strong: rgba(14, 17, 23, 0.92);
-  --border: rgba(255, 255, 255, 0.1);
-  --border-hover: rgba(231, 223, 209, 0.34);
-  --text: #f3f4f6;
-  --muted: #9ca3af;
-  --accent: #e7dfd1;
-  --accent-ink: #0a0b0f;
-  --sage: #86efac;
-  --serif: 'Instrument Serif', Georgia, serif;
-  --sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, monospace;
-}
-
-body[data-mode="daylight"] {
-  --bg: #f5f2ec;
-  --surface: rgba(255, 255, 255, 0.72);
-  --surface-strong: rgba(252, 250, 246, 0.95);
-  --border: rgba(20, 22, 26, 0.1);
-  --border-hover: rgba(20, 22, 26, 0.28);
-  --text: #14161a;
-  --muted: #5b606b;
-  --accent: #181a1f;
-  --accent-ink: #faf8f5;
-  --sage: #0f766e;
-}
+@import url('./styles/tokens.css?v=17');
 
 *,
 *::before,
@@ -37,16 +10,30 @@ body[data-mode="daylight"] {
 
 html {
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+  scroll-padding-top: 88px;
 }
 
 body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--sans);
-  line-height: 1.6;
+  font-feature-settings: "liga" 1, "calt" 1;
+  line-height: 1.62;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
-  transition: background-color 0.45s ease, color 0.35s ease;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  transition: background-color 0.42s var(--ease-atelier), color 0.3s ease;
+}
+
+::selection {
+  background: rgba(214, 194, 159, 0.24);
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--champagne);
+  outline-offset: 2px;
 }
 
 #silk-canvas {
@@ -926,11 +913,11 @@ body[data-mode="daylight"] .metric-line {
   display: none !important;
 }
 
-/* Reveal Animation */
+/* Reveal Animation (Always readable immediately; subtle upward settle) */
 .reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .reveal.visible {
@@ -1097,7 +1084,7 @@ body[data-mode="daylight"] .metric-line {
 .cmdk-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 95;
   background: rgba(5, 7, 11, 0.72);
   backdrop-filter: blur(12px);
   display: flex;
@@ -3383,6 +3370,7 @@ body[data-mode="daylight"]::after {
   left: 50%;
   transform: translateX(-50%);
   z-index: 92;
+  pointer-events: none;
   padding: 10px 18px;
   border-radius: 999px;
   border-color: var(--sage);
@@ -3430,7 +3418,7 @@ body[data-mode="daylight"]::after {
    v5.0 ATELIER CONTINUUM (MULTI-TRACK, TELEMETRY HUD, PERMALINKS & POLISH)
    ========================================================================= */
 
-@view-transition { navigation: auto; }
+/* Native navigation kept crisp without Chromium skipped-transition AbortError */
 
 .prism-ctrl {
   padding: 3px 8px;
@@ -3559,7 +3547,14 @@ body[data-mode="daylight"]::after {
 
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
-section[id] { scroll-margin-top: 96px; }
+section[id],
+button,
+.lab-tab,
+.gov-tab,
+.method-card,
+.mp-step {
+  scroll-margin-top: 108px;
+}
 
 .monolith-pills {
   display: flex;
@@ -3639,4 +3634,410 @@ body.screenshare-clean .cursor-tag {
 }
 #fab-ring-prog {
   transition: stroke-dashoffset 0.15s linear;
+}
+
+
+/* =========================================================================
+   SOVEREIGN EDITION v17 — REALMS 01-25 QUIET-LUXURY ARCHITECTURE
+   ========================================================================= */
+
+@layer components {
+  .hero-title,
+  h2,
+  h3 {
+    font-family: var(--serif);
+    font-optical-sizing: auto;
+    letter-spacing: -0.024em;
+  }
+
+  .hero-title em,
+  h2 em {
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  /* Optical measure & editorial spacing */
+  .hero-subtitle,
+  .drawer-body p {
+    max-width: 65ch;
+  }
+
+  /* Density, Reduced-Transparency & Open-Tracking Accessibility */
+  body.density-compact {
+    line-height: 1.44;
+  }
+  body.density-compact .section {
+    padding-top: 56px;
+    padding-bottom: 56px;
+  }
+  body.density-compact .glass-panel {
+    border-radius: 12px;
+  }
+  body.open-tracking {
+    letter-spacing: 0.028em;
+    word-spacing: 0.08em;
+  }
+  body.reduced-transparency .glass-panel {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--surface-strong);
+  }
+  body.high-contrast {
+    --border: rgba(231, 223, 209, 0.42);
+    --border-hover: rgba(214, 194, 159, 0.85);
+    --muted: #d1d5db;
+  }
+  body[data-mode="daylight"].high-contrast {
+    --border: rgba(20, 22, 26, 0.45);
+    --border-hover: rgba(20, 22, 26, 0.9);
+    --muted: #1f2937;
+  }
+
+  /* Sovereign Editorial Banner / Track Switcher Ribbon */
+  .track-ribbon {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    margin-bottom: 14px;
+    font-family: var(--mono);
+    font-size: 0.67rem;
+  }
+  .track-ribbon a {
+    color: var(--muted);
+    text-decoration: none;
+    padding: 4px 10px;
+    border-radius: 999px;
+    transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+  }
+  .track-ribbon a:hover,
+  .track-ribbon a.active {
+    background: var(--accent) !important;
+    color: var(--accent-ink) !important;
+    font-weight: 600;
+  }
+
+  /* Interactive Method Stage Inspector Tray (Realm 06) */
+  .method-card {
+    cursor: pointer;
+  }
+  .method-card.active-stage {
+    border-color: var(--champagne);
+    box-shadow: inset 0 2px 0 var(--champagne), 0 16px 36px rgba(0, 0, 0, 0.25);
+  }
+  .method-inspector {
+    margin-top: 18px;
+    padding: 20px 22px;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 18px;
+    animation: fadeSettle 200ms var(--ease-atelier);
+  }
+  @media (max-width: 820px) {
+    .method-inspector {
+      grid-template-columns: 1fr;
+    }
+  }
+  .method-code-pre {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    line-height: 1.5;
+    overflow-x: auto;
+    color: var(--text);
+    white-space: pre;
+  }
+
+  /* Clickable Stack Matrix & Dense Repo Matrix (Realms 06 & 18) */
+  .gate-table tbody tr[data-filter],
+  .repo-matrix-table tbody tr {
+    cursor: pointer;
+    transition: background-color var(--dur-fast) ease;
+  }
+  .gate-table tbody tr[data-filter]:hover,
+  .repo-matrix-table tbody tr:hover {
+    background: var(--surface-subtle);
+  }
+  .repo-matrix-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+  .repo-matrix-table th,
+  .repo-matrix-table td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .repo-matrix-table th {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* Archive View Switcher & Constellation Controls */
+  .archive-view-pills {
+    display: inline-flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+  }
+  .archive-view-pills button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    cursor: pointer;
+  }
+  .archive-view-pills button.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .skill-pill.and-active {
+    background: rgba(134, 239, 172, 0.16);
+    border-color: var(--sage);
+    color: var(--sage);
+  }
+
+  /* Spotlight Dual Preview Pane (Realm 19) */
+  .cmdk-panel {
+    width: min(820px, 94vw);
+  }
+  .cmdk-split {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 0;
+  }
+  .cmdk-preview {
+    border-left: 1px solid var(--border);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 0.8rem;
+    background: var(--surface-subtle);
+  }
+  @media (max-width: 720px) {
+    .cmdk-split {
+      grid-template-columns: 1fr;
+    }
+    .cmdk-preview {
+      display: none;
+    }
+  }
+  .cmdk-item mark {
+    background: transparent;
+    color: var(--champagne);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .cmdk-item.selected {
+    box-shadow: inset 3px 0 0 var(--champagne);
+  }
+
+  /* Whiteboard Vector + Scratchpad Shell (Realm 21) */
+  .wb-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+  }
+  .wb-toolbar .wb-tool.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: transparent;
+  }
+  .wb-grid-wrap {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 820px) {
+    .wb-grid-wrap {
+      grid-template-columns: 1fr;
+    }
+  }
+  .wb-scratch-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    background: var(--surface-subtle);
+  }
+
+  /* Time-Series STL / Kalman Multi-Track Canvas (Realm 14) */
+  .stl-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .stl-track {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 10px;
+    background: var(--surface-subtle);
+  }
+  .stl-track-head {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  /* Tableau TPS Swatch Strip & Contrast Grid (Realm 15) */
+  .tps-swatch-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 10px 0;
+  }
+  .tps-swatch {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    cursor: pointer;
+    background: var(--surface-subtle);
+    color: var(--text);
+  }
+  .tps-swatch i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  /* Integrity & Merkle Ledger Pills (Realm 22) */
+  .merkle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-bottom: 1px dashed var(--border);
+    font-family: var(--mono);
+    font-size: 0.69rem;
+  }
+
+  @keyframes fadeSettle {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Mobile Safe-Area Thumb Bar */
+  @media (max-width: 768px) {
+    .mobile-thumb-bar {
+      padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+}
+
+/* Reduced Motion Accessibility Guarantee (Realm 24) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  #silk-canvas {
+    opacity: 0.32;
+  }
+}
+
+/* Forced Colors / Windows High Contrast (Realm 24) */
+@media (forced-colors: active) {
+  .glass-panel,
+  .btn-primary,
+  .btn-outline,
+  .btn-subtle {
+    border: 1px solid CanvasText !important;
+    forced-color-adjust: auto;
+  }
+}
+
+/* Crisp Editorial Print Dossier Styling (Realms 02, 05, 20, 24) */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+  #silk-canvas,
+  .architect-grid,
+  .atelier-aura,
+  .grain-veil,
+  .site-header,
+  .cursor-halo,
+  .cursor-core,
+  .cursor-tag,
+  .chapter-rail,
+  .atelier-fab,
+  .mobile-thumb-bar,
+  #perf-hud,
+  #atelier-ctx-menu,
+  .atelier-ticker,
+  .swiss-grid-overlay {
+    display: none !important;
+  }
+  .glass-panel {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border: 1px solid #d1d5db !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    break-inside: avoid;
+  }
+  .drawer:not(.hidden) {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    box-shadow: none !important;
+  }
+  a::after {
+    content: "";
+  }
 }

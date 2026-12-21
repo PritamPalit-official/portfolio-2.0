@@ -55,18 +55,42 @@ export function initExecutiveModules({ openDrawer, setSilkMood, announce }) {
           </tbody>
         </table></div>`;
     } else if (tab === 'quarantine') {
-      govStage.innerHTML = `
-        <div class="sub-box">
-          <div class="lab-chart-title"><span>DBT SCHEMA CONTRACT QUARANTINE DIFF (GA4 STAGING)</span><span>16/16 TESTS</span></div>
-          <div class="matrix-table-wrap"><table class="gate-table">
-            <thead><tr><th>Batch Row</th><th>Check Failed</th><th>Routing Action</th></tr></thead>
-            <tbody>
-              <tr class="row-fail"><td><code>evt_88412 · user_id=NULL</code></td><td>dbt <code>not_null(user_id)</code></td><td><span class="pill-status pill-fail">QUARANTINED</span></td></tr>
-              <tr class="row-fail"><td><code>evt_88419 · rev=-12.40</code></td><td>Singular SQL <code>rev >= 0</code></td><td><span class="pill-status pill-fail">QUARANTINED</span></td></tr>
-              <tr class="row-pass"><td><code>evt_88425 · clean_session</code></td><td>All 16 dbt Contracts Pass</td><td><span class="pill-status pill-pass">PROMOTED TO MART</span></td></tr>
-            </tbody>
-          </table></div>
-        </div>`;
+      const baseRows = [
+        { id: 'evt_88412', user: 'NULL', rev: 42.0, rule: 'dbt not_null(user_id)', fail: true },
+        { id: 'evt_88419', user: 'u_9021', rev: -12.40, rule: 'Singular SQL rev >= 0', fail: true },
+        { id: 'evt_88425', user: 'u_4410', rev: 118.50, rule: 'All 16 dbt Contracts Pass', fail: false },
+      ];
+      const renderQuar = (rows) => {
+        govStage.innerHTML = `
+          <div class="sub-box">
+            <div class="lab-chart-title"><span>DBT SCHEMA CONTRACT QUARANTINE ROUTER (GA4 STAGING)</span><span>16/16 TESTS</span></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <button id="q-inject-bad-btn" class="btn-outline btn-sm" type="button">+ Inject Malformed Payload</button>
+              <button id="q-backfill-btn" class="btn-primary btn-sm" type="button">Backfill &amp; Re-Promote Quarantined ✓</button>
+            </div>
+            <div class="matrix-table-wrap"><table class="gate-table">
+              <thead><tr><th>Batch Row</th><th>Check Evaluated</th><th>Routing Action</th></tr></thead>
+              <tbody>
+                ${rows.map((r) => `
+                  <tr class="${r.fail ? 'row-fail' : 'row-pass'}">
+                    <td><code>${r.id} · user=${r.user} · rev=${r.rev}</code></td>
+                    <td>${r.rule}</td>
+                    <td><span class="pill-status ${r.fail ? 'pill-fail' : 'pill-pass'}">${r.fail ? 'QUARANTINED' : 'PROMOTED TO MART'}</span></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table></div>
+          </div>`;
+        document.getElementById('q-inject-bad-btn')?.addEventListener('click', () => {
+          rows.unshift({ id: `evt_${Math.floor(88500 + Math.random() * 400)}`, user: 'u_771', rev: -99.9, rule: 'Singular SQL rev >= 0', fail: true });
+          renderQuar(rows);
+        });
+        document.getElementById('q-backfill-btn')?.addEventListener('click', () => {
+          rows.forEach((r) => { r.fail = false; r.user = r.user === 'NULL' ? 'backfill_id' : r.user; r.rev = Math.abs(r.rev); r.rule = 'Backfilled · All 16 Contracts Pass'; });
+          renderQuar(rows);
+          window.showAtelierToast?.('Re-Promoted Quarantined Records cleanly to Gold Mart ✓');
+        });
+      };
+      renderQuar(baseRows);
     } else {
       govStage.innerHTML = `
         <div class="code-vault-tabs" style="margin-bottom:12px">
@@ -180,9 +204,12 @@ export function initExecutiveModules({ openDrawer, setSilkMood, announce }) {
     document.body.classList.remove('zen-dim');
   }
 
-  document.getElementById('close-info-btn')?.addEventListener('click', closeInfoModal);
+  document.getElementById('close-info-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeInfoModal();
+  });
   infoModal?.addEventListener('click', (e) => {
-    if (e.target === infoModal) closeInfoModal();
+    if (e.target === infoModal || e.target.closest?.('#close-info-btn')) closeInfoModal();
   });
 
   document.getElementById('open-cv-btn')?.addEventListener('click', () => {
@@ -224,8 +251,14 @@ export function initExecutiveModules({ openDrawer, setSilkMood, announce }) {
   document.getElementById('open-creds-btn')?.addEventListener('click', () => {
     openInfoModal(
       'VERIFIABLE CREDENTIALS VAULT',
-      'Industry Certifications & Mastery Scope',
+      'Industry Certifications & PL-300 Exam Breakdown',
       `
+      <div class="sub-box" style="margin-bottom:12px">
+        <div class="lab-chart-title"><span>PL-300 POWER BI COMPETENCY SPECTRUM</span><span style="color:var(--sage)">VERIFIED</span></div>
+        <div class="bar-row"><div class="bar-meta"><span>Prepare &amp; Clean Data (Power Query M)</span><span>25–30%</span></div><div class="bar-track"><div class="bar-fill" style="width:94%"></div></div></div>
+        <div class="bar-row"><div class="bar-meta"><span>Model Data (Star Schemas, DAX, TOM, RLS)</span><span>25–30%</span></div><div class="bar-track"><div class="bar-fill" style="width:96%"></div></div></div>
+        <div class="bar-row"><div class="bar-meta"><span>Visualize &amp; Deploy Governance</span><span>40–45%</span></div><div class="bar-track"><div class="bar-fill" style="width:92%"></div></div></div>
+      </div>
       <div class="bench-list">
         <div class="bench-item"><span>MICROSOFT CERTIFIED · PL-300</span><strong>Power BI Data Analyst Associate</strong><p>Semantic Star Schemas, Calculation Groups, TOM, Dynamic RLS &amp; Power Query M.</p></div>
         <div class="bench-item"><span>GOOGLE / COURSERA</span><strong>Google Data Analytics Professional Certificate</strong><p>End-to-end SQL cleaning, Tableau visualization &amp; R/Spreadsheet analysis.</p></div>

@@ -1,0 +1,80 @@
+/* Shared Sovereign Atelier Design Tokens (Zero-Inline CSP Safe) */
+@layer tokens {
+  :root {
+    --bg: #07080b;
+    --bg-elevated: #0d1017;
+    --surface: rgba(15, 18, 25, 0.72);
+    --surface-strong: rgba(13, 16, 23, 0.94);
+    --surface-subtle: rgba(255, 255, 255, 0.03);
+    --border: rgba(231, 223, 209, 0.11);
+    --border-hover: rgba(214, 194, 159, 0.36);
+    --text: #f3f1ec;
+    --muted: #a6aab5;
+    --accent: #e7dfd1;
+    --accent-ink: #0a0b0f;
+    --champagne: #d6c29f;
+    --sage: #86efac;
+    --crimson: #fca5a5;
+    --amber: #fcd34d;
+    --glass-blur: 20px;
+
+    /* Bespoke Anti-AI Editorial Typography Triad */
+    --serif: 'Newsreader', 'Newsreader-Fallback', Georgia, 'Times New Roman', serif;
+    --sans: 'Manrope', 'Manrope-Fallback', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+    /* Motion & Elevation Physics */
+    --ease-atelier: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-fast: 140ms;
+    --dur-med: 260ms;
+    --dur-slow: 420ms;
+
+    /* Elevation Z-Index Registry */
+    --z-canvas: 0;
+    --z-grid: 1;
+    --z-content: 5;
+    --z-nav: 30;
+    --z-drawer: 60;
+    --z-modal: 75;
+    --z-cmdk: 90;
+    --z-hud: 95;
+  }
+
+  body[data-mode="daylight"] {
+    --bg: #f5f2eb;
+    --bg-elevated: #ece7dc;
+    --surface: rgba(255, 253, 249, 0.80);
+    --surface-strong: rgba(252, 249, 243, 0.96);
+    --surface-subtle: rgba(20, 22, 26, 0.035);
+    --border: rgba(24, 24, 27, 0.12);
+    --border-hover: rgba(24, 24, 27, 0.32);
+    --text: #16181d;
+    --muted: #525763;
+    --accent: #181a1f;
+    --accent-ink: #faf8f5;
+    --champagne: #8a6d3b;
+    --sage: #0f766e;
+    --crimson: #b91c1c;
+    --amber: #b45309;
+  }
+
+  body[data-mood="slate"] {
+    --bg: #080d1a;
+    --bg-elevated: #0e1629;
+    --surface: rgba(14, 22, 41, 0.74);
+    --surface-strong: rgba(12, 19, 36, 0.95);
+    --border: rgba(148, 163, 184, 0.16);
+    --border-hover: rgba(214, 194, 159, 0.38);
+    --champagne: #e0ccaa;
+    --sage: #6ee7b7;
+  }
+
+  body[data-mood="oled"] {
+    --bg: #000000;
+    --bg-elevated: #050507;
+    --surface: rgba(8, 9, 12, 0.88);
+    --surface-strong: rgba(4, 5, 7, 0.98);
+    --border: rgba(255, 255, 255, 0.14);
+    --border-hover: rgba(214, 194, 159, 0.45);
+  }
+}

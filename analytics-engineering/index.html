@@ -2,16 +2,91 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pritam Palit · Analytics Engineering Track (Portfolio 2.0)</title>
+  <meta name="description" content="Curated Analytics Engineering specialist edition: BigQuery 92.38% scan cut, 16/16 dbt contracts, DuckDB, SCD2, CUPED (-48.8% variance) &amp; In-Browser SQL AST Engine." />
   <meta property="og:title" content="Pritam Palit — Analytics Engineering Edition (BigQuery · dbt · DuckDB · CUPED)" />
-  <meta property="og:description" content="Curated Analytics Engineering lens: 92.38% BigQuery pruning, 16/16 dbt contracts, 48.8% CUPED variance reduction." />
+  <meta property="og:description" content="92.38% BigQuery pruning, 16/16 dbt contracts, 44/44 pytest &amp; 48.8% CUPED variance reduction." />
   <meta property="og:image" content="https://pritampalit-official.github.io/portfolio-2.0/assets/og_eng.png" />
+  <link rel="canonical" href="https://pritampalit-official.github.io/portfolio-2.0/analytics-engineering/" />
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
-  <meta name="view-transition" content="same-origin" />
-  <meta http-equiv="refresh" content="0; url=../?role=eng" />
-  <script>window.location.replace('../?role=eng');</script>
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; base-uri 'self';" />
+  <script src="../js/prepaint.js?v=17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css?v=17" />
 </head>
-<body style="background:#07080b;color:#f3f4f6;font-family:sans-serif;padding:40px;">
-  Redirecting to <a href="../?role=eng" style="color:#86efac;">Portfolio 2.0 — Analytics Engineering Track</a>...
+<body data-track="eng">
+  <div class="architect-grid" aria-hidden="true"></div>
+  <div class="grain-veil" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="nav-pill glass-panel">
+      <a class="brand" href="../">
+        <span class="brand-name">Pritam Palit</span>
+        <span class="version-badge">AE TRACK</span>
+      </a>
+      <nav class="nav-links" aria-label="Track Navigation">
+        <a href="../">← Master Atelier</a>
+        <a href="#work">Lakehouse Systems</a>
+        <a href="#lab">SQL AST Sandbox</a>
+        <a href="#repos">Engineering Archive</a>
+      </nav>
+      <div class="nav-actions">
+        <div class="mood-pills" role="group" aria-label="Atmosphere Theme">
+          <button class="mood-btn active" data-mood="obsidian" title="Obsidian Gold" type="button"></button>
+          <button class="mood-btn" data-mood="daylight" title="Daylight Sage" type="button"></button>
+          <button class="mood-btn" data-mood="slate" title="Midnight Slate" type="button"></button>
+          <button class="mood-btn" data-mood="oled" title="OLED True Black" type="button"></button>
+        </div>
+        <a class="btn-primary btn-sm" href="../assets/Pritam_Palit_Resume.pdf" download="Pritam_Palit_Resume.pdf">Resume ↓</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:116px">
+    <section class="section" style="padding-top:12px">
+      <div class="track-ribbon">
+        <a href="../">Master Atelier</a>
+        <a href="../mis/">BI &amp; MIS Track</a>
+        <a class="active" href="./">Analytics Eng Track</a>
+      </div>
+      <span class="section-kicker">EDITION TRACK 02 · CLOUD WAREHOUSING &amp; EXPERIMENTATION</span>
+      <h1 class="hero-title" style="font-size:clamp(2.2rem,5vw,3.6rem)">Governed marts &amp; <em>causal pipelines.</em></h1>
+      <p class="hero-subtitle" style="margin-bottom:24px">Focused portfolio path for <strong>Analytics Engineering &amp; Data Platform Leads</strong> — featuring BigQuery shard pruning (-92.38%), dbt contract quarantine routing, 44/44 pytest suites &amp; CUPED/mSPRT causal engines.</p>
+      <div class="kpi-strip glass-panel beam-border tabular">
+        <div class="kpi-cell"><span class="kpi-num">92.38%</span><span class="kpi-label">BIGQUERY SCAN CUT</span></div>
+        <div class="kpi-cell"><span class="kpi-num">16 / 16</span><span class="kpi-label">DBT SCHEMA CONTRACTS</span></div>
+        <div class="kpi-cell"><span class="kpi-num">-48.8%</span><span class="kpi-label">CUPED VARIANCE DROP</span></div>
+        <div class="kpi-cell"><span class="kpi-num">44 / 44</span><span class="kpi-label">PYTEST SUITE (90%)</span></div>
+      </div>
+    </section>
+
+    <section id="work" class="section">
+      <div class="section-head"><div><span class="section-kicker">CURATED SYSTEMS</span><h2>Flagship Lakehouse &amp; Causal Systems</h2></div></div>
+      <div id="track-flagships" class="flagships-grid"></div>
+    </section>
+
+    <section id="lab" class="section">
+      <div class="section-head"><div><span class="section-kicker">LIVE SQL ENGINE</span><h2>In-Browser CTE, Join Fan-Out Guard &amp; Partition Planner</h2></div></div>
+      <div id="track-lab-stage" class="glass-panel lab-shell reticle-corners"></div>
+    </section>
+
+    <section id="repos" class="section">
+      <div class="section-head">
+        <div><span class="section-kicker">TRACK INDEX</span><h2>Curated dbt, SQL, DuckDB &amp; Experimentation Repositories</h2></div>
+        <p id="track-repo-count" class="section-note"></p>
+      </div>
+      <div id="track-repos-grid" class="archive-grid"></div>
+      <div style="margin-top:20px;text-align:center">
+        <a class="btn-outline" href="../?role=eng#work">Open Full Master Atelier (64 Repos &amp; All 16 Labs) →</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="track-toast" class="atelier-toast glass-panel hidden" role="status" aria-live="polite"></div>
+  <script type="module" src="../js/track_edition.js?v=17"></script>
 </body>
 </html>

@@ -1,14 +1,16 @@
-import { FLAGSHIPS } from './js/catalog_data.js';
-import { initExecutiveModules } from './js/executive_modules.js?v=16';
-import { renderLabSuite } from './js/labs_suite.js?v=16';
-import { initRecruiterTools } from './js/recruiter_tools.js?v=16';
-import { initFrontierShowcase } from './js/frontier_showcase.js?v=16';
-import { initKineticAtelier } from './js/kinetic_atelier.js?v=16';
-import { initAtelierContinuum } from './js/atelier_continuum.js?v=16';
-import { initRecruiterSuiteV5 } from './js/recruiter_suite_v5.js?v=16';
-import { initAtelierMonoliths } from './js/atelier_monoliths_v6.js?v=16';
-import { initShortlistCompare } from './js/mis_theater_pro.js?v=16';
-import { initAudioAndRecruiterStudio } from './js/audio_recruiter_studio_v8.js?v=16';
+import { FLAGSHIPS } from './js/catalog_data.js?v=17';
+import { escapeHtml, sanitizeUrl, escapeRegExp, recordMerkleEvent } from './js/security_utils.js?v=17';
+import { initMethodInspector, initStackMatrixNav, initExperienceEnhancements, initSovereignTelemetryAndHotkeys } from './js/sovereign_core.js?v=17';
+import { initExecutiveModules } from './js/executive_modules.js?v=17';
+import { renderLabSuite } from './js/labs_suite.js?v=17';
+import { initRecruiterTools } from './js/recruiter_tools.js?v=17';
+import { initFrontierShowcase } from './js/frontier_showcase.js?v=17';
+import { initKineticAtelier } from './js/kinetic_atelier.js?v=17';
+import { initAtelierContinuum } from './js/atelier_continuum.js?v=17';
+import { initRecruiterSuiteV5 } from './js/recruiter_suite_v5.js?v=17';
+import { initAtelierMonoliths } from './js/atelier_monoliths_v6.js?v=17';
+import { initShortlistCompare } from './js/mis_theater_pro.js?v=17';
+import { initAudioAndRecruiterStudio } from './js/audio_recruiter_studio_v8.js?v=17';
 
 const srLive = document.getElementById('sr-live');
 function announce(msg) {
@@ -23,15 +25,52 @@ if ('serviceWorker' in navigator) {
 }
 
 // -------------------------------------------------------------------------
-// 1. BESPOKE GLSL LIQUID-SILK FLOW BACKGROUND (3 MOODS + SCROLL IMPULSE)
+// 1. BESPOKE GLSL LIQUID-SILK FLOW BACKGROUND (CURL, DITHER, WATCHDOG & FALLBACK)
 // -------------------------------------------------------------------------
 let currentMood = 'obsidian';
+let silkPaused = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || false;
 
 (function initSilkShader() {
   const canvas = document.getElementById('silk-canvas');
   if (!canvas) return;
-  const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
-  if (!gl) return;
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+
+  function runCanvas2DFallback() {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const paint = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      if (currentMood === 'daylight') {
+        g.addColorStop(0, '#f5f2eb');
+        g.addColorStop(0.55, '#ebe4d6');
+        g.addColorStop(1, '#e3ebe4');
+      } else if (currentMood === 'slate') {
+        g.addColorStop(0, '#080d1a');
+        g.addColorStop(1, '#101d35');
+      } else {
+        g.addColorStop(0, '#07080b');
+        g.addColorStop(0.5, '#0f141e');
+        g.addColorStop(1, '#080a0e');
+      }
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    };
+    paint();
+    window.addEventListener('resize', paint, { passive: true });
+    window.setSilkMoodUniforms = () => paint();
+  }
+
+  if (!gl) {
+    runCanvas2DFallback();
+    return;
+  }
+
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    runCanvas2DFallback();
+  });
 
   const vsSrc = `
     attribute vec2 aPos;
@@ -47,8 +86,11 @@ let currentMood = 'obsidian';
     uniform vec2 uMouse;
     uniform float uLight;
     uniform float uSlate;
+    uniform float uOled;
     uniform float uImpulse;
     uniform float uScroll;
+    uniform float uAtten;
+    uniform float uOctaves;
 
     float hash(vec2 p) {
       return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -68,9 +110,11 @@ let currentMood = 'obsidian';
     float fbm(vec2 p) {
       float v = 0.0;
       float a = 0.5;
+      mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
       for (int i = 0; i < 4; i++) {
+        if (float(i) >= uOctaves) break;
         v += a * noise(p);
-        p *= 1.9;
+        p = rot * p * 1.92;
         a *= 0.5;
       }
       return v;
@@ -79,37 +123,42 @@ let currentMood = 'obsidian';
     void main() {
       vec2 uv = gl_FragCoord.xy / uRes.xy;
       vec2 st = (uv - 0.5) * vec2(uRes.x / max(uRes.y, 1.0), 1.0);
-      vec2 drift = (uMouse - 0.5) * 0.14 + vec2(uScroll * 0.16, -uScroll * 0.22);
-      float ripple = sin(length(st) * 7.0 - uTime * 2.5) * uImpulse * 0.06;
+      vec2 drift = (uMouse - 0.5) * 0.13 + vec2(uScroll * 0.14, -uScroll * 0.20);
+      float ripple = sin(length(st) * 6.5 - uTime * 2.2) * uImpulse * 0.05;
 
-      float q = fbm(st * 1.35 + vec2(uTime * 0.055, -uTime * 0.038) + drift + ripple);
-      float r = fbm(st * 1.95 + q * 1.85 + vec2(-uTime * 0.03, uTime * 0.042));
+      float q = fbm(st * 1.32 + vec2(uTime * 0.048, -uTime * 0.032) + drift + ripple);
+      float r = fbm(st * 1.88 + q * 1.75 + vec2(-uTime * 0.026, uTime * 0.038));
       float silk = smoothstep(0.18, 0.88, r);
-      float crest = pow(silk, 2.4) * smoothstep(0.42, 0.95, q);
+      float crest = pow(silk, 2.5) * smoothstep(0.42, 0.94, q) * uAtten;
 
       vec3 darkBase = vec3(0.024, 0.028, 0.040);
-      vec3 darkSlate = vec3(0.075, 0.112, 0.162);
-      vec3 darkWarm = vec3(0.240, 0.212, 0.158);
-      vec3 darkSage = vec3(0.085, 0.220, 0.165);
-      vec3 darkCol = mix(darkBase, darkSlate, silk * 0.92);
-      darkCol = mix(darkCol, darkWarm, smoothstep(0.48, 0.94, q) * 0.56);
-      darkCol += darkSage * crest * 0.55;
+      vec3 darkSlate = vec3(0.068, 0.098, 0.145);
+      vec3 darkWarm = vec3(0.220, 0.194, 0.146);
+      vec3 darkSage = vec3(0.078, 0.200, 0.150);
+      vec3 darkCol = mix(darkBase, darkSlate, silk * 0.85 * uAtten);
+      darkCol = mix(darkCol, darkWarm, smoothstep(0.50, 0.95, q) * 0.48 * uAtten);
+      darkCol += darkSage * crest * 0.46;
 
       vec3 slateBase = vec3(0.025, 0.042, 0.082);
-      vec3 slateMid = vec3(0.085, 0.160, 0.275);
-      vec3 slateGlow = vec3(0.180, 0.290, 0.440);
-      vec3 slateCol = mix(slateBase, slateMid, silk * 0.95);
-      slateCol = mix(slateCol, slateGlow, smoothstep(0.48, 0.94, q) * 0.54);
+      vec3 slateMid = vec3(0.082, 0.145, 0.250);
+      vec3 slateGlow = vec3(0.165, 0.265, 0.395);
+      vec3 slateCol = mix(slateBase, slateMid, silk * 0.90 * uAtten);
+      slateCol = mix(slateCol, slateGlow, smoothstep(0.50, 0.95, q) * 0.48 * uAtten);
 
-      vec3 lightBase = vec3(0.962, 0.950, 0.925);
-      vec3 lightSage = vec3(0.840, 0.905, 0.875);
-      vec3 lightSand = vec3(0.935, 0.885, 0.815);
-      vec3 lightCol = mix(lightBase, lightSage, silk * 0.88);
-      lightCol = mix(lightCol, lightSand, smoothstep(0.48, 0.94, q) * 0.68);
+      vec3 lightBase = vec3(0.962, 0.950, 0.922);
+      vec3 lightSage = vec3(0.848, 0.908, 0.878);
+      vec3 lightSand = vec3(0.935, 0.888, 0.822);
+      vec3 lightCol = mix(lightBase, lightSage, silk * 0.72 * uAtten);
+      lightCol = mix(lightCol, lightSand, smoothstep(0.48, 0.94, q) * 0.56 * uAtten);
+
+      vec3 oledCol = vec3(0.0) + darkWarm * crest * 0.25;
 
       vec3 moodDark = mix(darkCol, slateCol, uSlate);
+      moodDark = mix(moodDark, oledCol, uOled);
       vec3 finalCol = mix(moodDark, lightCol, uLight);
-      gl_FragColor = vec4(finalCol, 1.0);
+
+      float dither = (hash(gl_FragCoord.xy + fract(uTime * 13.7)) - 0.5) * (1.2 / 255.0);
+      gl_FragColor = vec4(clamp(finalCol + dither, 0.0, 1.0), 1.0);
     }
   `;
 
@@ -124,6 +173,10 @@ let currentMood = 'obsidian';
   gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
   gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
   gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    runCanvas2DFallback();
+    return;
+  }
   gl.useProgram(prog);
 
   const buf = gl.createBuffer();
@@ -138,8 +191,11 @@ let currentMood = 'obsidian';
   const uMouse = gl.getUniformLocation(prog, 'uMouse');
   const uLight = gl.getUniformLocation(prog, 'uLight');
   const uSlate = gl.getUniformLocation(prog, 'uSlate');
+  const uOled = gl.getUniformLocation(prog, 'uOled');
   const uImpulse = gl.getUniformLocation(prog, 'uImpulse');
   const uScroll = gl.getUniformLocation(prog, 'uScroll');
+  const uAtten = gl.getUniformLocation(prog, 'uAtten');
+  const uOctaves = gl.getUniformLocation(prog, 'uOctaves');
 
   let targetX = 0.5;
   let targetY = 0.5;
@@ -149,7 +205,12 @@ let currentMood = 'obsidian';
   let curLight = 0.0;
   let targetSlate = 0.0;
   let curSlate = 0.0;
+  let targetOled = 0.0;
+  let curOled = 0.0;
   let impulse = 0.0;
+  let octaves = 4.0;
+  let prevFrame = performance.now();
+  let slowFrames = 0;
 
   window.triggerSilkWave = () => {
     impulse = 1.0;
@@ -158,60 +219,96 @@ let currentMood = 'obsidian';
   window.setSilkMoodUniforms = (mood) => {
     targetLight = mood === 'daylight' ? 1.0 : 0.0;
     targetSlate = mood === 'slate' ? 1.0 : 0.0;
+    targetOled = mood === 'oled' ? 1.0 : 0.0;
+  };
+
+  window.toggleSilkPause = (forceState) => {
+    silkPaused = typeof forceState === 'boolean' ? forceState : !silkPaused;
+    window.showAtelierToast?.(silkPaused ? 'Silk Shader Paused (Static Calm)' : 'Silk Shader Resumed');
+    return silkPaused;
   };
 
   window.addEventListener('pointermove', (e) => {
     targetX = e.clientX / Math.max(window.innerWidth, 1);
     targetY = 1.0 - e.clientY / Math.max(window.innerHeight, 1);
-  });
+  }, { passive: true });
 
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     canvas.width = Math.floor(window.innerWidth * dpr);
     canvas.height = Math.floor(window.innerHeight * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(uRes, canvas.width, canvas.height);
   }
   resize();
-  window.addEventListener('resize', resize);
+  window.addEventListener('resize', resize, { passive: true });
 
   const start = performance.now();
+  let staticRendered = false;
   function render(now) {
     requestAnimationFrame(render);
     if (document.hidden) return;
-    curX += (targetX - curX) * 0.04;
-    curY += (targetY - curY) * 0.04;
+    if (silkPaused && staticRendered) return;
+
+    const dt = now - prevFrame;
+    prevFrame = now;
+    if (dt > 24) {
+      slowFrames++;
+      if (slowFrames > 18 && octaves > 3.0) octaves = 3.0;
+    } else {
+      slowFrames = Math.max(0, slowFrames - 1);
+    }
+
+    curX += (targetX - curX) * 0.045;
+    curY += (targetY - curY) * 0.045;
     curLight += (targetLight - curLight) * 0.08;
     curSlate += (targetSlate - curSlate) * 0.08;
+    curOled += (targetOled - curOled) * 0.08;
     impulse = Math.max(0, impulse - 0.015);
-    gl.uniform1f(uTime, (now - start) * 0.001);
+
+    const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const scrollFrac = Math.min(1, Math.max(0, window.scrollY / maxS));
+    const atten = 1.0 - Math.min(0.35, scrollFrac * 0.35);
+
+    gl.uniform1f(uTime, silkPaused ? 12.0 : (now - start) * 0.001);
     gl.uniform2f(uMouse, curX, curY);
     gl.uniform1f(uLight, curLight);
     gl.uniform1f(uSlate, curSlate);
+    gl.uniform1f(uOled, curOled);
     gl.uniform1f(uImpulse, impulse);
-    const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    gl.uniform1f(uScroll, window.scrollY / maxS);
+    gl.uniform1f(uScroll, scrollFrac);
+    gl.uniform1f(uAtten, atten);
+    gl.uniform1f(uOctaves, octaves);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    staticRendered = true;
   }
   requestAnimationFrame(render);
 })();
 
-function setSilkMood(mood, sourceEl) {
+const themeSyncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('pritam-theme-sync') : null;
+
+function setSilkMood(mood, sourceEl, fromBroadcast = false) {
+  const changed = currentMood !== mood;
   currentMood = mood;
+  document.documentElement.style.backgroundColor = '';
+  document.documentElement.style.color = '';
   delete document.body.dataset.mode;
   delete document.body.dataset.mood;
   if (mood === 'daylight') document.body.dataset.mode = 'daylight';
   if (mood === 'slate' || mood === 'oled') document.body.dataset.mood = mood;
   document.querySelectorAll('.mood-btn').forEach((b) => b.classList.toggle('active', b.dataset.mood === mood));
   window.setSilkMoodUniforms?.(mood);
-  window.triggerMoodVisual?.(mood, sourceEl || document.querySelector(`.mood-btn[data-mood="${mood}"]`));
+  if (changed && !fromBroadcast) {
+    window.triggerMoodVisual?.(mood, sourceEl || document.querySelector(`.mood-btn[data-mood="${mood}"]`));
+  }
   window.syncFaviconMood?.(mood);
   try {
     localStorage.setItem('atelier_mood', mood);
-    new BroadcastChannel('pritam-theme-sync').postMessage({ mood });
+    if (changed && !fromBroadcast) themeSyncChannel?.postMessage({ mood });
   } catch { /* ignore */ }
   announce(`Switched theme to ${mood}`);
 }
+window.__atelierSetSilkMood = setSilkMood;
 
 // -------------------------------------------------------------------------
 // 2. CURRENCY CONVERSION & HEALTH STATUS
@@ -254,12 +351,17 @@ const observer = new IntersectionObserver(
       if (e.isIntersecting) e.target.classList.add('visible');
     });
   },
-  { threshold: 0.02 }
+  { threshold: 0, rootMargin: '260px 0px' }
 );
-document.querySelectorAll('.reveal').forEach((el) => {
-  if (el.getBoundingClientRect().top < window.innerHeight + 120) el.classList.add('visible');
-  observer.observe(el);
-});
+const revealAllVisible = () => {
+  document.querySelectorAll('.reveal').forEach((el) => {
+    if (el.getBoundingClientRect().top < window.innerHeight + 480) el.classList.add('visible');
+  });
+};
+document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+revealAllVisible();
+window.addEventListener('pageshow', revealAllVisible);
+setTimeout(() => document.querySelectorAll('.reveal').forEach((el) => el.classList.add('visible')), 450);
 
 const flagshipsGrid = document.getElementById('flagships-grid');
 const drawer = document.getElementById('case-drawer');
@@ -295,8 +397,8 @@ function buildLineageSvg(nodes, activeStage = -1) {
       const cls = idx === activeStage ? 'class="lineage-step-active"' : '';
       return `
         <rect ${cls} x="${x}" y="${y}" width="${boxW}" height="${boxH}" rx="10" fill="rgba(128,128,128,0.1)" stroke="currentColor" stroke-opacity="0.28" />
-        <text x="${x + 12}" y="${y + 17}" fill="currentColor" fill-opacity="0.55" font-size="8.5" font-family="JetBrains Mono, monospace">STAGE 0${idx + 1}</text>
-        <text x="${x + 12}" y="${y + 33}" fill="currentColor" font-size="11" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">${label}</text>`;
+        <text x="${x + 12}" y="${y + 17}" fill="currentColor" fill-opacity="0.55" font-size="8.5" font-family="IBM Plex Mono, monospace">STAGE 0${idx + 1}</text>
+        <text x="${x + 12}" y="${y + 33}" fill="currentColor" font-size="11" font-weight="600" font-family="Manrope, sans-serif">${label}</text>`;
     })
     .join('');
 
@@ -667,8 +769,7 @@ document.querySelectorAll('.lab-tab[data-tab]').forEach((btn) => {
     const badge = document.getElementById('lab-active-badge');
     if (badge) badge.textContent = `ACTIVE MODULE: ${btn.textContent.toUpperCase()}`;
     const runSwitch = () => renderLabSuite(labStage, activeLabTab, formatMoney);
-    if (document.startViewTransition) document.startViewTransition(runSwitch);
-    else runSwitch();
+    runSwitch();
     window.triggerSilkWave?.();
   });
 });
@@ -696,40 +797,39 @@ function classifyRepo(name) {
   return 'ml';
 }
 
-let timelineMode = false;
-let skillGraphMode = false;
-const timelineBtn = document.getElementById('toggle-timeline-btn');
-const skillGraphBtn = document.getElementById('toggle-skillgraph-btn');
+let archiveView = localStorage.getItem('atelier_archive_view') || 'grid';
+let tableSortCol = 'name';
+let tableSortAsc = true;
+const activeMultiSkills = new Set();
 
-timelineBtn?.addEventListener('click', () => {
-  skillGraphMode = false;
-  if (skillGraphBtn) skillGraphBtn.textContent = 'Skill Graph';
-  timelineMode = !timelineMode;
-  timelineBtn.textContent = timelineMode ? 'Grid View' : 'Timeline View';
-  renderArchive();
-});
+function syncArchiveViewButtons() {
+  document.querySelectorAll('#archive-view-pills button').forEach((b) => {
+    b.classList.toggle('active', b.dataset.view === archiveView);
+  });
+}
 
-skillGraphBtn?.addEventListener('click', () => {
-  timelineMode = false;
-  if (timelineBtn) timelineBtn.textContent = 'Timeline View';
-  skillGraphMode = !skillGraphMode;
-  skillGraphBtn.textContent = skillGraphMode ? 'Grid View' : 'Skill Graph';
-  renderArchive();
+document.querySelectorAll('#archive-view-pills button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    archiveView = btn.dataset.view || 'grid';
+    localStorage.setItem('atelier_archive_view', archiveView);
+    syncArchiveViewButtons();
+    renderArchive();
+  });
 });
 
 function renderSkillGraph() {
   archiveGrid.className = '';
-  archiveCount.textContent = 'Interactive Skill Proximity Network (Drag any node)';
-  toggleArchiveBtn.style.display = 'none';
+  archiveCount.textContent = 'Interactive Skill Constellation (Drag nodes · Click to filter 64 repos)';
+  if (toggleArchiveBtn) toggleArchiveBtn.style.display = 'none';
   const nodes = [
-    { id: 'SQL', x: 360, y: 145, r: 24 },
-    { id: 'BigQuery', x: 210, y: 75, r: 20 },
-    { id: 'dbt-core', x: 210, y: 215, r: 20 },
-    { id: 'DuckDB', x: 360, y: 55, r: 19 },
-    { id: 'Power BI', x: 525, y: 80, r: 22 },
-    { id: 'DAX / RLS', x: 640, y: 145, r: 20 },
-    { id: 'Tableau LOD', x: 525, y: 220, r: 20 },
-    { id: 'CUPED / ML', x: 105, y: 145, r: 20 },
+    { id: 'SQL', q: 'sql', x: 360, y: 145, r: 24 },
+    { id: 'BigQuery', q: 'bigquery', x: 210, y: 75, r: 20 },
+    { id: 'dbt-core', q: 'dbt', x: 210, y: 215, r: 20 },
+    { id: 'DuckDB', q: 'duckdb', x: 360, y: 55, r: 19 },
+    { id: 'Power BI', q: 'dax', x: 525, y: 80, r: 22 },
+    { id: 'DAX / RLS', q: 'rls', x: 640, y: 145, r: 20 },
+    { id: 'Tableau LOD', q: 'tableau', x: 525, y: 220, r: 20 },
+    { id: 'CUPED / ML', q: 'cuped', x: 105, y: 145, r: 20 },
   ];
   const edges = [
     ['SQL', 'BigQuery'], ['SQL', 'dbt-core'], ['SQL', 'DuckDB'],
@@ -745,39 +845,77 @@ function renderSkillGraph() {
     const circles = nodes
       .map(
         (n, idx) => `
-      <g class="sg-node" data-idx="${idx}" style="cursor:grab">
+      <g class="sg-node" data-idx="${idx}" data-q="${n.q}" style="cursor:grab">
         <circle class="sg-pulse" cx="${n.x}" cy="${n.y}" r="${n.r + 6}" fill="none" stroke="#86efac" stroke-opacity="0.28" />
         <circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="rgba(134,239,172,0.14)" stroke="#86efac" stroke-width="1.3" />
-        <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" fill="currentColor" font-size="10.5" font-family="JetBrains Mono, monospace">${n.id}</text>
+        <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" fill="currentColor" font-size="10.5" font-family="IBM Plex Mono, monospace">${n.id}</text>
       </g>`
       )
       .join('');
-    archiveGrid.innerHTML = `<svg id="skill-graph-svg" class="skill-graph-svg" viewBox="0 0 740 290">${lines}${circles}</svg>`;
+    archiveGrid.innerHTML = `<svg id="skill-graph-svg" class="skill-graph-svg" viewBox="0 0 740 290" role="img" aria-label="Interactive Skill Constellation Graph">${lines}${circles}</svg>`;
 
     const svg = document.getElementById('skill-graph-svg');
     let dragIdx = -1;
+    let moved = false;
     svg.addEventListener('pointerdown', (e) => {
       const g = e.target.closest?.('.sg-node');
-      if (g) dragIdx = parseInt(g.dataset.idx, 10);
+      if (g) { dragIdx = parseInt(g.dataset.idx, 10); moved = false; }
     });
     svg.addEventListener('pointermove', (e) => {
       if (dragIdx < 0) return;
+      moved = true;
       const r = svg.getBoundingClientRect();
       nodes[dragIdx].x = Math.max(30, Math.min(710, ((e.clientX - r.left) / r.width) * 740));
       nodes[dragIdx].y = Math.max(30, Math.min(260, ((e.clientY - r.top) / r.height) * 290));
       drawGraph();
     });
-    window.addEventListener('pointerup', () => (dragIdx = -1));
+    svg.addEventListener('click', (e) => {
+      if (moved) return;
+      const g = e.target.closest?.('.sg-node');
+      if (!g) return;
+      archiveSearch.value = g.dataset.q || '';
+      archiveView = 'grid';
+      syncArchiveViewButtons();
+      renderArchive();
+    });
+    window.addEventListener('pointerup', () => (dragIdx = -1), { once: true });
   };
   drawGraph();
 }
 
+function getFilteredArchiveRepos() {
+  const raw = archiveSearch.value.trim().toLowerCase();
+  const phraseMatch = raw.match(/"([^"]+)"/);
+  const phrase = phraseMatch ? phraseMatch[1] : '';
+  const tokens = raw.replace(/"[^"]+"/g, '').split(/\s+/).filter(Boolean);
+
+  return allRepos.filter((r) => {
+    if (activeCat !== 'all' && classifyRepo(r.name) !== activeCat) return false;
+    const hay = `${r.name} ${r.description || ''} ${classifyRepo(r.name)}`.toLowerCase();
+    if (activeMultiSkills.size) {
+      for (const sk of activeMultiSkills) {
+        if (!hay.includes(sk)) return false;
+      }
+    }
+    if (phrase && !hay.includes(phrase)) return false;
+    for (const tok of tokens) {
+      if (tok.startsWith('-') && tok.length > 1) {
+        if (hay.includes(tok.slice(1))) return false;
+      } else if (!hay.includes(tok)) {
+        return false;
+      }
+    }
+    return true;
+  });
+}
+
 function renderArchive() {
-  if (skillGraphMode) {
+  syncArchiveViewButtons();
+  if (archiveView === 'constellation') {
     renderSkillGraph();
     return;
   }
-  if (timelineMode) {
+  if (archiveView === 'timeline') {
     archiveGrid.className = 'timeline-list';
     const phases = [
       { yr: '2024 · FOUNDATION & DATA HYGIENE', desc: 'Initial EDA notebooks, Olist e-commerce cleaning, SQL segmentation at HDFC Life, and Excel MIS templates.', count: '18 Projects' },
@@ -785,7 +923,7 @@ function renderArchive() {
       { yr: '2026 · 21× PRODUCTION BREAKOUT', desc: 'BigQuery dbt-core marts (92.38% cut), CUPED/mSPRT causal engines, FastAPI, Docker & 64/64 cloud portals.', count: '20 Flagship Systems' },
     ];
     archiveCount.textContent = `Chronological Velocity · ${allRepos.length} repositories across 2024–2026`;
-    toggleArchiveBtn.style.display = 'none';
+    if (toggleArchiveBtn) toggleArchiveBtn.style.display = 'none';
     archiveGrid.innerHTML = phases
       .map(
         (p) => `
@@ -798,21 +936,82 @@ function renderArchive() {
       .join('');
     return;
   }
+
+  const filtered = getFilteredArchiveRepos();
+  if (archiveView === 'table') {
+    archiveGrid.className = 'glass-panel matrix-table-wrap';
+    if (toggleArchiveBtn) toggleArchiveBtn.style.display = 'none';
+    const sorted = [...filtered].sort((a, b) => {
+      const av = tableSortCol === 'cat' ? classifyRepo(a.name) : tableSortCol === 'host' ? (a.homepageUrl ? '1' : '0') : a.name;
+      const bv = tableSortCol === 'cat' ? classifyRepo(b.name) : tableSortCol === 'host' ? (b.homepageUrl ? '1' : '0') : b.name;
+      return tableSortAsc ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+    });
+    archiveCount.textContent = `Matrix Table · Showing ${sorted.length} of ${allRepos.length} repositories`;
+    archiveGrid.innerHTML = `
+      <table class="repo-matrix-table">
+        <thead>
+          <tr>
+            <th data-sort="name">Repository ↕</th>
+            <th data-sort="cat">Discipline ↕</th>
+            <th data-sort="host">Hosting ↕</th>
+            <th>Summary</th>
+            <th>Links</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${sorted.map((r) => `
+            <tr>
+              <td><strong>${escapeHtml(r.name)}</strong></td>
+              <td><span class="repo-cat-badge">${classifyRepo(r.name).toUpperCase()}</span></td>
+              <td style="color:${r.homepageUrl ? 'var(--sage)' : 'var(--muted)'}">${r.homepageUrl ? 'Live Cloud' : 'GitHub Repo'}</td>
+              <td style="color:var(--muted)">${escapeHtml(r.description || 'Deployed analytics repository.')}</td>
+              <td>
+                <div style="display:flex;gap:8px">
+                  ${r.homepageUrl ? `<a href="${sanitizeUrl(r.homepageUrl)}" target="_blank" rel="noreferrer">Live ↗</a>` : ''}
+                  <a href="${sanitizeUrl(r.url)}" target="_blank" rel="noreferrer">Code ↗</a>
+                </div>
+              </td>
+            </tr>`).join('')}
+        </tbody>
+      </table>`;
+    archiveGrid.querySelectorAll('th[data-sort]').forEach((th) => {
+      th.addEventListener('click', () => {
+        const col = th.dataset.sort;
+        if (tableSortCol === col) tableSortAsc = !tableSortAsc;
+        else { tableSortCol = col; tableSortAsc = true; }
+        renderArchive();
+      });
+    });
+    return;
+  }
+
   archiveGrid.className = 'archive-grid';
-  const q = archiveSearch.value.trim().toLowerCase();
-  const filtered = allRepos.filter((r) => {
-    if (activeCat !== 'all' && classifyRepo(r.name) !== activeCat) return false;
-    if (!q) return true;
-    return r.name.toLowerCase().includes(q) || (r.description || '').toLowerCase().includes(q);
-  });
-  const showFull = q.length > 0 || activeCat !== 'all' || expandedAll;
+  const q = archiveSearch.value.trim();
+  const showFull = q.length > 0 || activeCat !== 'all' || activeMultiSkills.size > 0 || expandedAll;
   const items = showFull ? filtered : filtered.slice(0, 12);
 
   archiveCount.textContent = showFull
-    ? `Showing ${items.length} of ${allRepos.length} applications`
+    ? `Showing ${items.length} of ${allRepos.length} applications${activeMultiSkills.size ? ' (AND filter active)' : ''}`
     : `Showing 12 of ${allRepos.length} applications`;
-  toggleArchiveBtn.style.display = q || activeCat !== 'all' ? 'none' : 'inline-flex';
+  toggleArchiveBtn.style.display = q || activeCat !== 'all' || activeMultiSkills.size ? 'none' : 'inline-flex';
   toggleArchiveBtn.textContent = expandedAll ? 'Collapse to 12' : `View All ${allRepos.length}`;
+
+  if (!items.length) {
+    archiveGrid.innerHTML = `
+      <div class="glass-panel sub-box" style="grid-column:1/-1;text-align:center;padding:28px">
+        <p style="color:var(--muted);margin-bottom:10px">No matching repositories for "${escapeHtml(q)}".</p>
+        <button id="reset-empty-archive-btn" class="btn-outline btn-sm" type="button">Reset Archive Filters</button>
+      </div>`;
+    document.getElementById('reset-empty-archive-btn')?.addEventListener('click', () => {
+      archiveSearch.value = '';
+      activeCat = 'all';
+      activeMultiSkills.clear();
+      document.querySelectorAll('.skill-pill').forEach((p) => p.classList.remove('active', 'and-active'));
+      document.querySelectorAll('.arch-chip').forEach((c) => c.classList.toggle('active', c.dataset.cat === 'all'));
+      renderArchive();
+    });
+    return;
+  }
 
   archiveGrid.innerHTML = items
     .map(
@@ -825,11 +1024,11 @@ function renderArchive() {
           <span class="repo-cat-badge">${cat}</span>
           <span class="repo-live-dot"><i class="health-dot"></i> ${r.homepageUrl ? 'CLOUD LIVE' : 'GITHUB'}</span>
         </div>
-        <h4>${r.name}</h4>
-        <p>${r.description || 'Deployed analytics and BI repository.'}</p>
+        <h4>${escapeHtml(r.name)}</h4>
+        <p>${escapeHtml(r.description || 'Deployed analytics and BI repository.')}</p>
         <div class="repo-links">
-          ${r.homepageUrl ? `<a class="btn-outline btn-sm" href="${r.homepageUrl}" target="_blank" rel="noreferrer">Live App ↗</a>` : ''}
-          <a class="btn-ghost btn-sm" href="${r.url}" target="_blank" rel="noreferrer">GitHub ↗</a>
+          ${r.homepageUrl ? `<a class="btn-outline btn-sm" href="${sanitizeUrl(r.homepageUrl)}" target="_blank" rel="noreferrer">Live App ↗</a>` : ''}
+          <a class="btn-ghost btn-sm" href="${sanitizeUrl(r.url)}" target="_blank" rel="noreferrer">GitHub ↗</a>
         </div>
       </article>`;
       }
@@ -861,14 +1060,24 @@ document.querySelectorAll('.arch-chip').forEach((chip) => {
 });
 
 document.querySelectorAll('.skill-pill').forEach((pill) => {
-  pill.addEventListener('click', () => {
-    const alreadyActive = pill.classList.contains('active');
-    document.querySelectorAll('.skill-pill').forEach((p) => p.classList.remove('active'));
-    if (alreadyActive) {
-      archiveSearch.value = '';
+  pill.addEventListener('click', (e) => {
+    const pq = (pill.dataset.query || '').toLowerCase();
+    if (e.shiftKey) {
+      if (activeMultiSkills.has(pq)) activeMultiSkills.delete(pq);
+      else activeMultiSkills.add(pq);
+      pill.classList.toggle('and-active', activeMultiSkills.has(pq));
+      pill.classList.remove('active');
     } else {
-      pill.classList.add('active');
-      archiveSearch.value = pill.dataset.query || '';
+      activeMultiSkills.clear();
+      document.querySelectorAll('.skill-pill').forEach((p) => p.classList.remove('and-active'));
+      const alreadyActive = pill.classList.contains('active');
+      document.querySelectorAll('.skill-pill').forEach((p) => p.classList.remove('active'));
+      if (alreadyActive) {
+        archiveSearch.value = '';
+      } else {
+        pill.classList.add('active');
+        archiveSearch.value = pq;
+      }
     }
     activeCat = 'all';
     document.querySelectorAll('.arch-chip').forEach((c) => c.classList.toggle('active', c.dataset.cat === 'all'));
@@ -987,20 +1196,45 @@ initAtelierContinuum({
 });
 initRecruiterSuiteV5({ FLAGSHIPS, openDrawer, shortlist, renderShortlistBar, renderFlagships });
 initAtelierMonoliths({ setSilkMood, openCmdk: () => openCmdk() });
+const openInfoModalUnified = (kicker, title, html) => {
+  const m = document.getElementById('info-modal');
+  if (!m) return;
+  document.getElementById('info-modal-kicker').textContent = kicker;
+  document.getElementById('info-modal-title').textContent = title;
+  document.getElementById('info-modal-body').innerHTML = html;
+  m.classList.remove('hidden');
+  document.body.classList.add('zen-dim');
+};
+
 initShortlistCompare({
   FLAGSHIPS,
   shortlist,
-  openInfoModal: (kicker, title, html) => {
-    const m = document.getElementById('info-modal');
-    if (!m) return;
-    document.getElementById('info-modal-kicker').textContent = kicker;
-    document.getElementById('info-modal-title').textContent = title;
-    document.getElementById('info-modal-body').innerHTML = html;
-    m.classList.remove('hidden');
-    document.body.classList.add('zen-dim');
-  },
+  openInfoModal: openInfoModalUnified,
 });
 initAudioAndRecruiterStudio({ FLAGSHIPS, getAllRepos: () => allRepos, announce });
+
+initMethodInspector({
+  jumpToLab: (tabId) => {
+    document.querySelector(`.lab-tab[data-tab="${tabId}"]`)?.click();
+    document.getElementById('systems')?.scrollIntoView({ behavior: 'smooth' });
+  },
+  jumpToGov: (govId) => {
+    document.querySelector(`.gov-tab[data-gov="${govId}"]`)?.click();
+    document.getElementById('governance')?.scrollIntoView({ behavior: 'smooth' });
+  },
+  announce,
+});
+initStackMatrixNav({
+  filterArchiveByQuery: (q) => {
+    archiveSearch.value = q;
+    archiveView = 'grid';
+    renderArchive();
+    document.getElementById('archive')?.scrollIntoView({ behavior: 'smooth' });
+  },
+});
+initExperienceEnhancements();
+initSovereignTelemetryAndHotkeys({ openInfoModal: openInfoModalUnified, announce });
+document.getElementById('open-hotkeys-btn')?.addEventListener('click', () => window.openHotkeySheet?.());
 
 document.getElementById('followup-preset-btn')?.addEventListener('click', () => {
   const ta = document.querySelector('#contact-form textarea[name="message"]');
@@ -1034,8 +1268,43 @@ document.getElementById('open-privacy-btn')?.addEventListener('click', openPriva
 const cmdkBackdrop = document.getElementById('cmdk-backdrop');
 const cmdkInput = document.getElementById('cmdk-input');
 const cmdkResults = document.getElementById('cmdk-results');
+const cmdkPreview = document.getElementById('cmdk-preview');
 let cmdkIndex = 0;
 let cmdkEntries = [];
+
+// Pure safe arithmetic expression evaluator (zero eval/Function under strict CSP)
+function evalSafeMathExpr(expr) {
+  const clean = expr.replace(/\s+/g, '');
+  if (!/^[0-9.+\-*/^()]+$/.test(clean) || !clean) return null;
+  const tokens = clean.match(/\d+(?:\.\d+)?|[+\-*/^()]/g);
+  if (!tokens) return null;
+  const out = [];
+  const ops = [];
+  const prec = { '+': 1, '-': 1, '*': 2, '/': 2, '^': 3 };
+  for (const t of tokens) {
+    if (!Number.isNaN(Number(t))) { out.push(Number(t)); continue; }
+    if (t === '(') { ops.push(t); continue; }
+    if (t === ')') {
+      while (ops.length && ops[ops.length - 1] !== '(') out.push(ops.pop());
+      ops.pop();
+      continue;
+    }
+    while (ops.length && ops[ops.length - 1] !== '(' && ((prec[ops[ops.length - 1]] || 0) >= (prec[t] || 0))) {
+      out.push(ops.pop());
+    }
+    ops.push(t);
+  }
+  while (ops.length) out.push(ops.pop());
+  const st = [];
+  for (const x of out) {
+    if (typeof x === 'number') { st.push(x); continue; }
+    const b = st.pop();
+    const a = st.pop();
+    if (a === undefined || b === undefined) return null;
+    st.push(x === '+' ? a + b : x === '-' ? a - b : x === '*' ? a * b : x === '/' ? (b === 0 ? NaN : a / b) : a ** b);
+  }
+  return st.length === 1 && Number.isFinite(st[0]) ? Number(st[0].toFixed(6)) : null;
+}
 
 function openCmdk() {
   if (!cmdkBackdrop) return;
@@ -1053,43 +1322,104 @@ function closeCmdk() {
 
 function buildCmdkItems(q) {
   const query = q.trim().toLowerCase();
+  if (query.startsWith('=')) {
+    const val = evalSafeMathExpr(query.slice(1));
+    if (val !== null) {
+      return [{
+        label: `Compute Result: ${val}`,
+        tag: 'MATH',
+        detail: `Pure Shunting-Yard CSP Evaluator: ${q.slice(1).trim()} = ${val}`,
+        run: async () => {
+          try { await navigator.clipboard?.writeText(String(val)); } catch { /* noop */ }
+          window.showAtelierToast?.(`Copied Math Result (${val}) ✓`);
+        },
+      }];
+    }
+  }
+
+  const jumpLab = (tabId) => () => {
+    document.querySelector(`.lab-tab[data-tab="${tabId}"]`)?.click();
+    document.getElementById('systems')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   const baseActions = [
-    { label: 'Boardroom Slide Deck Mode (Shortcut: P)', tag: 'DECK', run: () => openDeck(0) },
-    { label: 'Architecture Whiteboard Pad (Sketch & Export PNG)', tag: 'SKETCH', run: () => openWhiteboard() },
-    { label: 'Speaker Co-Pilot Notes (BroadcastChannel Sync)', tag: 'SYNC', run: () => openCopilot() },
-    { label: 'Zero-Tracker Privacy & IndexedDB Speed Audit', tag: 'BENCH', run: () => openPrivacyOrBenchModal() },
-    { label: 'Match Any Job Description (JD-to-Portfolio Score)', tag: 'MATCHER', run: () => openJdModal() },
-    { label: 'Apply Circadian Time-of-Day Silk Mood', tag: 'MOOD', run: () => {
-      const hr = new Date().getHours();
-      setSilkMood(hr >= 7 && hr < 17 ? 'daylight' : hr >= 17 && hr < 21 ? 'slate' : 'obsidian');
-    }},
-    { label: 'Theme: Switch Obsidian / Daylight / Slate / OLED #000', tag: 'MOOD', run: () => {
+    { label: 'Boardroom Slide Deck Mode (Shortcut: P)', tag: 'DECK', detail: 'Launch 6-slide executive widescreen presentation deck.', run: () => openDeck(0) },
+    { label: 'Architecture Whiteboard & IndexedDB Scratchpad', tag: 'SKETCH', detail: 'Draft Star Schemas with snap-to-grid vectors, Mermaid DSL & PNG/SVG export.', run: () => openWhiteboard() },
+    { label: 'Lab: Tableau Preferences.tps Validator & DAX Context Forge', tag: 'LAB · BI', detail: 'Scrub curly quotes/BOMs from Preferences.tps, verify XML, inspect VertiPaq & DAX.', run: jumpLab('bi_tps') },
+    { label: 'Lab: Signal, Kalman Filter & STL Time-Series Salon', tag: 'LAB · SIGNAL', detail: '4-track STL decomposer, live Kalman Q/R tuning, CUSUM break detector & 10k Monte Carlo.', run: jumpLab('signal') },
+    { label: 'Lab: SQL OS Engine & Query Plan Optimizer', tag: 'LAB · SQL', detail: 'Run CTEs, window functions, partition cost checks, and CSV SQL joins.', run: jumpLab('sqlos') },
+    { label: 'Lab: PVM Financial Close & Benford Forensic Pro', tag: 'LAB · MIS', detail: '3-way+FX PVM residual check (0.00), R1-R6 gates & formula-live .XLSX export.', run: jumpLab('mis') },
+    { label: 'Lab: Drop CSV & Parquet Binary Auditor', tag: 'LAB · QA', detail: '100% client-side CSV profiler, PII detector & Parquet PAR1 footer reader.', run: jumpLab('csv') },
+    { label: 'Cryptographic Asset & Merkle Self-Audit (Governance)', tag: 'SECURITY', detail: 'Verify security.txt, PDF Resume & SHA-256 Merkle chain tamper immunity.', run: () => document.getElementById('run-self-audit-btn')?.click() },
+    { label: 'Keyboard Shortcuts & Accessibility Map (?)', tag: 'A11Y', detail: 'Toggle WCAG 2.1.4 single-key guard, open-tracking & reduced-transparency.', run: () => window.openHotkeySheet?.() },
+    { label: 'Speaker Co-Pilot Notes (BroadcastChannel Sync)', tag: 'SYNC', detail: 'Pop out synchronized presenter talking points.', run: () => openCopilot() },
+    { label: 'Zero-Tracker Privacy & IndexedDB Speed Audit', tag: 'BENCH', detail: 'Confirm 0 cookies, 0 beacons & live IndexedDB timing.', run: () => openPrivacyOrBenchModal() },
+    { label: 'Match Any Job Description (JD-to-Portfolio Score)', tag: 'MATCHER', detail: 'Paste JD text for deterministic coverage score & honest gap matrix.', run: () => openJdModal() },
+    { label: 'Theme: Switch Obsidian / Daylight / Slate / OLED (/theme)', tag: 'MOOD', detail: 'Cycle quiet-luxury surface atmosphere.', run: () => {
       const order = ['obsidian', 'daylight', 'slate', 'oled'];
       setSilkMood(order[(order.indexOf(currentMood) + 1) % order.length]);
     }},
-    { label: 'Toggle Reading Comfort: Compact vs Editorial Density', tag: 'ACCESSIBILITY', run: () => document.body.classList.toggle('density-compact') },
-    { label: 'Toggle High-Contrast Accessibility Borders', tag: 'ACCESSIBILITY', run: () => document.body.classList.toggle('high-contrast') },
-    { label: 'Start 60-Second Guided Recruiter Tour', tag: 'TOUR', run: () => document.getElementById('start-tour-btn')?.click() },
-    { label: 'Open Interactive Resume Teardown', tag: 'CV', run: () => document.getElementById('open-cv-btn')?.click() },
-    { label: 'Download Resume PDF', tag: 'PDF', run: () => window.open('./assets/Pritam_Palit_Resume.pdf', '_blank', 'noopener,noreferrer') },
-    { label: 'Copy Email (pritampalit02@gmail.com)', tag: 'CONTACT', run: () => copyBtn?.click() },
-    { label: 'Jump to Governance & Interview FAQ', tag: 'SECTION', run: () => document.getElementById('governance')?.scrollIntoView({ behavior: 'smooth' }) },
+    { label: 'Switch Edition: BI & MIS Track (/mis/)', tag: 'EDITION', detail: 'Dedicated BI, PL-300 & Financial MIS specialist experience.', run: () => { window.location.href = './mis/'; } },
+    { label: 'Switch Edition: Analytics Engineering Track (/analytics-engineering/)', tag: 'EDITION', detail: 'Dedicated dbt, BigQuery, DuckDB & Experimentation specialist experience.', run: () => { window.location.href = './analytics-engineering/'; } },
+    { label: 'Toggle Reading Comfort: Compact vs Editorial Density', tag: 'A11Y', detail: 'Adjust vertical card & typography rhythm.', run: () => document.body.classList.toggle('density-compact') },
+    { label: 'Toggle High-Contrast Accessibility Borders', tag: 'A11Y', detail: 'Boost hairline contrast to WCAG AAA ratios.', run: () => document.body.classList.toggle('high-contrast') },
+    { label: 'Open 3D Observatory 1.0 Edition (Twin Universe)', tag: 'TWIN 1.0', detail: 'Cross-jump to spatial Three.js Orbital Observatory edition.', run: () => window.open('https://pritampalit-official.github.io/', '_blank', 'noopener,noreferrer') },
+    { label: 'Reset All Local Preferences (/reset)', tag: 'SYSTEM', detail: 'Clear localStorage preferences & restore clean factory Atelier defaults.', run: () => { localStorage.clear(); window.location.reload(); } },
   ];
 
   const flagshipItems = FLAGSHIPS.map((f, i) => ({
     label: `[${i + 1}] Case Study: ${f.title}`,
     tag: 'FLAGSHIP',
+    detail: `${f.metric} · ${f.stack.slice(0, 4).join(' · ')}`,
     run: () => openDrawer(f),
   }));
 
   const repoItems = allRepos.map((r) => ({
     label: r.name,
     tag: r.homepageUrl ? 'LIVE APP' : 'GITHUB',
+    detail: r.description || 'Deployed portfolio analytics system.',
     run: () => window.open(r.homepageUrl || r.url, '_blank', 'noopener,noreferrer'),
   }));
 
+  const SYNS = {
+    tps: 'tableau preferences tps',
+    preferences: 'tableau preferences tps',
+    kalman: 'signal kalman stl',
+    forecast: 'signal kalman stl',
+    alm: 'banking alm rls',
+    cuped: 'cuped msprt',
+    pl300: 'pl-300',
+    parquet: 'csv parquet',
+    merkle: 'cryptographic security audit',
+  };
+  const qNorm = SYNS[query] || query.replace(/^\//, '');
   const combined = [...baseActions, ...flagshipItems, ...repoItems];
-  return (query ? combined.filter((x) => `${x.label} ${x.tag}`.toLowerCase().includes(query)) : combined).slice(0, 12);
+  return (qNorm ? combined.filter((x) => `${x.label} ${x.tag} ${x.detail}`.toLowerCase().includes(qNorm)) : combined).slice(0, 14);
+}
+
+function updateCmdkPreview() {
+  if (!cmdkPreview) return;
+  const item = cmdkEntries[cmdkIndex];
+  if (!item) {
+    cmdkPreview.innerHTML = `<span class="section-kicker" style="margin:0">LIVE PREVIEW</span><strong>No Selection</strong><p style="color:var(--muted);margin:0">Try <code>/lab</code>, <code>tps</code>, <code>kalman</code>, or <code>= 1-0.7^2</code>.</p>`;
+    return;
+  }
+  cmdkPreview.innerHTML = `
+    <span class="section-kicker" style="margin:0">${escapeHtml(item.tag)}</span>
+    <strong style="font-size:0.95rem">${escapeHtml(item.label)}</strong>
+    <p style="color:var(--muted);margin:0">${escapeHtml(item.detail || '')}</p>
+    <span style="font-family:var(--mono);font-size:0.68rem;color:var(--sage);margin-top:auto">Press ↵ Enter to Execute</span>`;
+}
+
+function highlightMatch(text, rawQuery) {
+  const safe = escapeHtml(text);
+  const tok = rawQuery.trim().replace(/^\//, '');
+  if (!tok || tok.startsWith('=') || tok.length < 2) return safe;
+  try {
+    return safe.replace(new RegExp(`(${escapeRegExp(tok)})`, 'ig'), '<mark>$1</mark>');
+  } catch {
+    return safe;
+  }
 }
 
 function renderCmdk(q) {
@@ -1099,19 +1429,25 @@ function renderCmdk(q) {
     ? cmdkEntries
         .map(
           (item, i) => `
-          <button class="cmdk-item ${i === 0 ? 'selected' : ''}" data-idx="${i}" type="button">
-            <span>${item.label}</span>
-            <span>${item.tag}</span>
+          <button class="cmdk-item ${i === 0 ? 'selected' : ''}" data-idx="${i}" role="option" aria-selected="${i === 0}" type="button">
+            <span>${highlightMatch(item.label, q)}</span>
+            <span>${escapeHtml(item.tag)}</span>
           </button>`
         )
         .join('')
     : '<div class="cmdk-item" style="cursor:default;opacity:0.6"><span>No matching commands or repositories.</span><span>—</span></div>';
 
+  updateCmdkPreview();
   cmdkResults.querySelectorAll('.cmdk-item[data-idx]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const idx = parseInt(btn.dataset.idx, 10);
       closeCmdk();
       cmdkEntries[idx]?.run();
+    });
+    btn.addEventListener('mouseenter', () => {
+      cmdkIndex = parseInt(btn.dataset.idx, 10);
+      cmdkResults.querySelectorAll('.cmdk-item[data-idx]').forEach((el, i) => el.classList.toggle('selected', i === cmdkIndex));
+      updateCmdkPreview();
     });
   });
 }
@@ -1129,7 +1465,7 @@ let secCursor = 0;
 
 window.addEventListener('keydown', (e) => {
   const tag = document.activeElement?.tagName;
-  const typing = tag === 'INPUT' || tag === 'TEXTAREA';
+  const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable;
 
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
@@ -1139,6 +1475,11 @@ window.addEventListener('keydown', (e) => {
   }
 
   if (e.key === 'Escape') {
+    if (cmdkBackdrop && !cmdkBackdrop.classList.contains('hidden') && cmdkInput?.value) {
+      cmdkInput.value = '';
+      renderCmdk('');
+      return;
+    }
     closeCmdk();
     closeCaseDrawer();
     closeInfoModal();
@@ -1164,12 +1505,24 @@ window.addEventListener('keydown', (e) => {
     } else {
       return;
     }
-    cmdkResults.querySelectorAll('.cmdk-item[data-idx]').forEach((el, i) => el.classList.toggle('selected', i === cmdkIndex));
+    cmdkResults.querySelectorAll('.cmdk-item[data-idx]').forEach((el, i) => {
+      el.classList.toggle('selected', i === cmdkIndex);
+      if (i === cmdkIndex) el.scrollIntoView({ block: 'nearest' });
+    });
+    updateCmdkPreview();
     return;
   }
 
-  if (typing) return;
-  if (['1', '2', '3', '4', '5', '6'].includes(e.key)) {
+  if (typing || window.atelierSingleKeysDisabled) return;
+
+  if (e.key === '?' || (e.shiftKey && e.key === '/')) {
+    e.preventDefault();
+    window.openHotkeySheet?.();
+  } else if ((e.key === '[' || e.key === ']') && drawer && !drawer.classList.contains('hidden') && activeDrawerItem) {
+    const curIdx = FLAGSHIPS.findIndex((f) => f.id === activeDrawerItem.id);
+    const nextIdx = e.key === ']' ? (curIdx + 1) % FLAGSHIPS.length : (curIdx - 1 + FLAGSHIPS.length) % FLAGSHIPS.length;
+    openDrawer(FLAGSHIPS[nextIdx]);
+  } else if (['1', '2', '3', '4', '5', '6'].includes(e.key)) {
     const f = FLAGSHIPS[parseInt(e.key, 10) - 1];
     if (f) {
       openDrawer(f);
@@ -1177,6 +1530,10 @@ window.addEventListener('keydown', (e) => {
     }
   } else if (e.key.toLowerCase() === 'p') {
     openDeck(0);
+  } else if (e.key.toLowerCase() === 'b') {
+    window.toggleSilkPause?.();
+  } else if (e.key.toLowerCase() === 'm') {
+    document.getElementById('toggle-ambient-btn')?.click();
   } else if (e.key.toLowerCase() === 't') {
     const order = ['obsidian', 'daylight', 'slate', 'oled'];
     setSilkMood(order[(order.indexOf(currentMood) + 1) % order.length]);
