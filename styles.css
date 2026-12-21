@@ -3424,3 +3424,130 @@ body[data-mode="daylight"]::after {
     transition: none !important;
   }
 }
+
+
+/* =========================================================================
+   v5.0 ATELIER CONTINUUM (MULTI-TRACK, TELEMETRY HUD, PERMALINKS & POLISH)
+   ========================================================================= */
+
+@view-transition { navigation: auto; }
+
+.prism-ctrl {
+  padding: 3px 8px;
+  font-size: 0.64rem;
+  font-family: var(--mono);
+}
+.prism-ctrl.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+
+.reviewed-chip {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(134, 239, 172, 0.14);
+  color: var(--sage);
+  border: 1px solid rgba(134, 239, 172, 0.35);
+}
+
+.matrix-crosshair {
+  border-color: var(--sage) !important;
+  box-shadow: 0 0 0 2px rgba(134, 239, 172, 0.24), 0 18px 42px rgba(0, 0, 0, 0.42);
+}
+
+.slot-select {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-strong);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+}
+
+.perf-hud {
+  position: fixed;
+  top: 84px;
+  right: 22px;
+  z-index: 86;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border-color: var(--border-hover);
+  background: var(--surface-strong);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+.perf-hud strong { color: var(--text); }
+
+.key-hud {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 88;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border-color: var(--sage);
+  background: var(--surface-strong);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--sage);
+  pointer-events: none;
+}
+
+.return-pill {
+  position: fixed;
+  bottom: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 87;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border-color: var(--accent);
+  background: var(--surface-strong);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.ctx-menu {
+  position: fixed;
+  z-index: 94;
+  min-width: 196px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--surface-strong);
+  border-color: var(--border-hover);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+.ctx-menu button {
+  text-align: left;
+  padding: 7px 11px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.ctx-menu button:hover {
+  background: rgba(134, 239, 172, 0.14);
+  color: var(--sage);
+}
+
+/* CSS :has() Parent Highlighting & Container Queries (#237, #238) */
+.lab-shell:has(input:focus, textarea:focus) {
+  border-color: var(--sage);
+}

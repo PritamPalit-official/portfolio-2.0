@@ -143,6 +143,7 @@ export function initFrontierShowcase({ announce, getAllRepos, openDrawer }) {
         ambFilter.connect(ambGain);
         ambGain.connect(ambCtx.destination);
         ambOn = true;
+        window.__atelierAudioEnabled = true;
         if (btn) {
           btn.classList.add('ambient-live');
           btn.innerHTML = '<span class="eq-bars"><i></i><i></i><i></i><i></i></span>Ambient: ON';
@@ -152,12 +153,17 @@ export function initFrontierShowcase({ announce, getAllRepos, openDrawer }) {
       ambCtx?.close().catch(() => {});
       ambCtx = null;
       ambOn = false;
+      window.__atelierAudioEnabled = false;
       if (btn) {
         btn.classList.remove('ambient-live');
         btn.textContent = 'Ambient: OFF';
       }
     }
   }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && ambCtx && ambCtx.state === 'running') ambCtx.suspend().catch(() => {});
+    else if (!document.hidden && ambCtx && ambCtx.state === 'suspended' && ambOn) ambCtx.resume().catch(() => {});
+  });
 
   window.addEventListener('pointermove', (e) => {
     if (ambOn && ambFilter) {

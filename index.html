@@ -64,7 +64,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400..700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=14" />
+  <link rel="stylesheet" href="./styles.css?v=15" />
 </head>
 <body>
   <div id="atelier-veil" class="atelier-veil" aria-hidden="true"></div>
@@ -147,13 +147,16 @@
 
         <aside class="hero-sculpture glass-panel beam-border reticle-corners" aria-label="Interactive 3D Star Schema Model">
           <div class="sculpture-head">
-            <span>STAR SCHEMA TELEMETRY</span>
+            <span id="hero-node-readout">STAR SCHEMA TELEMETRY</span>
             <span id="hero-mood-label" class="sculpture-mood">OBSIDIAN GOLD</span>
           </div>
           <canvas id="hero-prism-canvas" data-cursor="DRAG" width="380" height="330" aria-label="Interactive 3D Star Schema Polyhedron"></canvas>
           <div class="sculpture-foot">
-            <span><span class="status-pulse"></span> 9 SEMANTIC NODES LIVE</span>
-            <span>DRAG TO ROTATE 3D ↻</span>
+            <span><span class="status-pulse"></span> 9 SEMANTIC NODES</span>
+            <div style="display:flex;gap:6px;align-items:center">
+              <button id="prism-explode-btn" class="btn-subtle prism-ctrl" type="button">Explode 3D</button>
+              <button id="prism-wire-btn" class="btn-subtle prism-ctrl" type="button">CAD Wire</button>
+            </div>
           </div>
         </aside>
       </div>
@@ -237,6 +240,7 @@
         <span id="shortlist-summary">0 systems shortlisted</span>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button id="copy-shortlist-btn" class="btn-primary btn-sm" type="button">Copy Shortlist Summary</button>
+          <button id="copy-shortlist-url-btn" class="btn-outline btn-sm" type="button">Share Link</button>
           <button id="clear-shortlist-btn" class="btn-subtle" type="button">Clear</button>
         </div>
       </div>
@@ -498,6 +502,8 @@
           <button class="lab-tab" data-tab="mis" type="button">Close, PVM &amp; Cohort QC</button>
           <button class="lab-tab" data-tab="sim" type="button">Monte Carlo &amp; Tornado</button>
           <button class="lab-tab" data-tab="challenge" type="button">SQL &amp; DAX Challenge</button>
+          <button class="lab-tab" data-tab="bitheater" type="button">BI RLS &amp; PVM Theater</button>
+          <button class="lab-tab" data-tab="msprt" type="button">mSPRT Race &amp; Parquet</button>
           <button class="lab-tab" data-tab="etl" type="button">Fuzzy, ETL &amp; Cutoff</button>
           <button class="lab-tab" data-tab="csv" type="button">Drop CSV Auditor</button>
           <button class="lab-tab" data-tab="schema" type="button">ERD &amp; Code Vault</button>
@@ -640,6 +646,11 @@
             <button id="copy-bundle-btn" class="btn-subtle" type="button">Copy Recruiter Bundle</button>
             <button id="copy-ats-btn" class="btn-subtle" type="button">Copy ATS Plain-Text</button>
             <button id="download-vcf-btn" class="btn-subtle" type="button">Save .vcf Contact</button>
+            <select id="ics-slot-select" class="slot-select" aria-label="Preferred Interview Slot">
+              <option value="11">Tomorrow 11:00 IST</option>
+              <option value="16">Tomorrow 16:00 IST</option>
+              <option value="19">Tomorrow 19:00 IST (GMT/EST)</option>
+            </select>
             <button id="download-ics-btn" class="btn-subtle" type="button">Book .ics Slot</button>
             <button id="open-qr-btn" class="btn-subtle" type="button">QR Card</button>
           </div>
@@ -684,11 +695,12 @@
       <div class="footer-horizon" aria-hidden="true"></div>
       <footer class="site-footer-grid">
         <div class="footer-col">
-          <span class="footer-title">PORTFOLIO 2.0 · v4.0 ATELIER</span>
+          <span class="footer-title">PORTFOLIO 2.0 · v5.0 CONTINUUM</span>
           <p>Pritam Palit · Data Analyst, Analytics Engineer &amp; Microsoft PL-300 BI Architect based in Bengaluru, India.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
-            <button id="open-changelog-btn" class="btn-subtle" type="button">Release Notes (v2.0 → v4.0)</button>
+            <button id="open-changelog-btn" class="btn-subtle" type="button">Release Notes (v2.0 → v5.0)</button>
             <button id="footer-top-btn" class="btn-outline btn-sm" type="button">Back to Top ↑</button>
+            <button id="reset-state-btn" class="btn-subtle" type="button">Reset Local State</button>
           </div>
         </div>
         <div class="footer-col">
@@ -818,7 +830,10 @@
     <div class="glass-panel info-modal-card" style="width:min(780px,100%);padding:34px">
       <div class="drawer-head">
         <span id="deck-counter" class="section-kicker">SLIDE 01 / 06</span>
-        <button id="close-deck-btn" class="close-btn" type="button" aria-label="Close Deck">✕</button>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="deck-timer-btn" class="btn-subtle" type="button">Start 15m Timer ▶</button>
+          <button id="close-deck-btn" class="close-btn" type="button" aria-label="Close Deck">✕</button>
+        </div>
       </div>
       <h2 id="deck-title" style="font-size:1.85rem">Title</h2>
       <div id="deck-metric" class="drawer-metric tabular"></div>
@@ -854,7 +869,10 @@
     <div class="glass-panel info-modal-card" style="width:min(540px,100%)">
       <div class="drawer-head">
         <span class="section-kicker">BROADCASTCHANNEL CO-PILOT NOTES</span>
-        <button id="close-copilot-btn" class="close-btn" type="button" aria-label="Close Co-Pilot">✕</button>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="open-pip-btn" class="btn-subtle" type="button">Pop-Out PiP ↗</button>
+          <button id="close-copilot-btn" class="close-btn" type="button" aria-label="Close Co-Pilot">✕</button>
+        </div>
       </div>
       <h3 id="cp-title">Active Flagship</h3>
       <div id="cp-metric" class="drawer-metric tabular"></div>
@@ -880,6 +898,7 @@
       <button id="fab-mood" class="btn-subtle" type="button" title="Cycle Silk Theme (T)">Theme (T)</button>
       <button id="fab-deck" class="btn-subtle" type="button" title="Boardroom Deck (P)">Deck (P)</button>
       <button id="fab-wb" class="btn-subtle" type="button" title="Architecture Whiteboard">Whiteboard</button>
+      <button id="fab-perf" class="btn-subtle" type="button" title="Live Telemetry HUD (Press V)">Telemetry (V)</button>
       <button id="fab-cmdk" class="btn-subtle" type="button" title="Spotlight Search (⌘K)">⌘K Search</button>
       <button id="fab-top" class="btn-subtle" type="button" title="Back to Top">Top ↑</button>
     </div>
@@ -892,6 +911,33 @@
   <!-- Subtle Toast Notification (#90) -->
   <div id="atelier-toast" class="atelier-toast glass-panel hidden" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./app.js?v=13"></script>
+  <!-- Live Telemetry & Performance HUD ('Press V') (#232) -->
+  <aside id="perf-hud" class="glass-panel perf-hud hidden tabular" aria-label="Performance Telemetry HUD">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <span style="color:var(--sage)">SYSTEM TELEMETRY</span>
+      <button id="close-perf-btn" class="btn-subtle" style="padding:2px 6px" type="button">✕</button>
+    </div>
+    <div>FPS: <strong id="hud-fps">60 FPS</strong> · CLS: <strong>0.000</strong></div>
+    <div>DOM: <strong id="hud-dom">--</strong> · <strong id="hud-lat">--</strong></div>
+    <div>CSP: <strong style="color:var(--sage)">STRICT SELF</strong> · TRACKERS: <strong>0</strong></div>
+  </aside>
+
+  <!-- Transient Keycap Feedback HUD (#88) -->
+  <div id="key-hud" class="glass-panel key-hud hidden tabular" aria-hidden="true"></div>
+
+  <!-- Return-to-Scroll Floating Pill (#90) -->
+  <button id="return-scroll-pill" class="glass-panel return-pill hidden" type="button">Return to Last Section ↓</button>
+
+  <!-- Custom Right-Click Architectural Context Menu (#81) -->
+  <div id="atelier-ctx-menu" class="glass-panel ctx-menu hidden" role="menu" aria-label="Quick Atelier Actions">
+    <button id="ctx-cmdk" type="button" role="menuitem">Search Spotlight (⌘K)</button>
+    <button id="ctx-deck" type="button" role="menuitem">Boardroom Deck (P)</button>
+    <button id="ctx-wb" type="button" role="menuitem">Architecture Whiteboard</button>
+    <button id="ctx-mood" type="button" role="menuitem">Switch Silk Theme (T)</button>
+    <button id="ctx-hud" type="button" role="menuitem">Toggle Telemetry HUD (V)</button>
+    <button id="ctx-copy-url" type="button" role="menuitem">Copy Page Permalink</button>
+  </div>
+
+  <script type="module" src="./app.js?v=15"></script>
 </body>
 </html>

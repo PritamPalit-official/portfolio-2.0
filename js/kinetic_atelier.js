@@ -100,7 +100,19 @@ export function initKineticAtelier({ openDeck, openWhiteboard, openCmdk, cycleMo
           break;
         }
       }
+      if (hoverIdx >= 0 && nodes[hoverIdx]) {
+        const lbl = document.getElementById('hero-node-readout');
+        if (lbl) lbl.textContent = `NODE: ${nodes[hoverIdx].id}`;
+      }
     });
+
+    let prismExploded = false;
+    let prismWireframe = false;
+    let explodeFactor = 1.0;
+    window.setPrismOptions = ({ exploded, wireframe } = {}) => {
+      if (typeof exploded === 'boolean') prismExploded = exploded;
+      if (typeof wireframe === 'boolean') prismWireframe = wireframe;
+    };
 
     function project(n) {
       const cy = Math.cos(rotY);
@@ -108,10 +120,15 @@ export function initKineticAtelier({ openDeck, openWhiteboard, openCmdk, cycleMo
       const cx = Math.cos(rotX);
       const sx = Math.sin(rotX);
 
-      const x1 = n.x * cy - n.z * sy;
-      const z1 = n.x * sy + n.z * cy;
-      const y2 = n.y * cx - z1 * sx;
-      const z2 = n.y * sx + z1 * cx;
+      const ex = n.core ? 1.0 : explodeFactor;
+      const nx = n.x * ex;
+      const ny = n.y * ex;
+      const nz = n.z * ex;
+
+      const x1 = nx * cy - nz * sy;
+      const z1 = nx * sy + nz * cy;
+      const y2 = ny * cx - z1 * sx;
+      const z2 = ny * sx + z1 * cx;
 
       const scale = Math.min(W, H) * 0.34;
       const fov = 3.4;
@@ -150,20 +167,22 @@ export function initKineticAtelier({ openDeck, openWhiteboard, openCmdk, cycleMo
       projected = nodes.map(project);
 
       // Translucent architectural glass facets
-      facets.forEach((f) => {
-        const a = projected[f[0]];
-        const b = projected[f[1]];
-        const c = projected[f[2]];
-        const avgZ = (a.z + b.z + c.z) / 3;
-        const alpha = Math.max(0.015, Math.min(0.08, 0.045 + avgZ * 0.03));
-        ctx.beginPath();
-        ctx.moveTo(a.sx, a.sy);
-        ctx.lineTo(b.sx, b.sy);
-        ctx.lineTo(c.sx, c.sy);
-        ctx.closePath();
-        ctx.fillStyle = `rgba(${gold}, ${alpha.toFixed(3)})`;
-        ctx.fill();
-      });
+      if (!prismWireframe) {
+        facets.forEach((f) => {
+          const a = projected[f[0]];
+          const b = projected[f[1]];
+          const c = projected[f[2]];
+          const avgZ = (a.z + b.z + c.z) / 3;
+          const alpha = Math.max(0.015, Math.min(0.08, 0.045 + avgZ * 0.03));
+          ctx.beginPath();
+          ctx.moveTo(a.sx, a.sy);
+          ctx.lineTo(b.sx, b.sy);
+          ctx.lineTo(c.sx, c.sy);
+          ctx.closePath();
+          ctx.fillStyle = `rgba(${gold}, ${alpha.toFixed(3)})`;
+          ctx.fill();
+        });
+      }
 
       // Depth-sorted edges
       const sortedEdges = edges
@@ -231,6 +250,7 @@ export function initKineticAtelier({ openDeck, openWhiteboard, openCmdk, cycleMo
     }
 
     function tick() {
+      explodeFactor += ((prismExploded ? 1.38 : 1.0) - explodeFactor) * 0.1;
       if (!dragging && !reducedMotion) {
         rotY += velY;
         rotX += velX;

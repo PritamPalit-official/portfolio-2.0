@@ -1,9 +1,11 @@
 import { FLAGSHIPS } from './js/catalog_data.js';
-import { initExecutiveModules } from './js/executive_modules.js?v=13';
-import { renderLabSuite } from './js/labs_suite.js?v=13';
-import { initRecruiterTools } from './js/recruiter_tools.js?v=13';
-import { initFrontierShowcase } from './js/frontier_showcase.js?v=13';
-import { initKineticAtelier } from './js/kinetic_atelier.js?v=13';
+import { initExecutiveModules } from './js/executive_modules.js?v=15';
+import { renderLabSuite } from './js/labs_suite.js?v=15';
+import { initRecruiterTools } from './js/recruiter_tools.js?v=15';
+import { initFrontierShowcase } from './js/frontier_showcase.js?v=15';
+import { initKineticAtelier } from './js/kinetic_atelier.js?v=15';
+import { initAtelierContinuum } from './js/atelier_continuum.js?v=15';
+import { initRecruiterSuiteV5 } from './js/recruiter_suite_v5.js?v=15';
 
 const srLive = document.getElementById('sr-live');
 function announce(msg) {
@@ -173,6 +175,7 @@ let currentMood = 'obsidian';
   const start = performance.now();
   function render(now) {
     requestAnimationFrame(render);
+    if (document.hidden) return;
     curX += (targetX - curX) * 0.04;
     curY += (targetY - curY) * 0.04;
     curLight += (targetLight - curLight) * 0.08;
@@ -199,6 +202,7 @@ function setSilkMood(mood, sourceEl) {
   document.querySelectorAll('.mood-btn').forEach((b) => b.classList.toggle('active', b.dataset.mood === mood));
   window.setSilkMoodUniforms?.(mood);
   window.triggerMoodVisual?.(mood, sourceEl || document.querySelector(`.mood-btn[data-mood="${mood}"]`));
+  window.syncFaviconMood?.(mood);
   announce(`Switched theme to ${mood}`);
 }
 
@@ -325,7 +329,34 @@ function renderDrawerBody() {
       <div class="bench-item">
         <span>${baState === 'after' ? 'GOVERNED ARCHITECTURE IMPACT' : 'BASELINE PAIN POINT'}</span>
         <strong>${baState === 'after' ? activeDrawerItem.after : activeDrawerItem.before}</strong>
+      </div>
+      <div class="sub-box" style="margin-top:4px">
+        <div class="lab-chart-title"><span>ARCHITECTURE TIME-TRAVEL SCRUBBER</span><span id="tt-stage-lbl">STAGE 4 / GOVERNED</span></div>
+        <input id="tt-scrubber" class="lab-slider" type="range" min="1" max="4" step="1" value="4" style="margin-bottom:6px" />
+        <p id="tt-stage-desc" style="font-size:0.78rem;margin:0">${activeDrawerItem.lineage[3] || 'Executive Cockpit'}: Zero-residual verified output live.</p>
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-top:4px">
+        <button id="drawer-prev-btn" class="btn-subtle" type="button">← Prev Flagship</button>
+        <button id="drawer-next-btn" class="btn-subtle" type="button">Next Flagship →</button>
       </div>`;
+    const ttEl = document.getElementById('tt-scrubber');
+    ttEl?.addEventListener('input', (e) => {
+      const idx = Number(e.target.value) - 1;
+      const stageNames = ['DAY 1 RAW SILO', 'STAGE 2 / STAGING', 'STAGE 3 / MART & TESTS', 'STAGE 4 / GOVERNED'];
+      document.getElementById('tt-stage-lbl').textContent = stageNames[idx];
+      document.getElementById('tt-stage-desc').textContent =
+        idx === 0
+          ? activeDrawerItem.before
+          : `${activeDrawerItem.lineage[idx] || 'Governed Stage'} — Deterministic validation active.`;
+    });
+    document.getElementById('drawer-prev-btn')?.addEventListener('click', () => {
+      const curIdx = FLAGSHIPS.findIndex((f) => f.id === activeDrawerItem.id);
+      openDrawer(FLAGSHIPS[(curIdx - 1 + FLAGSHIPS.length) % FLAGSHIPS.length]);
+    });
+    document.getElementById('drawer-next-btn')?.addEventListener('click', () => {
+      const curIdx = FLAGSHIPS.findIndex((f) => f.id === activeDrawerItem.id);
+      openDrawer(FLAGSHIPS[(curIdx + 1) % FLAGSHIPS.length]);
+    });
     drawerBody.querySelectorAll('.ba-btn[data-ba]').forEach((b) => {
       b.addEventListener('click', () => {
         baState = b.dataset.ba;
@@ -440,6 +471,7 @@ function openDrawer(item) {
   document.getElementById('drawer-links').innerHTML = links.join('');
   drawer.classList.remove('hidden');
   document.body.classList.add('zen-dim');
+  window.markFlagshipReviewed?.(item.id);
   if (typeof syncCopilotNote === 'function') syncCopilotNote(item);
   announce(`Opened case study: ${item.title}`);
 }
@@ -506,8 +538,8 @@ document.getElementById('clear-shortlist-btn')?.addEventListener('click', () => 
 const CARD_SPARKS = {
   ga4: { glyph: '<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><path d="M6 9v4h8V9M10 13v4"/>', pts: '0,24 22,22 44,17 66,18 88,11 110,8 132,4', label: 'SCAN PRUNING -92.38%' },
   synthea: { glyph: '<path d="M2 10h4l2-5 3 10 2-5h5"/>', pts: '0,22 22,20 44,14 66,15 88,9 110,6 132,5', label: 'GAP RECOVERY +18.56PP' },
-  treasury: { glyph: '<path d="M3 16h14M4 13V8M8 13V6M12 13V9M16 13V5"/>', pts: '0,20 22,17 44,19 66,12 88,10 110,7 132,4', label: 'EVE / NIM RLS SYNC' },
-  abtest: { glyph: '<path d="M2 16C6 16 7 4 10 4s4 12 8 12"/>', pts: '0,24 22,23 44,19 66,14 88,10 110,6 132,3', label: 'VARIANCE CUT -48.8%' },
+  banking: { glyph: '<path d="M3 16h14M4 13V8M8 13V6M12 13V9M16 13V5"/>', pts: '0,20 22,17 44,19 66,12 88,10 110,7 132,4', label: 'EVE / NIM RLS SYNC' },
+  abkit: { glyph: '<path d="M2 16C6 16 7 4 10 4s4 12 8 12"/>', pts: '0,24 22,23 44,19 66,14 88,10 110,6 132,3', label: 'VARIANCE CUT -48.8%' },
   misclose: { glyph: '<circle cx="10" cy="10" r="6"/><path d="M7.5 10l1.8 1.8L13 8"/>', pts: '0,20 22,16 44,13 66,9 88,7 110,5 132,5', label: 'CLOSE TAT -30% · 0 ERR' },
   pqpack: { glyph: '<path d="M4 5h12v10H4zM4 9h12M9 5v10"/>', pts: '0,23 22,18 44,15 66,11 88,9 110,6 132,4', label: 'RULES R1–R6 · 0.0 PVM' },
 };
@@ -937,6 +969,16 @@ initKineticAtelier({
     setSilkMood(order[(order.indexOf(currentMood) + 1) % order.length]);
   },
 });
+initAtelierContinuum({
+  openCmdk: () => openCmdk(),
+  cycleMood: () => {
+    const order = ['obsidian', 'daylight', 'slate', 'oled'];
+    setSilkMood(order[(order.indexOf(currentMood) + 1) % order.length]);
+  },
+  openDeck,
+  openWhiteboard,
+});
+initRecruiterSuiteV5({ FLAGSHIPS, openDrawer, shortlist, renderShortlistBar, renderFlagships });
 
 document.getElementById('followup-preset-btn')?.addEventListener('click', () => {
   const ta = document.querySelector('#contact-form textarea[name="message"]');

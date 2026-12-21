@@ -69,6 +69,14 @@ export function initExecutiveModules({ openDrawer, setSilkMood, announce }) {
         </div>`;
     } else {
       govStage.innerHTML = `
+        <div class="code-vault-tabs" style="margin-bottom:12px">
+          <button class="btn-primary btn-sm qa-filter-btn" data-qatopic="all" type="button">All (6)</button>
+          <button class="btn-outline btn-sm qa-filter-btn" data-qatopic="sql" type="button">SQL</button>
+          <button class="btn-outline btn-sm qa-filter-btn" data-qatopic="dax" type="button">DAX / RLS</button>
+          <button class="btn-outline btn-sm qa-filter-btn" data-qatopic="dbt" type="button">dbt</button>
+          <button class="btn-outline btn-sm qa-filter-btn" data-qatopic="cuped" type="button">CUPED / Stats</button>
+          <button class="btn-outline btn-sm qa-filter-btn" data-qatopic="mis" type="button">MIS</button>
+        </div>
         <div class="qa-list">
           ${INTERVIEW_QA.map(
             (item, idx) => `
@@ -244,6 +252,7 @@ export function initExecutiveModules({ openDrawer, setSilkMood, announce }) {
     ].join('\n');
     navigator.clipboard?.writeText(ats);
     e.target.textContent = 'ATS Summary Copied ✓';
+    window.showAtelierToast?.('Copied ATS Plain-Text Summary ✓');
     setTimeout(() => (e.target.textContent = 'Copy ATS Plain-Text'), 2200);
   });
 

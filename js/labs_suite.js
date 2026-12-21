@@ -1,5 +1,6 @@
 import { downloadLiveMisXlsx, renderFuzzyAndEtlLab, renderLiveSqlLab } from './frontier_labs.js';
-import { inspectParquetMetadata, renderChallengeLab, renderMonteCarloAndTornado } from './nextgen_labs.js?v=13';
+import { inspectParquetMetadata, renderChallengeLab, renderMonteCarloAndTornado } from './nextgen_labs.js?v=15';
+import { renderBiTheaterLab, renderMsprtAndParquetLab } from './bi_simulator_lab.js?v=15';
 
 function buildCupedCurveSvg(rho) {
   const pts = [];
@@ -330,10 +331,28 @@ export function renderLabSuite(labStage, tab, formatMoneyFn) {
       });
       document.getElementById('csv-audit-out').innerHTML = `
         <div class="lab-chart-title"><span>AUDIT: ${name}</span><span>${rows.length} ROWS · ${dupes} DUPE PKs</span></div>
-        <table class="gate-table">
+        <div class="matrix-table-wrap"><table class="gate-table">
           <thead><tr><th>Column</th><th>Missing</th><th>Status</th></tr></thead>
           <tbody>${colStats.join('')}</tbody>
-        </table>`;
+        </table></div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <button id="dl-dbt-yaml-btn" class="btn-outline btn-sm" type="button">Download dbt schema.yml ↓</button>
+        </div>`;
+      document.getElementById('dl-dbt-yaml-btn')?.addEventListener('click', () => {
+        const cleanName = name.replace(/[^a-z0-9_]/gi, '_').toLowerCase();
+        const yml = [
+          'version: 2',
+          'models:',
+          `  - name: stg_${cleanName}`,
+          '    columns:',
+          ...headers.map((h, i) => `      - name: ${h.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}\n        tests:${i === 0 ? '\n          - unique' : ''}\n          - not_null`),
+        ].join('\n');
+        const a = document.createElement('a');
+        a.href = `data:text/yaml;charset=utf-8,${encodeURIComponent(yml)}`;
+        a.download = `stg_${cleanName}_schema.yml`;
+        a.click();
+        window.showAtelierToast?.('Generated dbt schema.yml ✓');
+      });
     };
 
     labStage.querySelectorAll('.csv-sample-btn').forEach((b) => {
@@ -384,6 +403,10 @@ export function renderLabSuite(labStage, tab, formatMoneyFn) {
     renderMonteCarloAndTornado(labStage);
   } else if (tab === 'challenge') {
     renderChallengeLab(labStage);
+  } else if (tab === 'bitheater') {
+    renderBiTheaterLab(labStage);
+  } else if (tab === 'msprt') {
+    renderMsprtAndParquetLab(labStage);
   } else {
     const SNIPPETS = {
       bigquery: {
