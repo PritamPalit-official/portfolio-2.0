@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=1" />
+  <link rel="stylesheet" href="./styles.css?v=2" />
 </head>
 <body>
   <!-- Subtle GLSL Liquid-Silk Ambient Canvas -->
@@ -37,6 +37,7 @@
         <a href="#contact">Contact</a>
       </nav>
       <div class="nav-actions">
+        <button id="open-cmdk-btn" class="btn-subtle" type="button" title="Quick Command Spotlight (Ctrl+K)">Search <kbd>⌘K</kbd></button>
         <button id="theme-mode-btn" class="btn-subtle" type="button" title="Switch Obsidian / Daylight Silk">
           <span class="mode-dot"></span>
           <span id="theme-mode-label">Daylight</span>
@@ -191,9 +192,21 @@
     <section id="archive" class="section reveal">
       <div class="section-head">
         <div>
-          <span class="section-kicker">04 · COMPLETE INDEX</span>
+          <span class="section-kicker">04 · SKILL-TO-PROOF &amp; COMPLETE INDEX</span>
           <h2>All 64 Deployed Repositories</h2>
         </div>
+        <p class="section-note">Select any core capability below to filter verified cloud deployments across your stack.</p>
+      </div>
+
+      <div class="glass-panel skill-strip" id="skill-strip" aria-label="Skill to Live Proof Filter">
+        <button class="skill-pill" data-query="bigquery" type="button">BigQuery</button>
+        <button class="skill-pill" data-query="dbt" type="button">dbt-core</button>
+        <button class="skill-pill" data-query="dax" type="button">Power BI &amp; DAX</button>
+        <button class="skill-pill" data-query="tableau" type="button">Tableau LODs</button>
+        <button class="skill-pill" data-query="powerquery" type="button">Power Query M</button>
+        <button class="skill-pill" data-query="duckdb" type="button">DuckDB SQL</button>
+        <button class="skill-pill" data-query="cuped" type="button">CUPED / Uplift</button>
+        <button class="skill-pill" data-query="fraud" type="button">Risk &amp; Anomaly ML</button>
       </div>
 
       <div class="glass-panel archive-toolbar">
@@ -265,11 +278,32 @@
     </div>
     <h3 id="drawer-title">Project Title</h3>
     <div id="drawer-metric" class="drawer-metric"></div>
-    <p id="drawer-summary" class="drawer-summary"></p>
+    <div class="drawer-tabs" role="tablist">
+      <button class="drawer-tab active" data-dtab="overview" type="button">Overview</button>
+      <button class="drawer-tab" data-dtab="lineage" type="button">Lineage Diagram</button>
+      <button class="drawer-tab" data-dtab="benchmarks" type="button">Benchmarks</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
     <div id="drawer-stack" class="tag-row"></div>
     <div id="drawer-links" class="drawer-links"></div>
   </aside>
 
-  <script type="module" src="./app.js?v=1"></script>
+  <!-- Minimalist Linear-Style Command Spotlight (Ctrl/Cmd + K) -->
+  <div id="cmdk-backdrop" class="cmdk-backdrop hidden" role="dialog" aria-modal="true" aria-label="Quick Command Spotlight">
+    <div class="glass-panel cmdk-panel">
+      <div class="cmdk-head">
+        <input id="cmdk-input" type="text" placeholder="Jump to case study, filter 64 apps, switch theme, or copy email..." autocomplete="off" />
+        <button id="close-cmdk-btn" class="close-btn" type="button" aria-label="Close Spotlight">✕</button>
+      </div>
+      <div id="cmdk-results" class="cmdk-results"></div>
+      <div class="cmdk-foot">
+        <span>↑↓ Navigate</span>
+        <span>↵ Open</span>
+        <span>Esc Close</span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js?v=2"></script>
 </body>
 </html>
