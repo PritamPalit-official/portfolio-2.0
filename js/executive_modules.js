@@ -111,20 +111,36 @@ export function initExecutiveModules({ openDrawer, setSilkMood, announce }) {
     if (!tourBar) return;
     tourIdx = idx;
     const stop = tourStops[idx];
-    document.querySelector(stop.sel)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const targetSec = document.querySelector(stop.sel);
+    targetSec?.classList.add('visible');
+    targetSec?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     document.getElementById('tour-title').textContent = stop.title;
     document.getElementById('tour-body').textContent = stop.body;
     document.getElementById('tour-next-btn').textContent = idx === tourStops.length - 1 ? 'Finish Tour ✓' : 'Next Stop →';
     tourBar.classList.remove('hidden');
+    tourBar.setAttribute('aria-hidden', 'false');
     announce?.(`Guided Tour ${stop.title}`);
   }
 
-  document.getElementById('start-tour-btn')?.addEventListener('click', () => showTourStep(0));
-  document.getElementById('tour-next-btn')?.addEventListener('click', () => {
-    if (tourIdx < tourStops.length - 1) showTourStep(tourIdx + 1);
-    else tourBar?.classList.add('hidden');
+  function closeTourBar() {
+    if (!tourBar) return;
+    tourBar.classList.add('hidden');
+    tourBar.setAttribute('aria-hidden', 'true');
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest?.('#start-tour-btn')) {
+      e.stopPropagation();
+      showTourStep(0);
+    } else if (e.target.closest?.('#tour-next-btn')) {
+      e.stopPropagation();
+      if (tourIdx < tourStops.length - 1) showTourStep(tourIdx + 1);
+      else closeTourBar();
+    } else if (e.target.closest?.('#tour-exit-btn')) {
+      e.stopPropagation();
+      closeTourBar();
+    }
   });
-  document.getElementById('tour-exit-btn')?.addEventListener('click', () => tourBar?.classList.add('hidden'));
 
   // 5. Generic Editorial Modal Helper (Interactive CV / Credentials Vault / Changelog)
   const infoModal = document.getElementById('info-modal');
@@ -223,5 +239,5 @@ export function initExecutiveModules({ openDrawer, setSilkMood, announce }) {
     });
   });
 
-  return { closeInfoModal };
+  return { closeInfoModal, closeTourBar };
 }

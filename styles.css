@@ -1829,7 +1829,8 @@ body.zen-dim .container {
   position: fixed;
   bottom: 22px;
   right: 22px;
-  z-index: 55;
+  z-index: 72;
+  pointer-events: auto;
   width: min(390px, calc(100vw - 36px));
   padding: 18px 20px;
   background: var(--surface-strong);

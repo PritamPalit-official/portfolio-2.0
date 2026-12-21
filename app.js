@@ -232,9 +232,12 @@ const observer = new IntersectionObserver(
       if (e.isIntersecting) e.target.classList.add('visible');
     });
   },
-  { threshold: 0.1 }
+  { threshold: 0.02 }
 );
-document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+document.querySelectorAll('.reveal').forEach((el) => {
+  if (el.getBoundingClientRect().top < window.innerHeight + 120) el.classList.add('visible');
+  observer.observe(el);
+});
 
 const flagshipsGrid = document.getElementById('flagships-grid');
 const drawer = document.getElementById('case-drawer');
@@ -712,7 +715,7 @@ contactForm?.addEventListener('submit', async (e) => {
 // -------------------------------------------------------------------------
 // 7. EXECUTIVE MODULES, ⌘K SPOTLIGHT, SCROLL-SPY & KEYBOARD NAVIGATION
 // -------------------------------------------------------------------------
-const { closeInfoModal } = initExecutiveModules({ openDrawer, setSilkMood, announce });
+const { closeInfoModal, closeTourBar } = initExecutiveModules({ openDrawer, setSilkMood, announce });
 
 const cmdkBackdrop = document.getElementById('cmdk-backdrop');
 const cmdkInput = document.getElementById('cmdk-input');
@@ -816,6 +819,7 @@ window.addEventListener('keydown', (e) => {
     closeCmdk();
     closeCaseDrawer();
     closeInfoModal();
+    closeTourBar();
     return;
   }
 
