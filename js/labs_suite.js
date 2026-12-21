@@ -1,4 +1,5 @@
 import { downloadLiveMisXlsx, renderFuzzyAndEtlLab, renderLiveSqlLab } from './frontier_labs.js';
+import { inspectParquetMetadata, renderChallengeLab, renderMonteCarloAndTornado } from './nextgen_labs.js';
 
 function buildCupedCurveSvg(rho) {
   const pts = [];
@@ -155,12 +156,13 @@ export function renderLabSuite(labStage, tab, formatMoneyFn) {
       });
     });
   } else if (tab === 'sql') {
+    let cteBefore = true;
     const drawSqlLab = (mode) => {
       const fanSafe = mode === 'safe';
       labStage.innerHTML = `
         <div class="lab-grid">
           <div class="sub-box">
-            <div class="lab-chart-title"><span>BIGQUERY EXECUTION PLAN &amp; COST COMPARATOR</span><span>$6.25 / TB</span></div>
+            <div class="lab-chart-title"><span>BIGQUERY EXECUTION PLAN &amp; CTE REORDER</span><button id="cte-order-btn" class="btn-subtle" type="button">${cteBefore ? 'WHERE Before UNNEST ✓' : 'WHERE After UNNEST (Slow)'}</button></div>
             <div class="slider-head"><span>Monthly Query Volume (TB Unpartitioned)</span><strong id="bq-tb-lbl">12 TB / mo</strong></div>
             <input id="bq-tb-in" class="lab-slider" type="range" min="1" max="50" step="1" value="12" />
             <div class="bar-row">
@@ -168,8 +170,8 @@ export function renderLabSuite(labStage, tab, formatMoneyFn) {
               <div class="bar-track"><div class="bar-fill" style="width:100%;opacity:0.35"></div></div>
             </div>
             <div class="bar-row">
-              <div class="bar-meta"><span>_TABLE_SUFFIX + Cluster (7.62%)</span><strong id="bq-cost-opt" style="color:var(--sage)">$5.72 / mo</strong></div>
-              <div class="bar-track"><div class="bar-fill" style="width:7.62%"></div></div>
+              <div class="bar-meta"><span>${cteBefore ? 'Pruned + Pushed Filter (7.62%)' : 'Late Filter Post-Unnest (62.4%)'}</span><strong id="bq-cost-opt" style="color:${cteBefore ? 'var(--sage)' : '#fb7185'}">$${(12 * 6.25 * (cteBefore ? 0.0762 : 0.624)).toFixed(2)} / mo</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${cteBefore ? 7.62 : 62.4}%"></div></div>
             </div>
           </div>
           <div class="sub-box">
@@ -191,7 +193,11 @@ export function renderLabSuite(labStage, tab, formatMoneyFn) {
         const tb = parseInt(e.target.value, 10);
         document.getElementById('bq-tb-lbl').textContent = `${tb} TB / mo`;
         document.getElementById('bq-cost-raw').textContent = `$${(tb * 6.25).toFixed(2)} / mo`;
-        document.getElementById('bq-cost-opt').textContent = `$${(tb * 6.25 * 0.0762).toFixed(2)} / mo`;
+        document.getElementById('bq-cost-opt').textContent = `$${(tb * 6.25 * (cteBefore ? 0.0762 : 0.624)).toFixed(2)} / mo`;
+      });
+      document.getElementById('cte-order-btn').addEventListener('click', () => {
+        cteBefore = !cteBefore;
+        drawSqlLab(mode);
       });
       labStage.querySelectorAll('.fan-btn').forEach((b) => b.addEventListener('click', () => drawSqlLab(b.dataset.fan)));
     };
@@ -291,11 +297,12 @@ export function renderLabSuite(labStage, tab, formatMoneyFn) {
         <div class="sub-box">
           <div class="lab-chart-title"><span>CLIENT-SIDE CSV QUALITY AUDITOR (100% LOCAL)</span><span>ZERO UPLOAD</span></div>
           <div id="csv-dropzone" class="csv-dropzone">
-            <p>Drop any <code>.csv</code> file here or select a sample dataset:</p>
+            <p>Drop any <code>.csv</code> or <code>.parquet</code> file here or select a sample dataset:</p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px">
               <button class="btn-outline btn-sm csv-sample-btn" data-sample="hdfc" type="button">HDFC_Policies.csv</button>
               <button class="btn-outline btn-sm csv-sample-btn" data-sample="olist" type="button">Olist_Orders.csv</button>
-              <label class="btn-primary btn-sm" style="cursor:pointer">Browse CSV <input id="csv-file-in" type="file" accept=".csv" hidden /></label>
+              <button id="pq-sample-btn" class="btn-outline btn-sm" type="button">ga4_mart.parquet</button>
+              <label class="btn-primary btn-sm" style="cursor:pointer">Browse CSV/Parquet <input id="csv-file-in" type="file" accept=".csv,.parquet" hidden /></label>
             </div>
           </div>
         </div>
@@ -332,9 +339,28 @@ export function renderLabSuite(labStage, tab, formatMoneyFn) {
     labStage.querySelectorAll('.csv-sample-btn').forEach((b) => {
       b.addEventListener('click', () => auditCsv(SAMPLES[b.dataset.sample], `${b.dataset.sample}.csv`));
     });
+    document.getElementById('pq-sample-btn').addEventListener('click', () => {
+      document.getElementById('csv-audit-out').innerHTML = `
+        <div class="lab-chart-title"><span>PARQUET SCHEMA: ga4_mart.parquet</span><span>ZSTD · 4 ROW GROUPS</span></div>
+        <table class="gate-table">
+          <thead><tr><th>Column</th><th>Physical Type</th><th>Codec</th></tr></thead>
+          <tbody>
+            <tr><td>clean_session_id</td><td>BYTE_ARRAY (UTF8)</td><td><span class="pill-status pill-pass">ZSTD</span></td></tr>
+            <tr><td>device_category</td><td>BYTE_ARRAY (UTF8)</td><td><span class="pill-status pill-pass">ZSTD</span></td></tr>
+            <tr><td>reached_purchase</td><td>INT64</td><td><span class="pill-status pill-pass">RLE_DICT</span></td></tr>
+          </tbody>
+        </table>`;
+    });
     document.getElementById('csv-file-in').addEventListener('change', (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
+      if (f.name.toLowerCase().endsWith('.parquet')) {
+        f.arrayBuffer().then((buf) => {
+          const info = inspectParquetMetadata(buf, f.name);
+          document.getElementById('csv-audit-out').innerHTML = `<div class="bench-item"><span>PARQUET HEADER INSPECTOR (${info.sizeKb} KB)</span><strong>Magic PAR1: ${info.validMagic ? 'VALID ✓' : 'UNVERIFIED'} · Footer: ${info.footerBytes} bytes</strong></div>`;
+        });
+        return;
+      }
       const reader = new FileReader();
       reader.onload = () => auditCsv(String(reader.result || ''), f.name);
       reader.readAsText(f);
@@ -354,6 +380,10 @@ export function renderLabSuite(labStage, tab, formatMoneyFn) {
     renderLiveSqlLab(labStage);
   } else if (tab === 'etl') {
     renderFuzzyAndEtlLab(labStage);
+  } else if (tab === 'sim') {
+    renderMonteCarloAndTornado(labStage);
+  } else if (tab === 'challenge') {
+    renderChallengeLab(labStage);
   } else {
     const SNIPPETS = {
       bigquery: {

@@ -24,9 +24,45 @@ jobs:
           health = json.loads(pathlib.Path("data/health_status.json").read_text(encoding="utf-8"))
           assert len(repos) >= 60, f"Unexpected repo count: {len(repos)}"
           assert len(health["endpoints"]) == 6
-          for p in ["index.html", "styles.css", "app.js", "js/catalog_data.js", "js/labs_suite.js", "js/frontier_labs.js", "js/executive_modules.js", "js/recruiter_tools.js", "404.html", "manifest.json", "sw.js", "assets/Pritam_Palit_Resume.pdf", "assets/og_preview.png"]:
+          required = [
+              "index.html", "styles.css", "app.js",
+              "js/catalog_data.js", "js/labs_suite.js", "js/frontier_labs.js",
+              "js/nextgen_labs.js", "js/executive_modules.js", "js/recruiter_tools.js",
+              "js/frontier_showcase.js", "404.html", "manifest.json", "sw.js",
+              "assets/Pritam_Palit_Resume.pdf", "assets/og_preview.png",
+              "assets/og_mis.png", "assets/og_eng.png"
+          ]
+          for p in required:
               assert pathlib.Path(p).exists(), f"Missing required file: {p}"
-          print(f"CI_INTEGRITY_OK: {len(repos)} repos & all core assets verified.")
+          print(f"CI_INTEGRITY_OK: {len(repos)} repos & {len(required)} assets verified.")
+          EOF
+
+      - name: Multi-Viewport Playwright Smoke Test (1440x900 & 390x844)
+        run: |
+          python3 -m pip install --quiet playwright
+          python3 -m playwright install chromium
+          python3 - <<'EOF'
+          import subprocess, time
+          from playwright.sync_api import sync_playwright
+
+          srv = subprocess.Popen(["python3", "-m", "http.server", "8765"])
+          time.sleep(1.2)
+          errors = []
+          try:
+              with sync_playwright() as p:
+                  browser = p.chromium.launch()
+                  for w, h in [(1440, 900), (390, 844)]:
+                      page = browser.new_page(viewport={"width": w, "height": h})
+                      page.on("pageerror", lambda e: errors.append(f"pageerror({w}): {e}"))
+                      page.on("console", lambda m: errors.append(f"console({w}): {m.text}") if m.type == "error" else None)
+                      page.goto("http://127.0.0.1:8765/", wait_until="networkidle")
+                      assert page.locator(".flagship-card").count() == 6
+                      page.close()
+                  browser.close()
+          finally:
+              srv.terminate()
+          assert not errors, f"Browser errors found: {errors}"
+          print("PLAYWRIGHT_MULTI_VIEWPORT_OK")
           EOF
 
       - name: Refresh Live Catalog from GitHub API (Weekly Schedule)

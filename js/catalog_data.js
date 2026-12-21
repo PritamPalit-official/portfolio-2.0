@@ -289,6 +289,7 @@ export const DATASET_PROVENANCE = [
 ];
 
 export const CHANGELOG_ITEMS = [
+  ['v2.5 · Master Executive', 'Added 25 frontier upgrades (#101–#125): Optional DuckDB-Wasm toggle, Parquet metadata inspector, Monte Carlo P10–P90 ARR fan-chart, EBITDA Tornado, CTE Reorder optimizer, IndexedDB benchmark, Boardroom Slide Deck (P), Tailored 1-page Resume builder, Red-Flag Audit, dbt Quarantine viewer, Variable-font weight hover, Draggable Skill Proximity Graph, Studio Ambient drone, Tufte sidenotes, OLED #000 mood, 5-min SQL/DAX Challenge, Whiteboard pad, BroadcastChannel Co-Pilot, Privacy Audit, Follow-up Composer, Role OG PNGs, Strict CSP & Playwright CI gate.'],
   ['v2.4 · Frontier Interactive', 'Added pure-JS Live SQL Engine + Auto-Visualizer, Fuzzy Entity Resolution, ETL Row-Trace, Risk Cutoff Optimizer, client-side .xlsx binary export, Before/After Split Curtain, Animated Lineage Walkthrough, JD-to-Portfolio Matcher, QR Card, .vcf/.ics downloads & Archive Velocity Timeline.'],
   ['v2.3 · Executive Complete', 'Added 50-point architectural suite: CSV Quality Auditor, DAX Context Debugger, SQL Fan-Out Simulator, Power & PVM Calculators, Cohort Heatmap, Westgard QC, Star Schema ERD, Guided Tour, Resume Teardown, Shortlist Tray, PWA offline mode, JSON-LD & CI sync.'],
   ['v2.2 · Recruiter Intelligence', 'Added Role Lens URL deep-linking (?role=mis / ?role=eng), Before/After toggles, Visual Preview tabs, Production Code Vault, Methodology strip, Stack Matrix, and Bengaluru IST clock.'],

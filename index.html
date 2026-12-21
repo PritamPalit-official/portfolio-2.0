@@ -13,6 +13,13 @@
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#07080b" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://api.github.com https://formsubmit.co;" />
+  <style>
+    /* Critical Zero-CLS Hero Shell + Font Metric Fallbacks */
+    @font-face { font-family: 'Jakarta-Fallback'; src: local('Segoe UI'), local('Arial'); size-adjust: 102%; }
+    body { background: #07080b; color: #f3f4f6; margin: 0; font-family: 'Plus Jakarta Sans', 'Jakarta-Fallback', system-ui, sans-serif; }
+    .hidden { display: none !important; }
+  </style>
 
   <script type="application/ld+json">
     {
@@ -56,8 +63,8 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=8" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=9" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -91,7 +98,10 @@
           <button class="mood-btn active" data-mood="obsidian" title="Obsidian Gold Silk" type="button"></button>
           <button class="mood-btn" data-mood="daylight" title="Daylight Sage Silk" type="button"></button>
           <button class="mood-btn" data-mood="slate" title="Midnight Slate Silk" type="button"></button>
+          <button class="mood-btn" data-mood="oled" title="OLED True Black" type="button"></button>
         </div>
+        <button id="open-deck-btn" class="btn-subtle" type="button" title="Boardroom Slide Deck (Press P)">Deck</button>
+        <button id="toggle-ambient-btn" class="btn-subtle" type="button" title="Toggle Studio Ambient Soundscape">Ambient: OFF</button>
         <button id="open-cv-btn" class="btn-subtle" type="button">CV</button>
         <a class="btn-primary btn-sm" href="./assets/Pritam_Palit_Resume.pdf" download="Pritam_Palit_Resume.pdf">Resume ↓</a>
       </div>
@@ -258,6 +268,7 @@
               <li>Segmented <strong>10,000+</strong> customer transaction records in SQL into 3 actionable tiers, lifting lead qualification by <strong>12%</strong>.</li>
               <li>Designed self-service stakeholder dashboards for 20+ leaders, cutting ad-hoc data requests by <strong>40%</strong>.</li>
             </ul>
+            <aside class="tufte-note">Sidenote · Automating 18 regional monthly drops eliminated manual cut-and-paste reconciliation across APAC/EMEA units.</aside>
           </article>
 
           <article class="glass-panel exp-item">
@@ -303,6 +314,8 @@
           <button class="lab-tab" data-tab="livesql" type="button">Live SQL + Chart</button>
           <button class="lab-tab" data-tab="sql" type="button">SQL Plan &amp; Fan-Out</button>
           <button class="lab-tab" data-tab="mis" type="button">Close, PVM &amp; Cohort QC</button>
+          <button class="lab-tab" data-tab="sim" type="button">Monte Carlo &amp; Tornado</button>
+          <button class="lab-tab" data-tab="challenge" type="button">SQL &amp; DAX Challenge</button>
           <button class="lab-tab" data-tab="etl" type="button">Fuzzy, ETL &amp; Cutoff</button>
           <button class="lab-tab" data-tab="csv" type="button">Drop CSV Auditor</button>
           <button class="lab-tab" data-tab="schema" type="button">ERD &amp; Code Vault</button>
@@ -326,6 +339,8 @@
           <button class="gov-tab lab-tab" data-gov="topology" type="button">₹0/yr Cloud Topology</button>
           <button class="gov-tab lab-tab" data-gov="provenance" type="button">Dataset Provenance</button>
           <button class="gov-tab lab-tab" data-gov="kpi" type="button">Semantic KPI Dictionary</button>
+          <button class="gov-tab lab-tab" data-gov="redflag" type="button">Red-Flag Audit</button>
+          <button class="gov-tab lab-tab" data-gov="quarantine" type="button">dbt Quarantine</button>
           <button class="gov-tab lab-tab" data-gov="qa" type="button">Interview Q&amp;A (6)</button>
         </div>
         <div id="governance-stage"></div>
@@ -385,6 +400,7 @@
           <span id="archive-count">Showing 12 of 64 applications</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <span id="github-pulse-text" style="color:var(--sage);font-size:0.7rem">Live Pulse · 64/64 cloud portals active</span>
+            <button id="toggle-skillgraph-btn" class="btn-subtle" type="button">Skill Graph</button>
             <button id="toggle-timeline-btn" class="btn-subtle" type="button">Timeline View</button>
             <button id="toggle-archive-btn" class="btn-outline btn-sm" type="button">View All 64</button>
           </div>
@@ -431,6 +447,7 @@
             <button class="btn-subtle preset-msg-btn" data-msg="Hi Pritam, we'd love to schedule a 30-min technical screening for a Data / MIS Analyst role." type="button">Schedule Screening</button>
             <button class="btn-subtle preset-msg-btn" data-msg="Hi Pritam, could you walk us through your Power BI (PL-300) RLS & BigQuery dbt architecture?" type="button">Walkthrough BI / SQL</button>
             <button class="btn-subtle preset-msg-btn" data-msg="Hi Pritam, reaching out regarding a full-time Analytics Engineer / Data Analyst opening." type="button">Full-Time Role</button>
+            <button id="followup-preset-btn" class="btn-subtle" type="button">Follow-Up Note</button>
           </div>
           <input type="text" name="_gotcha" class="sr-only" tabindex="-1" autocomplete="off" />
           <input type="text" name="name" placeholder="Your Name" required />
@@ -445,11 +462,21 @@
         </form>
       </div>
 
+      <div class="glass-panel proof-strip tabular">
+        <span>VERIFIED CREDENTIALS &amp; INFRASTRUCTURE:</span>
+        <a href="https://github.com/PritamPalit-official" target="_blank" rel="noreferrer">GitHub (64/64 Live) ↗</a>
+        <a href="https://public.tableau.com/app/profile/pritam.palit/vizzes" target="_blank" rel="noreferrer">Tableau Public ↗</a>
+        <a href="https://share.streamlit.io/" target="_blank" rel="noreferrer">Streamlit Cloud ↗</a>
+        <span>PL-300 Verified</span>
+        <button id="open-privacy-btn" class="btn-subtle" type="button">0-Tracker Privacy Audit</button>
+        <button id="open-copilot-btn" class="btn-subtle" type="button">Speaker Co-Pilot</button>
+      </div>
+
       <footer class="site-footer-grid">
         <div class="footer-col">
-          <span class="footer-title">PORTFOLIO 2.0 · v2.4</span>
+          <span class="footer-title">PORTFOLIO 2.0 · v2.5</span>
           <p>Pritam Palit · Data Analyst, Analytics Engineer &amp; Microsoft PL-300 BI Architect based in Bengaluru, India.</p>
-          <button id="open-changelog-btn" class="btn-subtle" style="width:fit-content;margin-top:4px" type="button">Release Notes (v2.0 → v2.4)</button>
+          <button id="open-changelog-btn" class="btn-subtle" style="width:fit-content;margin-top:4px" type="button">Release Notes (v2.0 → v2.5)</button>
         </div>
         <div class="footer-col">
           <span class="footer-title">SECTIONS</span>
@@ -573,6 +600,55 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=8"></script>
+  <!-- Boardroom Slide Deck Modal (#106) -->
+  <div id="deck-modal" class="cmdk-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deck-title">
+    <div class="glass-panel info-modal-card" style="width:min(780px,100%);padding:34px">
+      <div class="drawer-head">
+        <span id="deck-counter" class="section-kicker">SLIDE 01 / 06</span>
+        <button id="close-deck-btn" class="close-btn" type="button" aria-label="Close Deck">✕</button>
+      </div>
+      <h2 id="deck-title" style="font-size:1.85rem">Title</h2>
+      <div id="deck-metric" class="drawer-metric tabular"></div>
+      <p id="deck-body" style="color:var(--muted);font-size:0.96rem"></p>
+      <div class="bench-item"><span>EXECUTIVE TALKING POINT</span><strong id="deck-note"></strong></div>
+      <div id="deck-stack" class="tag-row"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:8px">
+        <button id="deck-prev-btn" class="btn-outline btn-sm" type="button">← Previous</button>
+        <button id="deck-next-btn" class="btn-primary btn-sm" type="button">Next Slide →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimalist Architecture Whiteboard Modal (#117) -->
+  <div id="wb-modal" class="cmdk-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wb-title">
+    <div class="glass-panel info-modal-card" style="width:min(720px,100%)">
+      <div class="drawer-head">
+        <span class="section-kicker">INTERVIEW WHITEBOARD PAD</span>
+        <button id="close-wb-btn" class="close-btn" type="button" aria-label="Close Whiteboard">✕</button>
+      </div>
+      <h3 id="wb-title">Sketch Star Schemas &amp; Lineage</h3>
+      <canvas id="wb-canvas" width="660" height="270" style="width:100%;height:270px;border-radius:12px;border:1px solid var(--border);cursor:crosshair"></canvas>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="wb-box-btn" class="btn-outline btn-sm" type="button">+ Add Schema Box</button>
+        <button id="wb-clear-btn" class="btn-subtle" type="button">Clear</button>
+        <button id="wb-save-btn" class="btn-primary btn-sm" type="button">Export PNG ↓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Speaker Co-Pilot Synced Notes Modal (#118) -->
+  <div id="copilot-modal" class="cmdk-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+    <div class="glass-panel info-modal-card" style="width:min(540px,100%)">
+      <div class="drawer-head">
+        <span class="section-kicker">BROADCASTCHANNEL CO-PILOT NOTES</span>
+        <button id="close-copilot-btn" class="close-btn" type="button" aria-label="Close Co-Pilot">✕</button>
+      </div>
+      <h3 id="cp-title">Active Flagship</h3>
+      <div id="cp-metric" class="drawer-metric tabular"></div>
+      <div id="cp-notes" class="bench-list"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js?v=9"></script>
 </body>
 </html>

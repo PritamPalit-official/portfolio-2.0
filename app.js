@@ -2,6 +2,7 @@ import { FLAGSHIPS } from './js/catalog_data.js';
 import { initExecutiveModules } from './js/executive_modules.js';
 import { renderLabSuite } from './js/labs_suite.js';
 import { initRecruiterTools } from './js/recruiter_tools.js';
+import { initFrontierShowcase } from './js/frontier_showcase.js';
 
 const srLive = document.getElementById('sr-live');
 function announce(msg) {
@@ -186,7 +187,7 @@ function setSilkMood(mood) {
   delete document.body.dataset.mode;
   delete document.body.dataset.mood;
   if (mood === 'daylight') document.body.dataset.mode = 'daylight';
-  if (mood === 'slate') document.body.dataset.mood = 'slate';
+  if (mood === 'slate' || mood === 'oled') document.body.dataset.mood = mood;
   document.querySelectorAll('.mood-btn').forEach((b) => b.classList.toggle('active', b.dataset.mood === mood));
   window.setSilkMoodUniforms?.(mood);
   announce(`Switched theme to ${mood}`);
@@ -430,6 +431,7 @@ function openDrawer(item) {
   document.getElementById('drawer-links').innerHTML = links.join('');
   drawer.classList.remove('hidden');
   document.body.classList.add('zen-dim');
+  if (typeof syncCopilotNote === 'function') syncCopilotNote(item);
   announce(`Opened case study: ${item.title}`);
 }
 
@@ -628,14 +630,85 @@ function classifyRepo(name) {
 }
 
 let timelineMode = false;
+let skillGraphMode = false;
 const timelineBtn = document.getElementById('toggle-timeline-btn');
+const skillGraphBtn = document.getElementById('toggle-skillgraph-btn');
+
 timelineBtn?.addEventListener('click', () => {
+  skillGraphMode = false;
+  if (skillGraphBtn) skillGraphBtn.textContent = 'Skill Graph';
   timelineMode = !timelineMode;
   timelineBtn.textContent = timelineMode ? 'Grid View' : 'Timeline View';
   renderArchive();
 });
 
+skillGraphBtn?.addEventListener('click', () => {
+  timelineMode = false;
+  if (timelineBtn) timelineBtn.textContent = 'Timeline View';
+  skillGraphMode = !skillGraphMode;
+  skillGraphBtn.textContent = skillGraphMode ? 'Grid View' : 'Skill Graph';
+  renderArchive();
+});
+
+function renderSkillGraph() {
+  archiveGrid.className = '';
+  archiveCount.textContent = 'Interactive Skill Proximity Network (Drag any node)';
+  toggleArchiveBtn.style.display = 'none';
+  const nodes = [
+    { id: 'SQL', x: 360, y: 145, r: 24 },
+    { id: 'BigQuery', x: 210, y: 75, r: 20 },
+    { id: 'dbt-core', x: 210, y: 215, r: 20 },
+    { id: 'DuckDB', x: 360, y: 55, r: 19 },
+    { id: 'Power BI', x: 525, y: 80, r: 22 },
+    { id: 'DAX / RLS', x: 640, y: 145, r: 20 },
+    { id: 'Tableau LOD', x: 525, y: 220, r: 20 },
+    { id: 'CUPED / ML', x: 105, y: 145, r: 20 },
+  ];
+  const edges = [
+    ['SQL', 'BigQuery'], ['SQL', 'dbt-core'], ['SQL', 'DuckDB'],
+    ['SQL', 'Power BI'], ['Power BI', 'DAX / RLS'], ['SQL', 'Tableau LOD'],
+    ['BigQuery', 'CUPED / ML'], ['dbt-core', 'DuckDB'],
+  ];
+
+  const drawGraph = () => {
+    const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+    const lines = edges
+      .map(([a, b]) => `<line x1="${byId[a].x}" y1="${byId[a].y}" x2="${byId[b].x}" y2="${byId[b].y}" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.4" />`)
+      .join('');
+    const circles = nodes
+      .map(
+        (n, idx) => `
+      <g class="sg-node" data-idx="${idx}" style="cursor:grab">
+        <circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="rgba(134,239,172,0.14)" stroke="#86efac" stroke-width="1.3" />
+        <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" fill="currentColor" font-size="10.5" font-family="JetBrains Mono, monospace">${n.id}</text>
+      </g>`
+      )
+      .join('');
+    archiveGrid.innerHTML = `<svg id="skill-graph-svg" class="skill-graph-svg" viewBox="0 0 740 290">${lines}${circles}</svg>`;
+
+    const svg = document.getElementById('skill-graph-svg');
+    let dragIdx = -1;
+    svg.addEventListener('pointerdown', (e) => {
+      const g = e.target.closest?.('.sg-node');
+      if (g) dragIdx = parseInt(g.dataset.idx, 10);
+    });
+    svg.addEventListener('pointermove', (e) => {
+      if (dragIdx < 0) return;
+      const r = svg.getBoundingClientRect();
+      nodes[dragIdx].x = Math.max(30, Math.min(710, ((e.clientX - r.left) / r.width) * 740));
+      nodes[dragIdx].y = Math.max(30, Math.min(260, ((e.clientY - r.top) / r.height) * 290));
+      drawGraph();
+    });
+    window.addEventListener('pointerup', () => (dragIdx = -1));
+  };
+  drawGraph();
+}
+
 function renderArchive() {
+  if (skillGraphMode) {
+    renderSkillGraph();
+    return;
+  }
   if (timelineMode) {
     archiveGrid.className = 'timeline-list';
     const phases = [
@@ -811,6 +884,40 @@ contactForm?.addEventListener('submit', async (e) => {
 // -------------------------------------------------------------------------
 const { closeInfoModal, closeTourBar } = initExecutiveModules({ openDrawer, setSilkMood, announce });
 const { closeRecruiterModals, openJdModal } = initRecruiterTools({ getAllRepos: () => allRepos, openDrawer });
+const { openDeck, openWhiteboard, openCopilot, syncCopilotNote, runIdbAndPrivacyAudit, closeFrontierModals } = initFrontierShowcase({
+  announce,
+  getAllRepos: () => allRepos,
+  openDrawer,
+});
+
+document.getElementById('followup-preset-btn')?.addEventListener('click', () => {
+  const ta = document.querySelector('#contact-form textarea[name="message"]');
+  const picks = shortlist.size
+    ? FLAGSHIPS.filter((f) => shortlist.has(f.id)).map((f) => f.title).join(', ')
+    : 'GA4 Clickstream Warehouse & Banking Treasury ALM Cockpit';
+  if (ta) {
+    ta.value = `Hi Pritam — following up on our review of ${picks}. Would love to share next steps for our Data / BI team.`;
+    ta.focus();
+  }
+});
+
+async function openPrivacyOrBenchModal() {
+  const stats = await runIdbAndPrivacyAudit();
+  const modal = document.getElementById('info-modal');
+  if (!modal) return;
+  document.getElementById('info-modal-kicker').textContent = 'PRIVACY & EDGE SPEED AUDIT';
+  document.getElementById('info-modal-title').textContent = 'Zero-Tracker & IndexedDB Telemetry';
+  document.getElementById('info-modal-body').innerHTML = `
+    <div class="bench-list">
+      <div class="bench-item"><span>ANALYTICS TRACKERS</span><strong>${stats.trackers} Trackers · 100% Local Compute</strong></div>
+      <div class="bench-item"><span>THIRD-PARTY COOKIES</span><strong>${stats.cookies} Cookies · Strict CSP Hardened</strong></div>
+      <div class="bench-item"><span>INDEXEDDB VS MEMORY BENCHMARK (${stats.reposCount} REPOS)</span><strong>Memory: ${stats.memMs} · IndexedDB Write/Sync: ${stats.idbMs}</strong></div>
+      <div class="bench-item"><span>LOADED PAGE RESOURCES</span><strong>${stats.resources} Verified Assets</strong></div>
+    </div>`;
+  modal.classList.remove('hidden');
+  document.body.classList.add('zen-dim');
+}
+document.getElementById('open-privacy-btn')?.addEventListener('click', openPrivacyOrBenchModal);
 
 const cmdkBackdrop = document.getElementById('cmdk-backdrop');
 const cmdkInput = document.getElementById('cmdk-input');
@@ -835,13 +942,17 @@ function closeCmdk() {
 function buildCmdkItems(q) {
   const query = q.trim().toLowerCase();
   const baseActions = [
+    { label: 'Boardroom Slide Deck Mode (Shortcut: P)', tag: 'DECK', run: () => openDeck(0) },
+    { label: 'Architecture Whiteboard Pad (Sketch & Export PNG)', tag: 'SKETCH', run: () => openWhiteboard() },
+    { label: 'Speaker Co-Pilot Notes (BroadcastChannel Sync)', tag: 'SYNC', run: () => openCopilot() },
+    { label: 'Zero-Tracker Privacy & IndexedDB Speed Audit', tag: 'BENCH', run: () => openPrivacyOrBenchModal() },
     { label: 'Match Any Job Description (JD-to-Portfolio Score)', tag: 'MATCHER', run: () => openJdModal() },
     { label: 'Apply Circadian Time-of-Day Silk Mood', tag: 'MOOD', run: () => {
       const hr = new Date().getHours();
       setSilkMood(hr >= 7 && hr < 17 ? 'daylight' : hr >= 17 && hr < 21 ? 'slate' : 'obsidian');
     }},
-    { label: 'Theme: Switch Obsidian / Daylight / Midnight Slate', tag: 'MOOD', run: () => {
-      const order = ['obsidian', 'daylight', 'slate'];
+    { label: 'Theme: Switch Obsidian / Daylight / Slate / OLED #000', tag: 'MOOD', run: () => {
+      const order = ['obsidian', 'daylight', 'slate', 'oled'];
       setSilkMood(order[(order.indexOf(currentMood) + 1) % order.length]);
     }},
     { label: 'Toggle Reading Comfort: Compact vs Editorial Density', tag: 'ACCESSIBILITY', run: () => document.body.classList.toggle('density-compact') },
@@ -921,6 +1032,7 @@ window.addEventListener('keydown', (e) => {
     closeInfoModal();
     closeTourBar();
     closeRecruiterModals();
+    closeFrontierModals();
     return;
   }
 
@@ -947,9 +1059,14 @@ window.addEventListener('keydown', (e) => {
   if (typing) return;
   if (['1', '2', '3', '4', '5', '6'].includes(e.key)) {
     const f = FLAGSHIPS[parseInt(e.key, 10) - 1];
-    if (f) openDrawer(f);
+    if (f) {
+      openDrawer(f);
+      syncCopilotNote(f);
+    }
+  } else if (e.key.toLowerCase() === 'p') {
+    openDeck(0);
   } else if (e.key.toLowerCase() === 't') {
-    const order = ['obsidian', 'daylight', 'slate'];
+    const order = ['obsidian', 'daylight', 'slate', 'oled'];
     setSilkMood(order[(order.indexOf(currentMood) + 1) % order.length]);
   } else if (e.key.toLowerCase() === 'j') {
     secCursor = Math.min(SECTIONS.length - 1, secCursor + 1);

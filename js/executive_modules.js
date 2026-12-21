@@ -43,6 +43,30 @@ export function initExecutiveModules({ openDrawer, setSilkMood, announce }) {
           <thead><tr><th>Semantic KPI</th><th>Canonical Formula</th><th>Governance Guard</th></tr></thead>
           <tbody>${KPI_DICTIONARY.map((r) => `<tr><td><strong>${r[0]}</strong></td><td><code>${r[1]}</code></td><td><span class="pill-status pill-pass">${r[2]}</span></td></tr>`).join('')}</tbody>
         </table>`;
+    } else if (tab === 'redflag') {
+      govStage.innerHTML = `
+        <table class="gate-table">
+          <thead><tr><th>Common Fresher Red Flag</th><th>How Portfolio 2.0 Solves It</th><th>Proof</th></tr></thead>
+          <tbody>
+            <tr><td>Hardcoded Local File Paths</td><td>Pydantic config schemas + Docker + Streamlit Cloud</td><td><span class="pill-status pill-pass">SOLVED</span></td></tr>
+            <tr><td>Unchecked 1:N SQL Join Fan-Out</td><td>Pre-aggregated CTE grain + exact row-count assertions</td><td><span class="pill-status pill-pass">SOLVED</span></td></tr>
+            <tr><td>A/B Test P-Value Peeking</td><td>Always-Valid mSPRT sequential boundaries + CUPED</td><td><span class="pill-status pill-pass">SOLVED</span></td></tr>
+            <tr><td>Untested Notebook Code</td><td>44 pytest unit tests (90%) + 16/16 dbt schema tests</td><td><span class="pill-status pill-pass">SOLVED</span></td></tr>
+          </tbody>
+        </table>`;
+    } else if (tab === 'quarantine') {
+      govStage.innerHTML = `
+        <div class="sub-box">
+          <div class="lab-chart-title"><span>DBT SCHEMA CONTRACT QUARANTINE DIFF (GA4 STAGING)</span><span>16/16 TESTS</span></div>
+          <table class="gate-table">
+            <thead><tr><th>Batch Row</th><th>Check Failed</th><th>Routing Action</th></tr></thead>
+            <tbody>
+              <tr><td><code>evt_88412 · user_id=NULL</code></td><td>dbt <code>not_null(user_id)</code></td><td><span class="pill-status pill-fail">QUARANTINED</span></td></tr>
+              <tr><td><code>evt_88419 · rev=-12.40</code></td><td>Singular SQL <code>rev >= 0</code></td><td><span class="pill-status pill-fail">QUARANTINED</span></td></tr>
+              <tr><td><code>evt_88425 · clean_session</code></td><td>All 16 dbt Contracts Pass</td><td><span class="pill-status pill-pass">PROMOTED TO MART</span></td></tr>
+            </tbody>
+          </table>
+        </div>`;
     } else {
       govStage.innerHTML = `
         <div class="qa-list">
@@ -169,17 +193,34 @@ export function initExecutiveModules({ openDrawer, setSilkMood, announce }) {
 
   document.getElementById('open-cv-btn')?.addEventListener('click', () => {
     openInfoModal(
-      'INTERACTIVE RESUME TEARDOWN',
+      'TAILORED 1-PAGE RESUME BUILDER',
       'Pritam Palit — Data, Business & MIS Analyst',
       `
-      <div class="bench-item"><span>EXPERIENCE · JAN 2024 – OCT 2024</span><strong>Sales &amp; Data Analyst — HDFC Life</strong><p>Cut weekly MIS TAT by 30% (5+ hrs/wk), segmented 10k+ records in SQL (+12% qualification), built self-service KPI views (-40% ad-hoc asks).</p></div>
-      <div class="bench-item"><span>INTERNSHIP · JUN 2022 – DEC 2022</span><strong>Social Media &amp; Data Analyst — Coding Ninjas</strong><p>Ran A/B experiments across 12+ growth campaigns (+20% engagement, +15% CTR, -10% CPA).</p></div>
-      <div class="bench-item"><span>CERTIFICATIONS &amp; DEGREE</span><strong>Microsoft PL-300 · Google Data Analytics · B.Tech ECE (JIS 2020-2024)</strong></div>
+      <div class="cv-builder-checks">
+        <label><input type="checkbox" class="cv-sec-chk" data-sec="hdfc" checked /> Include HDFC Life (-30% TAT)</label>
+        <label><input type="checkbox" class="cv-sec-chk" data-sec="cn" checked /> Include Coding Ninjas (A/B Uplift)</label>
+        <label><input type="checkbox" class="cv-sec-chk" data-sec="ga4" checked /> Include GA4 BigQuery &amp; dbt</label>
+        <label><input type="checkbox" class="cv-sec-chk" data-sec="alm" checked /> Include Banking ALM (PL-300)</label>
+      </div>
+      <div id="cv-live-preview">
+        <div class="bench-item" data-cvsec="hdfc"><span>EXPERIENCE · JAN 2024 – OCT 2024</span><strong>Sales &amp; Data Analyst — HDFC Life</strong><p>Cut weekly MIS TAT by 30% (5+ hrs/wk), segmented 10k+ records in SQL (+12% qualification), built self-service KPI views (-40% ad-hoc asks).</p></div>
+        <div class="bench-item" data-cvsec="cn"><span>INTERNSHIP · JUN 2022 – DEC 2022</span><strong>Social Media &amp; Data Analyst — Coding Ninjas</strong><p>Ran A/B experiments across 12+ growth campaigns (+20% engagement, +15% CTR, -10% CPA).</p></div>
+        <div class="bench-item" data-cvsec="ga4"><span>FLAGSHIP · ANALYTICS ENG</span><strong>GA4 Clickstream Warehouse (92.38% BigQuery cut · 16/16 dbt tests)</strong></div>
+        <div class="bench-item" data-cvsec="alm"><span>FLAGSHIP · ENTERPRISE BI</span><strong>Banking Treasury NIM &amp; Dynamic RLS Cockpit (PL-300 · 302.9k rows/s)</strong></div>
+      </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
-        <a class="btn-primary btn-sm" href="./assets/Pritam_Palit_Resume.pdf" download="Pritam_Palit_Resume.pdf">Download PDF ↓</a>
-        <button id="cv-jump-ga4" class="btn-outline btn-sm" type="button">Inspect GA4 Warehouse →</button>
+        <button id="cv-print-btn" class="btn-primary btn-sm" type="button">Print Tailored PDF</button>
+        <a class="btn-outline btn-sm" href="./assets/Pritam_Palit_Resume.pdf" download="Pritam_Palit_Resume.pdf">Original PDF ↓</a>
+        <button id="cv-jump-ga4" class="btn-subtle" type="button">Inspect GA4 Warehouse →</button>
       </div>`
     );
+    document.querySelectorAll('.cv-sec-chk').forEach((chk) => {
+      chk.addEventListener('change', () => {
+        const block = document.querySelector(`[data-cvsec="${chk.dataset.sec}"]`);
+        if (block) block.style.display = chk.checked ? '' : 'none';
+      });
+    });
+    document.getElementById('cv-print-btn')?.addEventListener('click', () => window.print());
     document.getElementById('cv-jump-ga4')?.addEventListener('click', () => {
       closeInfoModal();
       openDrawer(FLAGSHIPS[0]);
