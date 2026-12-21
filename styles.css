@@ -568,6 +568,11 @@ body[data-mode="daylight"] .metric-line {
   transition: all 0.2s ease;
 }
 
+.gov-tab {
+  padding: 6px 10px;
+  font-size: 0.73rem;
+}
+
 .lab-tab.active {
   background: var(--accent);
   color: var(--accent-ink);
