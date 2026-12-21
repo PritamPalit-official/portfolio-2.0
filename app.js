@@ -698,7 +698,7 @@ function renderLab(tab) {
       document.getElementById('lb-whole').textContent = `${(-25.93 * s) >= 0 ? '+' : ''}${(-25.93 * s).toFixed(2)} bps`;
       document.getElementById('lb-alm-chart').innerHTML = buildAlmSvg(bps);
     });
-  } else {
+  } else if (tab === 'mis') {
     const drawGate = (clean) => {
       const rows = clean
         ? [
