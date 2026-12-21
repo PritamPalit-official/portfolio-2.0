@@ -499,7 +499,6 @@ export function initKineticAtelier({ openDeck, openWhiteboard, openCmdk, cycleMo
     document.body.appendChild(ripple);
     setTimeout(() => ripple.remove(), 580);
   };
-}
 
   // 11. v4.0 Interactive Methodology Pipeline Simulator & Deep-Link Jumpers
   (function initMethodologyPipeline() {
