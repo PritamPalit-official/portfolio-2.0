@@ -14,7 +14,7 @@ export function initExecutiveModules({ openDrawer, setSilkMood, announce }) {
     if (!govStage) return;
     if (tab === 'notebook') {
       govStage.innerHTML = `
-        <table class="gate-table">
+        <div class="matrix-table-wrap"><table class="gate-table gov-diff-table">
           <thead><tr><th>Dimension</th><th>Typical Fresher Notebook</th><th>Portfolio 2.0 Production System</th></tr></thead>
           <tbody>
             <tr><td>Data Schema</td><td>Untyped CSV + manual column fixes</td><td>Pydantic v2 contracts &amp; dbt schema tests</td></tr>
@@ -22,30 +22,30 @@ export function initExecutiveModules({ openDrawer, setSilkMood, announce }) {
             <tr><td>Query Cost</td><td>Full table scans &amp; 1:N join fan-out</td><td>92.38% BigQuery shard pruning + CTE grain checks</td></tr>
             <tr><td>Delivery</td><td>Static PNG screenshots</td><td>Live Streamlit, Tableau Public, FastAPI &amp; RLS PBIX</td></tr>
           </tbody>
-        </table>`;
+        </table></div>`;
     } else if (tab === 'topology') {
       govStage.innerHTML = `
         <div class="topo-grid">
-          <div class="bench-item"><span>PORTFOLIO SHELL (₹0/yr)</span><strong>GitHub Pages + WebGL Silk + PWA Service Worker</strong></div>
-          <div class="bench-item"><span>INTERACTIVE APPS (64/64)</span><strong>Streamlit Community Cloud + FastAPI + Docker</strong></div>
-          <div class="bench-item"><span>WAREHOUSES &amp; ETL</span><strong>BigQuery Sandbox + DuckDB + dbt-core + Power Query M</strong></div>
-          <div class="bench-item"><span>ENTERPRISE BI</span><strong>Microsoft Power BI (PL-300 / RLS) + Tableau Public LODs</strong></div>
+          <div class="bench-item topo-node"><span>01 · PORTFOLIO SHELL (₹0/yr)</span><strong>GitHub Pages + WebGL Silk + PWA Service Worker</strong></div>
+          <div class="bench-item topo-node"><span>02 · INTERACTIVE APPS (64/64)</span><strong>Streamlit Community Cloud + FastAPI + Docker</strong></div>
+          <div class="bench-item topo-node"><span>03 · WAREHOUSES &amp; ETL</span><strong>BigQuery Sandbox + DuckDB + dbt-core + Power Query M</strong></div>
+          <div class="bench-item topo-node"><span>04 · ENTERPRISE BI</span><strong>Microsoft Power BI (PL-300 / RLS) + Tableau Public LODs</strong></div>
         </div>`;
     } else if (tab === 'provenance') {
       govStage.innerHTML = `
-        <table class="gate-table">
+        <div class="matrix-table-wrap"><table class="gate-table">
           <thead><tr><th>Source Authority</th><th>Dataset</th><th>Verified Scale</th></tr></thead>
           <tbody>${DATASET_PROVENANCE.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><strong>${r[2]}</strong></td></tr>`).join('')}</tbody>
-        </table>`;
+        </table></div>`;
     } else if (tab === 'kpi') {
       govStage.innerHTML = `
-        <table class="gate-table">
+        <div class="matrix-table-wrap"><table class="gate-table">
           <thead><tr><th>Semantic KPI</th><th>Canonical Formula</th><th>Governance Guard</th></tr></thead>
           <tbody>${KPI_DICTIONARY.map((r) => `<tr><td><strong>${r[0]}</strong></td><td><code>${r[1]}</code></td><td><span class="pill-status pill-pass">${r[2]}</span></td></tr>`).join('')}</tbody>
-        </table>`;
+        </table></div>`;
     } else if (tab === 'redflag') {
       govStage.innerHTML = `
-        <table class="gate-table">
+        <div class="matrix-table-wrap"><table class="gate-table gov-diff-table">
           <thead><tr><th>Common Fresher Red Flag</th><th>How Portfolio 2.0 Solves It</th><th>Proof</th></tr></thead>
           <tbody>
             <tr><td>Hardcoded Local File Paths</td><td>Pydantic config schemas + Docker + Streamlit Cloud</td><td><span class="pill-status pill-pass">SOLVED</span></td></tr>
@@ -53,19 +53,19 @@ export function initExecutiveModules({ openDrawer, setSilkMood, announce }) {
             <tr><td>A/B Test P-Value Peeking</td><td>Always-Valid mSPRT sequential boundaries + CUPED</td><td><span class="pill-status pill-pass">SOLVED</span></td></tr>
             <tr><td>Untested Notebook Code</td><td>44 pytest unit tests (90%) + 16/16 dbt schema tests</td><td><span class="pill-status pill-pass">SOLVED</span></td></tr>
           </tbody>
-        </table>`;
+        </table></div>`;
     } else if (tab === 'quarantine') {
       govStage.innerHTML = `
         <div class="sub-box">
           <div class="lab-chart-title"><span>DBT SCHEMA CONTRACT QUARANTINE DIFF (GA4 STAGING)</span><span>16/16 TESTS</span></div>
-          <table class="gate-table">
+          <div class="matrix-table-wrap"><table class="gate-table">
             <thead><tr><th>Batch Row</th><th>Check Failed</th><th>Routing Action</th></tr></thead>
             <tbody>
-              <tr><td><code>evt_88412 · user_id=NULL</code></td><td>dbt <code>not_null(user_id)</code></td><td><span class="pill-status pill-fail">QUARANTINED</span></td></tr>
-              <tr><td><code>evt_88419 · rev=-12.40</code></td><td>Singular SQL <code>rev >= 0</code></td><td><span class="pill-status pill-fail">QUARANTINED</span></td></tr>
-              <tr><td><code>evt_88425 · clean_session</code></td><td>All 16 dbt Contracts Pass</td><td><span class="pill-status pill-pass">PROMOTED TO MART</span></td></tr>
+              <tr class="row-fail"><td><code>evt_88412 · user_id=NULL</code></td><td>dbt <code>not_null(user_id)</code></td><td><span class="pill-status pill-fail">QUARANTINED</span></td></tr>
+              <tr class="row-fail"><td><code>evt_88419 · rev=-12.40</code></td><td>Singular SQL <code>rev >= 0</code></td><td><span class="pill-status pill-fail">QUARANTINED</span></td></tr>
+              <tr class="row-pass"><td><code>evt_88425 · clean_session</code></td><td>All 16 dbt Contracts Pass</td><td><span class="pill-status pill-pass">PROMOTED TO MART</span></td></tr>
             </tbody>
-          </table>
+          </table></div>
         </div>`;
     } else {
       govStage.innerHTML = `

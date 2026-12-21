@@ -64,7 +64,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400..700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=11" />
+  <link rel="stylesheet" href="./styles.css?v=12" />
 </head>
 <body>
   <div id="atelier-veil" class="atelier-veil" aria-hidden="true"></div>
@@ -202,6 +202,7 @@
     </section>
 
     <!-- SELECTED FLAGSHIPS -->
+    <div class="section-divider" data-sec="01 · SELECTED SYSTEMS"><span>◆ 01</span></div>
     <section id="work" class="section reveal">
       <div class="section-head">
         <div>
@@ -244,38 +245,111 @@
     </section>
 
     <!-- ENGINEERING METHODOLOGY -->
+    <div class="section-divider" data-sec="METHOD · 4-STAGE STANDARD"><span>◆ 02</span></div>
     <section id="methodology" class="section reveal">
       <div class="section-head">
         <div>
           <span class="section-kicker">METHODOLOGY · HOW SYSTEMS ARE BUILT</span>
           <h2>Four-Stage Analytical Engineering Standard</h2>
         </div>
+        <div class="method-console glass-panel" id="method-console">
+          <button id="method-sim-btn" class="btn-primary btn-sm" type="button">Simulate Pipeline ▶</button>
+          <span id="method-live-readout" class="tabular">STAGE 01–04 · READY</span>
+        </div>
       </div>
+
+      <div class="method-progress-rail" aria-hidden="true">
+        <div id="method-progress-fill" class="method-progress-fill"></div>
+      </div>
+
       <div class="method-grid">
-        <div class="glass-panel method-card">
-          <span class="method-num">01</span>
+        <div class="glass-panel method-card reticle-corners" data-stage="1" data-cursor="INSPECT" style="--stagger:0ms">
+          <span class="card-laser" aria-hidden="true"></span>
+          <span class="method-ghost" aria-hidden="true">01</span>
+          <div class="method-top">
+            <span class="method-num">STAGE 01</span>
+            <span class="method-sla">&lt; 2ms CHECK</span>
+          </div>
+          <svg class="method-viz" viewBox="0 0 180 34" aria-hidden="true">
+            <rect x="2" y="10" width="24" height="14" rx="3" fill="none" stroke="currentColor" stroke-opacity="0.45"/>
+            <path d="M26 17h36" stroke="#86efac" stroke-dasharray="4 3" class="lineage-flow-pipe"/>
+            <circle cx="72" cy="17" r="7" fill="rgba(134,239,172,0.16)" stroke="#86efac"/>
+            <path d="M69 17l2 2 4-4" fill="none" stroke="#86efac" stroke-width="1.4"/>
+            <text x="88" y="20" fill="currentColor" fill-opacity="0.65" font-size="8.5" font-family="JetBrains Mono, monospace">100% PK GRAIN</text>
+          </svg>
           <h3>Grain &amp; Null Audit</h3>
           <p>Verify join keys, isolate fan-out traps, and enforce zero missing primary identifiers prior to modeling.</p>
+          <button class="method-jump btn-subtle" data-lab="sql" type="button">Inspect Fan-Out Guard →</button>
         </div>
-        <div class="glass-panel method-card">
-          <span class="method-num">02</span>
+
+        <div class="glass-panel method-card reticle-corners" data-stage="2" data-cursor="INSPECT" style="--stagger:70ms">
+          <span class="card-laser" aria-hidden="true"></span>
+          <span class="method-ghost" aria-hidden="true">02</span>
+          <div class="method-top">
+            <span class="method-num">STAGE 02</span>
+            <span class="method-sla">-92.38% SCAN</span>
+          </div>
+          <svg class="method-viz" viewBox="0 0 180 34" aria-hidden="true">
+            <rect x="4" y="6" width="18" height="22" rx="3" fill="rgba(134,239,172,0.16)" stroke="#86efac"/>
+            <rect x="26" y="6" width="18" height="22" rx="3" fill="none" stroke="currentColor" stroke-opacity="0.28"/>
+            <rect x="48" y="6" width="18" height="22" rx="3" fill="none" stroke="currentColor" stroke-opacity="0.28"/>
+            <text x="76" y="20" fill="currentColor" fill-opacity="0.65" font-size="8.5" font-family="JetBrains Mono, monospace">PRUNED SHARDS</text>
+          </svg>
           <h3>Idempotent SQL / M</h3>
           <p>Partitioned BigQuery, DuckDB marts, and Power Query modules built for deterministic, repeatable refreshes.</p>
+          <button class="method-jump btn-subtle" data-lab="livesql" type="button">Run Live SQL Engine →</button>
         </div>
-        <div class="glass-panel method-card">
-          <span class="method-num">03</span>
+
+        <div class="glass-panel method-card reticle-corners" data-stage="3" data-cursor="INSPECT" style="--stagger:140ms">
+          <span class="card-laser" aria-hidden="true"></span>
+          <span class="method-ghost" aria-hidden="true">03</span>
+          <div class="method-top">
+            <span class="method-num">STAGE 03</span>
+            <span class="method-sla">44 PYTEST</span>
+          </div>
+          <svg class="method-viz" viewBox="0 0 180 34" aria-hidden="true">
+            <rect x="4" y="14" width="14" height="14" rx="2" fill="#86efac" fill-opacity="0.7"/>
+            <rect x="22" y="9" width="14" height="19" rx="2" fill="#86efac" fill-opacity="0.82"/>
+            <rect x="40" y="5" width="14" height="23" rx="2" fill="#86efac"/>
+            <rect x="58" y="11" width="14" height="17" rx="2" fill="#e7dfd1" fill-opacity="0.85"/>
+            <text x="82" y="20" fill="currentColor" fill-opacity="0.65" font-size="8.5" font-family="JetBrains Mono, monospace">R1–R6 + DBT PASS</text>
+          </svg>
           <h3>Pytest &amp; dbt Contracts</h3>
           <p>Automated reconciliation gates, control totals (Rules R1–R6), and unit suites catching silent drift.</p>
+          <button class="method-jump btn-subtle" data-govjump="quarantine" type="button">Inspect dbt Quarantine →</button>
         </div>
-        <div class="glass-panel method-card">
-          <span class="method-num">04</span>
+
+        <div class="glass-panel method-card reticle-corners" data-stage="4" data-cursor="INSPECT" style="--stagger:210ms">
+          <span class="card-laser" aria-hidden="true"></span>
+          <span class="method-ghost" aria-hidden="true">04</span>
+          <div class="method-top">
+            <span class="method-num">STAGE 04</span>
+            <span class="method-sla">PL-300 RLS</span>
+          </div>
+          <svg class="method-viz" viewBox="0 0 180 34" aria-hidden="true">
+            <polyline fill="none" stroke="#86efac" stroke-width="1.8" points="4,25 22,22 38,16 54,17 70,8"/>
+            <circle cx="70" cy="8" r="3" fill="#e7dfd1"/>
+            <text x="82" y="20" fill="currentColor" fill-opacity="0.65" font-size="8.5" font-family="JetBrains Mono, monospace">ZERO-RESIDUAL BI</text>
+          </svg>
           <h3>Executive BI &amp; Decision</h3>
           <p>Row-level secured Power BI (PL-300), Tableau LOD cockpits, and measurable operational ROI.</p>
+          <button class="method-jump btn-subtle" data-lab="alm" type="button">Test DAX Context →</button>
         </div>
+      </div>
+
+      <div class="glass-panel method-proof-bar tabular">
+        <span class="mp-step active" data-step="1">01 GRAIN CHECK</span>
+        <i>→</i>
+        <span class="mp-step" data-step="2">02 SHARD PRUNING</span>
+        <i>→</i>
+        <span class="mp-step" data-step="3">03 CONTRACT QUARANTINE</span>
+        <i>→</i>
+        <span class="mp-step" data-step="4">04 DYNAMIC RLS &amp; PVM</span>
       </div>
     </section>
 
     <!-- EXPERIENCE & CREDENTIALS -->
+    <div class="section-divider" data-sec="02 · PEDIGREE"><span>◆ 03</span></div>
     <section id="experience" class="section reveal">
       <div class="section-head">
         <div>
@@ -286,10 +360,16 @@
 
       <div class="exp-layout">
         <div class="exp-aside">
-          <div class="glass-panel credential-card beam-border">
-            <span class="cred-badge">MICROSOFT PL-300</span>
+          <div class="glass-panel credential-card beam-border reticle-corners">
+            <div class="cred-head-row">
+              <span class="cred-badge">MICROSOFT PL-300</span>
+              <div class="holo-seal" aria-hidden="true"><span>VERIFIED</span></div>
+            </div>
             <h3>Power BI Data Analyst Associate</h3>
             <p>Verified expertise in semantic Star Schemas, DAX Calculation Groups, Tabular Object Model (TOM), Dynamic RLS, and Power Query M.</p>
+            <div class="cred-metrics tabular">
+              <span>TOM · DAX</span><span>Dynamic RLS</span><span>Power Query M</span>
+            </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
               <button id="open-creds-btn" class="btn-outline btn-sm" type="button">Credentials Vault ↗</button>
             </div>
@@ -301,34 +381,56 @@
           </div>
         </div>
 
-        <div class="exp-list">
-          <article class="glass-panel exp-item">
+        <div class="exp-list" id="exp-timeline">
+          <span class="exp-spine-fill" id="exp-spine-fill" aria-hidden="true"></span>
+          <article class="glass-panel exp-item reticle-corners" style="--stagger:0ms">
+            <span class="card-laser" aria-hidden="true"></span>
             <div class="exp-top">
-              <span class="exp-role">Sales &amp; Data Analyst — HDFC Life</span>
+              <span class="exp-role"><span class="org-crest">HL</span> Sales &amp; Data Analyst — HDFC Life</span>
               <span class="exp-date">JAN 2024 – OCT 2024</span>
+            </div>
+            <div class="exp-kpis tabular">
+              <span class="exp-kpi-pill">▼ 30% Reporting TAT</span>
+              <span class="exp-kpi-pill">10,000+ SQL Records</span>
+              <span class="exp-kpi-pill">▲ 12% Lead Qual</span>
+              <span class="exp-kpi-pill">▼ 40% Ad-Hoc Asks</span>
             </div>
             <ul>
               <li>Automated weekly Excel &amp; Power Query KPI packs, reducing reporting turnaround by <strong>30%</strong> (saving 5+ hrs/week).</li>
               <li>Segmented <strong>10,000+</strong> customer transaction records in SQL into 3 actionable tiers, lifting lead qualification by <strong>12%</strong>.</li>
               <li>Designed self-service stakeholder dashboards for 20+ leaders, cutting ad-hoc data requests by <strong>40%</strong>.</li>
             </ul>
+            <div class="exp-stack-row">
+              <span class="tag">Power Query M</span><span class="tag">SQL Segmentation</span><span class="tag">Executive MIS</span>
+            </div>
             <aside class="tufte-note">Sidenote · Automating 18 regional monthly drops eliminated manual cut-and-paste reconciliation across APAC/EMEA units.</aside>
           </article>
 
-          <article class="glass-panel exp-item">
+          <article class="glass-panel exp-item reticle-corners" style="--stagger:80ms">
+            <span class="card-laser" aria-hidden="true"></span>
             <div class="exp-top">
-              <span class="exp-role">Social Media &amp; Data Analyst Intern — Coding Ninjas</span>
+              <span class="exp-role"><span class="org-crest">CN</span> Social Media &amp; Data Analyst Intern — Coding Ninjas</span>
               <span class="exp-date">JUN 2022 – DEC 2022</span>
+            </div>
+            <div class="exp-kpis tabular">
+              <span class="exp-kpi-pill">▲ 20% Engagement</span>
+              <span class="exp-kpi-pill">▲ 15% CTR Lift</span>
+              <span class="exp-kpi-pill">▼ 10% CPA Cost</span>
+              <span class="exp-kpi-pill">12+ A/B Campaigns</span>
             </div>
             <ul>
               <li>Structured A/B experiments and funnel attribution across <strong>12+ digital growth campaigns</strong>.</li>
               <li>Delivered <strong>+20%</strong> engagement lift, <strong>+15%</strong> CTR improvement, and <strong>-10%</strong> cost per acquisition.</li>
             </ul>
+            <div class="exp-stack-row">
+              <span class="tag">A/B Testing</span><span class="tag">Funnel Attribution</span><span class="tag">Growth Analytics</span>
+            </div>
           </article>
 
-          <article class="glass-panel exp-item">
+          <article class="glass-panel exp-item reticle-corners" style="--stagger:160ms">
+            <span class="card-laser" aria-hidden="true"></span>
             <div class="exp-top">
-              <span class="exp-role">B.Tech ECE · JIS College of Engineering, Kalyani</span>
+              <span class="exp-role"><span class="org-crest">JIS</span> B.Tech ECE · JIS College of Engineering, Kalyani</span>
               <span class="exp-date">2020 – 2024</span>
             </div>
             <p class="exp-edu">
@@ -336,12 +438,16 @@
               <strong>Data Science &amp; ML</strong> (Scaler: SQL, Python Libraries &amp; EDA Mastery),
               <strong>SQL for Data Science</strong> (DataCamp), and <strong>Excel for Data Analysis</strong> (Udemy).
             </p>
+            <div class="exp-stack-row">
+              <span class="tag">PL-300</span><span class="tag">Google Data Analytics</span><span class="tag">Scaler SQL &amp; ML</span><span class="tag">DataCamp</span>
+            </div>
           </article>
         </div>
       </div>
     </section>
 
     <!-- EXECUTIVE ARCHITECTURE LAB -->
+    <div class="section-divider" data-sec="03 · INTERACTIVE LABS"><span>◆ 04</span></div>
     <section id="systems" class="section reveal">
       <div class="section-head">
         <div>
@@ -380,7 +486,11 @@
       </div>
 
       <div class="glass-panel lab-shell reticle-corners tabular">
-        <div class="lab-tabs" role="tablist">
+        <div class="engine-telemetry-bar">
+          <span><span class="status-pulse"></span> CLIENT ENGINE: ZERO-LATENCY JS + CANVAS 2D</span>
+          <span id="lab-active-badge">ACTIVE MODULE: CUPED &amp; POWER PLANNER</span>
+        </div>
+        <div class="lab-tabs" id="lab-tabs-bar" role="tablist">
           <button class="lab-tab active" data-tab="cuped" type="button">CUPED &amp; Power Planner</button>
           <button class="lab-tab" data-tab="alm" type="button">NIM &amp; DAX Context</button>
           <button class="lab-tab" data-tab="livesql" type="button">Live SQL + Chart</button>
@@ -397,6 +507,7 @@
     </section>
 
     <!-- GOVERNANCE, PROVENANCE & INTERVIEW FAQ -->
+    <div class="section-divider" data-sec="04 · GOVERNANCE"><span>◆ 05</span></div>
     <section id="governance" class="section reveal">
       <div class="section-head">
         <div>
@@ -405,7 +516,26 @@
         </div>
       </div>
 
-      <div class="glass-panel lab-shell">
+      <div class="gov-trust-rings tabular" aria-label="Verified Engineering Trust Metrics">
+        <div class="glass-panel trust-ring-card">
+          <svg class="trust-svg" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="ring-bg"/><circle cx="22" cy="22" r="18" class="ring-val" style="--pct:90"/></svg>
+          <div><strong>44 / 44</strong><span>PYTEST SUITE (90%)</span></div>
+        </div>
+        <div class="glass-panel trust-ring-card">
+          <svg class="trust-svg" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="ring-bg"/><circle cx="22" cy="22" r="18" class="ring-val" style="--pct:100"/></svg>
+          <div><strong>16 / 16</strong><span>DBT SCHEMA TESTS</span></div>
+        </div>
+        <div class="glass-panel trust-ring-card">
+          <svg class="trust-svg" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="ring-bg"/><circle cx="22" cy="22" r="18" class="ring-val" style="--pct:100"/></svg>
+          <div><strong>R1 – R6</strong><span>CONTROL GATES</span></div>
+        </div>
+        <div class="glass-panel trust-ring-card">
+          <svg class="trust-svg" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="ring-bg"/><circle cx="22" cy="22" r="18" class="ring-val" style="--pct:100"/></svg>
+          <div><strong>0.00</strong><span>PVM RESIDUAL ERROR</span></div>
+        </div>
+      </div>
+
+      <div class="glass-panel lab-shell reticle-corners">
         <div class="lab-tabs" role="tablist">
           <button class="gov-tab lab-tab active" data-gov="notebook" type="button">Notebook vs. Production</button>
           <button class="gov-tab lab-tab" data-gov="topology" type="button">₹0/yr Cloud Topology</button>
@@ -420,6 +550,7 @@
     </section>
 
     <!-- COMPLETE 64-APP ARCHIVE -->
+    <div class="section-divider" data-sec="05 · 64 CLOUD APPS"><span>◆ 06</span></div>
     <section id="archive" class="section reveal">
       <div class="section-head">
         <div>
@@ -429,19 +560,19 @@
         <p class="section-note">Select any core capability below to filter verified cloud deployments across your stack.</p>
       </div>
 
-      <div class="glass-panel stack-matrix tabular" id="stack-matrix">
-        <div class="matrix-head">VERIFIED IMPACT &amp; STACK MATRIX</div>
+      <div class="glass-panel stack-matrix reticle-corners tabular" id="stack-matrix">
+        <div class="matrix-head"><span>VERIFIED IMPACT &amp; STACK MATRIX</span><span>5 CORE ARCHITECTURAL PILLARS</span></div>
         <div class="matrix-table-wrap">
           <table class="gate-table">
             <thead>
-              <tr><th>Core Capability</th><th>Primary Tooling</th><th>Verified Benchmark</th><th>Flagship Proof</th></tr>
+              <tr><th>Core Capability</th><th>Primary Tooling</th><th>Verified Benchmark</th><th>Scale Bar</th><th>Flagship Proof</th></tr>
             </thead>
             <tbody>
-              <tr><td>Cloud Warehousing</td><td>BigQuery · dbt-core · DuckDB</td><td>92.38% scan cut · 236k events/s</td><td>GA4 Clickstream Warehouse</td></tr>
-              <tr><td>Enterprise BI (PL-300)</td><td>Power BI TOM · DAX · Dynamic RLS</td><td>302.9k rows/s · 80 FDIC banks</td><td>Banking Treasury ALM Cockpit</td></tr>
-              <tr><td>Clinical &amp; Visual BI</td><td>Tableau Public Nested LODs</td><td>+18.56 pp bias exposed · $4.76M</td><td>Synthea Care-Gap Cockpit</td></tr>
-              <tr><td>Experimentation &amp; ML</td><td>Python · SciPy · CUPED · mSPRT</td><td>-48.8% variance · 44 pytest (90%)</td><td>A/B &amp; Uplift Platform</td></tr>
-              <tr><td>MIS &amp; Close Automation</td><td>Power Query M · OpenPyXL · FastAPI</td><td>18 files · Rules R1–R6 · 0.0 PVM</td><td>PowerQuery Control-Total Pack</td></tr>
+              <tr><td>Cloud Warehousing</td><td>BigQuery · dbt-core · DuckDB</td><td>92.38% scan cut · 236k events/s</td><td><div class="bench-bar"><i style="width:92%"></i></div></td><td>GA4 Clickstream Warehouse</td></tr>
+              <tr><td>Enterprise BI (PL-300)</td><td>Power BI TOM · DAX · Dynamic RLS</td><td>302.9k rows/s · 80 FDIC banks</td><td><div class="bench-bar"><i style="width:88%"></i></div></td><td>Banking Treasury ALM Cockpit</td></tr>
+              <tr><td>Clinical &amp; Visual BI</td><td>Tableau Public Nested LODs</td><td>+18.56 pp bias exposed · $4.76M</td><td><div class="bench-bar"><i style="width:84%"></i></div></td><td>Synthea Care-Gap Cockpit</td></tr>
+              <tr><td>Experimentation &amp; ML</td><td>Python · SciPy · CUPED · mSPRT</td><td>-48.8% variance · 44 pytest (90%)</td><td><div class="bench-bar"><i style="width:90%"></i></div></td><td>A/B &amp; Uplift Platform</td></tr>
+              <tr><td>MIS &amp; Close Automation</td><td>Power Query M · OpenPyXL · FastAPI</td><td>18 files · Rules R1–R6 · 0.0 PVM</td><td><div class="bench-bar"><i style="width:100%"></i></div></td><td>PowerQuery Control-Total Pack</td></tr>
             </tbody>
           </table>
         </div>
@@ -483,9 +614,10 @@
     </section>
 
     <!-- CONTACT & FOOTER -->
+    <div class="section-divider" data-sec="06 · DIRECT INQUIRY"><span>◆ 07</span></div>
     <section id="contact" class="section reveal">
       <div class="contact-layout">
-        <div class="glass-panel contact-info">
+        <div class="glass-panel contact-info reticle-corners">
           <span class="section-kicker">06 · DIRECT INQUIRY</span>
           <h2>Let's build reliable data products.</h2>
           <p>
@@ -496,6 +628,11 @@
             <span class="tz-dot"></span>
             <span id="ist-clock">IST --:--</span>
             <span class="tz-meta">Overlap: IST · GMT · EST</span>
+          </div>
+          <div class="tz-overlap-bar" aria-hidden="true">
+            <span class="tz-zone">IST 09–22</span>
+            <div class="tz-track"><span class="tz-active"></span></div>
+            <span class="tz-zone">GMT / EST SYNC</span>
           </div>
           <div class="contact-actions">
             <a class="btn-primary" href="./assets/Pritam_Palit_Resume.pdf" download="Pritam_Palit_Resume.pdf">Download Resume ↓</a>
@@ -513,7 +650,7 @@
           </div>
         </div>
 
-        <form id="contact-form" class="glass-panel contact-form" novalidate>
+        <form id="contact-form" class="glass-panel contact-form reticle-corners" novalidate>
           <div class="form-kicker">SEND A MESSAGE</div>
           <div class="preset-row">
             <button class="btn-subtle preset-msg-btn" data-msg="Hi Pritam, we'd love to schedule a 30-min technical screening for a Data / MIS Analyst role." type="button">Schedule Screening</button>
@@ -544,11 +681,15 @@
         <button id="open-copilot-btn" class="btn-subtle" type="button">Speaker Co-Pilot</button>
       </div>
 
+      <div class="footer-horizon" aria-hidden="true"></div>
       <footer class="site-footer-grid">
         <div class="footer-col">
-          <span class="footer-title">PORTFOLIO 2.0 · v2.5</span>
+          <span class="footer-title">PORTFOLIO 2.0 · v4.0 ATELIER</span>
           <p>Pritam Palit · Data Analyst, Analytics Engineer &amp; Microsoft PL-300 BI Architect based in Bengaluru, India.</p>
-          <button id="open-changelog-btn" class="btn-subtle" style="width:fit-content;margin-top:4px" type="button">Release Notes (v2.0 → v2.5)</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+            <button id="open-changelog-btn" class="btn-subtle" type="button">Release Notes (v2.0 → v4.0)</button>
+            <button id="footer-top-btn" class="btn-outline btn-sm" type="button">Back to Top ↑</button>
+          </div>
         </div>
         <div class="footer-col">
           <span class="footer-title">SECTIONS</span>
@@ -748,6 +889,9 @@
     </button>
   </div>
 
-  <script type="module" src="./app.js?v=11"></script>
+  <!-- Subtle Toast Notification (#90) -->
+  <div id="atelier-toast" class="atelier-toast glass-panel hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js?v=12"></script>
 </body>
 </html>

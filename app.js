@@ -1,9 +1,9 @@
 import { FLAGSHIPS } from './js/catalog_data.js';
-import { initExecutiveModules } from './js/executive_modules.js';
-import { renderLabSuite } from './js/labs_suite.js?v=11';
+import { initExecutiveModules } from './js/executive_modules.js?v=12';
+import { renderLabSuite } from './js/labs_suite.js?v=12';
 import { initRecruiterTools } from './js/recruiter_tools.js';
-import { initFrontierShowcase } from './js/frontier_showcase.js?v=11';
-import { initKineticAtelier } from './js/kinetic_atelier.js?v=11';
+import { initFrontierShowcase } from './js/frontier_showcase.js?v=12';
+import { initKineticAtelier } from './js/kinetic_atelier.js?v=12';
 
 const srLive = document.getElementById('sr-live');
 function announce(msg) {
@@ -43,6 +43,7 @@ let currentMood = 'obsidian';
     uniform float uLight;
     uniform float uSlate;
     uniform float uImpulse;
+    uniform float uScroll;
 
     float hash(vec2 p) {
       return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -73,7 +74,7 @@ let currentMood = 'obsidian';
     void main() {
       vec2 uv = gl_FragCoord.xy / uRes.xy;
       vec2 st = (uv - 0.5) * vec2(uRes.x / max(uRes.y, 1.0), 1.0);
-      vec2 drift = (uMouse - 0.5) * 0.14;
+      vec2 drift = (uMouse - 0.5) * 0.14 + vec2(uScroll * 0.16, -uScroll * 0.22);
       float ripple = sin(length(st) * 7.0 - uTime * 2.5) * uImpulse * 0.06;
 
       float q = fbm(st * 1.35 + vec2(uTime * 0.055, -uTime * 0.038) + drift + ripple);
@@ -133,6 +134,7 @@ let currentMood = 'obsidian';
   const uLight = gl.getUniformLocation(prog, 'uLight');
   const uSlate = gl.getUniformLocation(prog, 'uSlate');
   const uImpulse = gl.getUniformLocation(prog, 'uImpulse');
+  const uScroll = gl.getUniformLocation(prog, 'uScroll');
 
   let targetX = 0.5;
   let targetY = 0.5;
@@ -181,6 +183,8 @@ let currentMood = 'obsidian';
     gl.uniform1f(uLight, curLight);
     gl.uniform1f(uSlate, curSlate);
     gl.uniform1f(uImpulse, impulse);
+    const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    gl.uniform1f(uScroll, window.scrollY / maxS);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   requestAnimationFrame(render);
@@ -621,6 +625,8 @@ document.querySelectorAll('.lab-tab[data-tab]').forEach((btn) => {
   btn.addEventListener('click', () => {
     activeLabTab = btn.dataset.tab;
     document.querySelectorAll('.lab-tab[data-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+    const badge = document.getElementById('lab-active-badge');
+    if (badge) badge.textContent = `ACTIVE MODULE: ${btn.textContent.toUpperCase()}`;
     const runSwitch = () => renderLabSuite(labStage, activeLabTab, formatMoney);
     if (document.startViewTransition) document.startViewTransition(runSwitch);
     else runSwitch();
@@ -695,12 +701,13 @@ function renderSkillGraph() {
   const drawGraph = () => {
     const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
     const lines = edges
-      .map(([a, b]) => `<line x1="${byId[a].x}" y1="${byId[a].y}" x2="${byId[b].x}" y2="${byId[b].y}" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.4" />`)
+      .map(([a, b]) => `<line class="lineage-flow-pipe" x1="${byId[a].x}" y1="${byId[a].y}" x2="${byId[b].x}" y2="${byId[b].y}" stroke="#86efac" stroke-opacity="0.34" stroke-width="1.4" />`)
       .join('');
     const circles = nodes
       .map(
         (n, idx) => `
       <g class="sg-node" data-idx="${idx}" style="cursor:grab">
+        <circle class="sg-pulse" cx="${n.x}" cy="${n.y}" r="${n.r + 6}" fill="none" stroke="#86efac" stroke-opacity="0.28" />
         <circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="rgba(134,239,172,0.14)" stroke="#86efac" stroke-width="1.3" />
         <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" fill="currentColor" font-size="10.5" font-family="JetBrains Mono, monospace">${n.id}</text>
       </g>`
@@ -770,15 +777,23 @@ function renderArchive() {
 
   archiveGrid.innerHTML = items
     .map(
-      (r) => `
-      <article class="glass-panel repo-card">
+      (r, idx) => {
+        const cat = classifyRepo(r.name).toUpperCase();
+        return `
+      <article class="glass-panel repo-card reticle-corners" data-cursor="OPEN" style="--stagger:${(idx % 12) * 40}ms">
+        <span class="card-laser" aria-hidden="true"></span>
+        <div class="repo-meta-top">
+          <span class="repo-cat-badge">${cat}</span>
+          <span class="repo-live-dot"><i class="health-dot"></i> ${r.homepageUrl ? 'CLOUD LIVE' : 'GITHUB'}</span>
+        </div>
         <h4>${r.name}</h4>
         <p>${r.description || 'Deployed analytics and BI repository.'}</p>
         <div class="repo-links">
           ${r.homepageUrl ? `<a class="btn-outline btn-sm" href="${r.homepageUrl}" target="_blank" rel="noreferrer">Live App ↗</a>` : ''}
           <a class="btn-ghost btn-sm" href="${r.url}" target="_blank" rel="noreferrer">GitHub ↗</a>
         </div>
-      </article>`
+      </article>`;
+      }
     )
     .join('');
 }
@@ -830,6 +845,7 @@ const copyBtn = document.getElementById('copy-email-btn');
 copyBtn?.addEventListener('click', () => {
   navigator.clipboard?.writeText('pritampalit02@gmail.com');
   copyBtn.textContent = 'Copied pritampalit02@gmail.com ✓';
+  window.showAtelierToast?.('Copied pritampalit02@gmail.com ✓');
   setTimeout(() => (copyBtn.textContent = 'Copy pritampalit02@gmail.com'), 2400);
 });
 
@@ -845,6 +861,7 @@ copyBundleBtn?.addEventListener('click', () => {
   ].join('\n');
   navigator.clipboard?.writeText(bundle);
   copyBundleBtn.textContent = 'Bundle Copied ✓';
+  window.showAtelierToast?.('Recruiter Bundle Copied to Clipboard ✓');
   setTimeout(() => (copyBundleBtn.textContent = 'Copy Recruiter Bundle'), 2200);
 });
 

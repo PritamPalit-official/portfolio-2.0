@@ -500,3 +500,123 @@ export function initKineticAtelier({ openDeck, openWhiteboard, openCmdk, cycleMo
     setTimeout(() => ripple.remove(), 580);
   };
 }
+
+  // 11. v4.0 Interactive Methodology Pipeline Simulator & Deep-Link Jumpers
+  (function initMethodologyPipeline() {
+    const cards = Array.from(document.querySelectorAll('.method-card[data-stage]'));
+    const steps = Array.from(document.querySelectorAll('.mp-step[data-step]'));
+    const fill = document.getElementById('method-progress-fill');
+    const readout = document.getElementById('method-live-readout');
+    const simBtn = document.getElementById('method-sim-btn');
+    if (!cards.length) return;
+
+    const STAGE_LABELS = {
+      1: 'STAGE 01 · GRAIN & NULL AUDIT PASS (< 2ms)',
+      2: 'STAGE 02 · BIGQUERY PRUNED -92.38% SCAN',
+      3: 'STAGE 03 · 44 PYTEST + 16 DBT CONTRACTS OK',
+      4: 'STAGE 04 · PL-300 RLS & ZERO-RESIDUAL PVM',
+    };
+
+    function activateStage(stageNum) {
+      cards.forEach((c) => c.classList.toggle('stage-active', Number(c.dataset.stage) === stageNum));
+      steps.forEach((s) => s.classList.toggle('active', Number(s.dataset.step) <= stageNum));
+      if (fill) fill.style.width = `${stageNum * 25}%`;
+      if (readout) readout.textContent = STAGE_LABELS[stageNum] || 'PIPELINE ACTIVE';
+    }
+
+    cards.forEach((c) => {
+      c.addEventListener('mouseenter', () => activateStage(Number(c.dataset.stage)));
+    });
+    steps.forEach((s) => {
+      s.addEventListener('click', () => activateStage(Number(s.dataset.step)));
+    });
+
+    let simTimer = null;
+    simBtn?.addEventListener('click', () => {
+      clearInterval(simTimer);
+      let s = 1;
+      activateStage(s);
+      simBtn.textContent = 'Running Stages...';
+      simTimer = setInterval(() => {
+        s++;
+        if (s > 4) {
+          clearInterval(simTimer);
+          simBtn.textContent = 'Replay Pipeline ▶';
+          return;
+        }
+        activateStage(s);
+      }, 650);
+    });
+
+    document.querySelectorAll('.method-jump[data-lab]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.querySelector(`.lab-tab[data-tab="${btn.dataset.lab}"]`)?.click();
+        document.getElementById('systems')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    document.querySelectorAll('.method-jump[data-govjump]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.querySelector(`.gov-tab[data-gov="${btn.dataset.govjump}"]`)?.click();
+        document.getElementById('governance')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  })();
+
+  // 12. Expanded 3D Pointer Tilt & Global Ambient Lighting Field
+  if (finePointer && !reducedMotion) {
+    const TILT_SEL = '.method-card, .exp-item, .repo-card, .timeline-col, .trust-ring-card, .contact-info, .contact-form';
+    window.addEventListener('pointermove', (e) => {
+      document.documentElement.style.setProperty('--gx', `${e.clientX}px`);
+      document.documentElement.style.setProperty('--gy', `${e.clientY}px`);
+      const el = e.target.closest?.(TILT_SEL);
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / Math.max(r.width, 1) - 0.5;
+      const ny = (e.clientY - r.top) / Math.max(r.height, 1) - 0.5;
+      el.style.setProperty('--rx', `${(-ny * 4.5).toFixed(2)}deg`);
+      el.style.setProperty('--ry', `${(nx * 4.5).toFixed(2)}deg`);
+      el.style.setProperty('--cmx', `${(e.clientX - r.left).toFixed(1)}px`);
+      el.style.setProperty('--cmy', `${(e.clientY - r.top).toFixed(1)}px`);
+    }, { passive: true });
+
+    document.addEventListener('pointerout', (e) => {
+      const el = e.target.closest?.(TILT_SEL);
+      if (el && !el.contains(e.relatedTarget)) {
+        el.style.setProperty('--rx', '0deg');
+        el.style.setProperty('--ry', '0deg');
+      }
+    });
+  }
+
+  // 13. Scroll-Lit Experience Timeline Spine
+  (function initExpSpine() {
+    const timeline = document.getElementById('exp-timeline');
+    const spine = document.getElementById('exp-spine-fill');
+    if (!timeline || !spine) return;
+    const updateSpine = () => {
+      const r = timeline.getBoundingClientRect();
+      const prog = Math.max(0.08, Math.min(1, (window.innerHeight * 0.65 - r.top) / Math.max(r.height, 1)));
+      spine.style.transform = `scaleY(${prog.toFixed(3)})`;
+    };
+    window.addEventListener('scroll', updateSpine, { passive: true });
+    updateSpine();
+  })();
+
+  // 14. Global Toast Notification + Footer Back-to-Top
+  let toastTimer = null;
+  window.showAtelierToast = (msg) => {
+    const t = document.getElementById('atelier-toast');
+    if (!t || !msg) return;
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+  };
+
+  document.getElementById('footer-top-btn')?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
