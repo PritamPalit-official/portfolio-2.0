@@ -74,8 +74,28 @@ export function renderLabSuite(labStage, tab, formatMoneyFn) {
     import('./pavilion_bayes_semantic_interview.js?v=40').then((m) => m.renderSemanticBayesGrillPavilion(labStage));
     return;
   }
+  if (tab === 'atelier_sql_debt') {
+    import('./studio_distributed_debt.js?v=100').then((m) => m.renderSqlDebtStudio(labStage));
+    return;
+  }
+  if (tab === 'atelier_switchback_drg') {
+    import('./studio_experiment_clinical.js?v=100').then((m) => m.renderSwitchbackClinicalStudio(labStage));
+    return;
+  }
+  if (tab === 'atelier_oee_vertipaq') {
+    import('./studio_supply_semantic_bi.js?v=100').then((m) => m.renderSupplyVertipaqStudio(labStage));
+    return;
+  }
+  if (tab === 'atelier_mkt_slimci') {
+    import('./studio_marketplace_finops.js?v=100').then((m) => m.renderMarketplaceFinopsStudio(labStage));
+    return;
+  }
+  if (tab === 'atelier_swiss_apca') {
+    import('./studio_swiss_contrast_print.js?v=100').then((m) => m.renderSwissApcaStudio(labStage));
+    return;
+  }
   if (tab === 'pavilion_crown') {
-    import('./pavilion_monolith_crown.js?v=40').then((m) => m.renderMonolithCrownPavilion(labStage));
+    import('./pavilion_monolith_crown.js?v=100').then((m) => m.renderMonolithCrownPavilion(labStage));
     return;
   }
   if (tab === 'cuped') {

@@ -11,7 +11,10 @@ import { initRecruiterSuiteV5 } from './js/recruiter_suite_v5.js?v=17';
 import { initAtelierMonoliths } from './js/atelier_monoliths_v6.js?v=17';
 import { initShortlistCompare } from './js/mis_theater_pro.js?v=17';
 import { initAudioAndRecruiterStudio } from './js/audio_recruiter_studio_v8.js?v=17';
-import { ATELIER_REALMS, jumpToAtelierRealm } from './js/atelier_pavilions_registry.js?v=40';
+import { ATELIER_REALMS, jumpToAtelierRealm, loadAtelier100kShard } from './js/atelier_pavilions_registry.js?v=100';
+
+let _atelierShard100k = [];
+loadAtelier100kShard().then((d) => { _atelierShard100k = d?.realms || []; }).catch(() => {});
 
 const srLive = document.getElementById('sr-live');
 function announce(msg) {
@@ -1393,8 +1396,8 @@ function buildCmdkItems(q) {
     parquet: 'csv parquet',
     merkle: 'cryptographic security audit',
   };
-  const realmItems = ATELIER_REALMS.map((rm) => ({
-    label: `R${String(rm.id).padStart(3, '0')} · ${rm.title}`,
+  const realmItems = [...ATELIER_REALMS, ..._atelierShard100k].map((rm) => ({
+    label: `R${String(rm.id).padStart(4, '0')} · ${rm.title}`,
     tag: `PAV ${rm.pavilionRoman} · ${rm.lens}`,
     detail: `Points ${rm.pointStart}–${rm.pointEnd} · Sovereign Atelier Realm`,
     run: () => jumpToAtelierRealm(rm.id),

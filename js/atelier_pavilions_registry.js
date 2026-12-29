@@ -459,16 +459,43 @@ export const ATELIER_REALMS = RAW_ATELIER_REALMS.map(([id, title, tab, lens, pav
 }));
 
 export const RECRUITER_LENSES = {
-  ALL: { label: 'All 400 Realms', count: 400 },
-  DE: { label: 'Data Eng', focus: 'Iceberg · dbt · Payments · DPDP/SOC2' },
-  AE: { label: 'Analytics Eng', focus: 'Experiments · Contracts · Grill · Summit' },
-  BI: { label: 'BI / MIS (PL-300)', focus: 'DAX Parity · RevOps · People · ESG' },
-  Quant: { label: 'Quant & Finance', focus: 'LBO/DCF · IFRS-17 · Retail OTB · Energy BESS' },
+  ALL: { label: 'All 1,000 Realms', count: 1000 },
+  DE: { label: 'Data Eng', focus: 'Iceberg · SQL DP · Payments · DPDP/SOC2' },
+  AE: { label: 'Analytics Eng', focus: 'Switchback · Contracts · Grill · Eternity' },
+  BI: { label: 'BI / MIS (PL-300)', focus: 'DAX Parity · VertiPaq · DRG · Swiss Print' },
+  Quant: { label: 'Quant & Finance', focus: 'Bond DV01 · LBO · OEE · Marketplace' },
   ML: { label: 'ML & Bayes', focus: 'MMM · Drift PSI · Elo/xG · Forecasting' }
 };
 
-export function jumpToAtelierRealm(realmId) {
-  const meta = ATELIER_REALMS.find((r) => r.id === Number(realmId));
+let _shard100kCache = null;
+let _shard100kPromise = null;
+
+export async function loadAtelier100kShard() {
+  if (_shard100kCache) return _shard100kCache;
+  if (!_shard100kPromise) {
+    _shard100kPromise = fetch('./data/atelier_100k_realms.json?v=100')
+      .then((r) => (r.ok ? r.json() : { pavilions: [], realms: [] }))
+      .then((d) => {
+        _shard100kCache = d && Array.isArray(d.realms) ? d : { pavilions: [], realms: [] };
+        return _shard100kCache;
+      })
+      .catch(() => ({ pavilions: [], realms: [] }));
+  }
+  return _shard100kPromise;
+}
+
+export async function getAll1000AtelierRealms() {
+  const shard = await loadAtelier100kShard();
+  return [...ATELIER_REALMS, ...(shard.realms || [])];
+}
+
+export async function jumpToAtelierRealm(realmId) {
+  const num = Number(realmId);
+  let meta = ATELIER_REALMS.find((r) => r.id === num);
+  if (!meta && num > 400) {
+    const shard = await loadAtelier100kShard();
+    meta = (shard.realms || []).find((r) => r.id === num);
+  }
   if (!meta) return false;
   window.__ATELIER_ACTIVE_REALM = meta.id;
   document.getElementById('systems')?.scrollIntoView({ behavior: 'smooth' });

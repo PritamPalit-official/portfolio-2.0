@@ -85,6 +85,15 @@ realm_ids = [int(m) for m in re.findall(r'^\s*\[(\d+),', reg_src, re.M)]
 if realm_ids != list(range(1, 401)):
     errors.append(f'atelier_pavilions_registry.js realms mismatch: count={len(realm_ids)}')
 
+shard_file = ROOT / 'data' / 'atelier_100k_realms.json'
+if not shard_file.exists():
+    errors.append('Missing data/atelier_100k_realms.json')
+else:
+    shard_data = json.loads(shard_file.read_text(encoding='utf-8'))
+    shard_ids = [int(r['id']) for r in shard_data.get('realms', [])]
+    if shard_ids != list(range(401, 1001)):
+        errors.append(f'atelier_100k_realms.json realms mismatch: count={len(shard_ids)}')
+
 sec_txt = (ROOT / '.well-known' / 'security.txt').read_text(encoding='utf-8')
 if 'Expires:' not in sec_txt:
     errors.append('.well-known/security.txt missing Expires field')
