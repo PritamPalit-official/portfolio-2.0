@@ -50,6 +50,34 @@ function buildAlmSvg(bps) {
 }
 
 export function renderLabSuite(labStage, tab, formatMoneyFn) {
+  if (tab === 'pavilion_quant_macro') {
+    import('./pavilion_quant_privacy_macro.js?v=22').then((m) => m.renderQuantMacroPavilion(labStage));
+    return;
+  }
+  if (tab === 'pavilion_vis_perf') {
+    import('./pavilion_vis_perf_search.js?v=22').then((m) => m.renderVisPerfPavilion(labStage));
+    return;
+  }
+  if (tab === 'pavilion_domains') {
+    import('./pavilion_domain_studios.js?v=22').then((m) => m.renderDomainStudiosPavilion(labStage));
+    return;
+  }
+  if (tab === 'pavilion_lakehouse_ops') {
+    import('./pavilion_lakehouse_revops_retail.js?v=40').then((m) => m.renderLakehouseRevopsPavilion(labStage));
+    return;
+  }
+  if (tab === 'pavilion_valuation_esg') {
+    import('./pavilion_valuation_payments_esg.js?v=40').then((m) => m.renderValuationPaymentsEsgPavilion(labStage));
+    return;
+  }
+  if (tab === 'pavilion_semantic_grill') {
+    import('./pavilion_bayes_semantic_interview.js?v=40').then((m) => m.renderSemanticBayesGrillPavilion(labStage));
+    return;
+  }
+  if (tab === 'pavilion_crown') {
+    import('./pavilion_monolith_crown.js?v=40').then((m) => m.renderMonolithCrownPavilion(labStage));
+    return;
+  }
   if (tab === 'cuped') {
     labStage.innerHTML = `
       <div class="lab-grid">

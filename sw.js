@@ -1,4 +1,4 @@
-const CACHE = 'pritam-portfolio-2-v38';
+const CACHE = 'pritam-portfolio-2-v400';
 const ASSETS = [
   './',
   './index.html',
@@ -8,8 +8,8 @@ const ASSETS = [
   './analytics-engineering/',
   './analytics-engineering/index.html',
   './styles/tokens.css?v=17',
-  './styles.css?v=17',
-  './app.js?v=17',
+  './styles.css?v=22',
+  './app.js?v=40',
   './js/prepaint.js?v=17',
   './js/security_utils.js?v=17',
   './js/sovereign_core.js?v=17',
@@ -30,6 +30,14 @@ const ASSETS = [
   './js/recruiter_suite_v5.js?v=17',
   './js/atelier_monoliths_v6.js?v=17',
   './js/audio_recruiter_studio_v8.js?v=17',
+  './js/atelier_pavilions_registry.js?v=40',
+  './js/pavilion_quant_privacy_macro.js?v=22',
+  './js/pavilion_vis_perf_search.js?v=22',
+  './js/pavilion_domain_studios.js?v=22',
+  './js/pavilion_lakehouse_revops_retail.js?v=40',
+  './js/pavilion_valuation_payments_esg.js?v=40',
+  './js/pavilion_bayes_semantic_interview.js?v=40',
+  './js/pavilion_monolith_crown.js?v=40',
   './data/repos_catalog.json',
   './data/health_status.json',
   './assets/favicon.svg',

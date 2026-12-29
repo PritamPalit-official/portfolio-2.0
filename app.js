@@ -11,6 +11,7 @@ import { initRecruiterSuiteV5 } from './js/recruiter_suite_v5.js?v=17';
 import { initAtelierMonoliths } from './js/atelier_monoliths_v6.js?v=17';
 import { initShortlistCompare } from './js/mis_theater_pro.js?v=17';
 import { initAudioAndRecruiterStudio } from './js/audio_recruiter_studio_v8.js?v=17';
+import { ATELIER_REALMS, jumpToAtelierRealm } from './js/atelier_pavilions_registry.js?v=40';
 
 const srLive = document.getElementById('sr-live');
 function announce(msg) {
@@ -1392,8 +1393,15 @@ function buildCmdkItems(q) {
     parquet: 'csv parquet',
     merkle: 'cryptographic security audit',
   };
+  const realmItems = ATELIER_REALMS.map((rm) => ({
+    label: `R${String(rm.id).padStart(3, '0')} · ${rm.title}`,
+    tag: `PAV ${rm.pavilionRoman} · ${rm.lens}`,
+    detail: `Points ${rm.pointStart}–${rm.pointEnd} · Sovereign Atelier Realm`,
+    run: () => jumpToAtelierRealm(rm.id),
+  }));
+
   const qNorm = SYNS[query] || query.replace(/^\//, '');
-  const combined = [...baseActions, ...flagshipItems, ...repoItems];
+  const combined = [...baseActions, ...flagshipItems, ...realmItems, ...repoItems];
   return (qNorm ? combined.filter((x) => `${x.label} ${x.tag} ${x.detail}`.toLowerCase().includes(qNorm)) : combined).slice(0, 14);
 }
 

@@ -4041,3 +4041,20 @@ body.screenshare-clean .cursor-tag {
     content: "";
   }
 }
+
+/* Pavilion XVIII: Quiet-Luxury Optical & Typography Harmonization */
+h1, h2, h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+.glass-panel,
+.sub-box {
+  min-width: 0;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 1px var(--bg), 0 0 0 3px var(--champagne);
+}

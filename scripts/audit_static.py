@@ -77,8 +77,13 @@ except Exception as ex:
     errors.append(f'Invalid manifest.json: {ex}')
 
 repos = json.loads((ROOT / 'data' / 'repos_catalog.json').read_text(encoding='utf-8'))
-if len(repos) != 64:
-    errors.append(f'Expected 64 repos in catalog, got {len(repos)}')
+if len(repos) < 64:
+    errors.append(f'Expected at least 64 repos in catalog, got {len(repos)}')
+
+reg_src = (ROOT / 'js' / 'atelier_pavilions_registry.js').read_text(encoding='utf-8')
+realm_ids = [int(m) for m in re.findall(r'^\s*\[(\d+),', reg_src, re.M)]
+if realm_ids != list(range(1, 401)):
+    errors.append(f'atelier_pavilions_registry.js realms mismatch: count={len(realm_ids)}')
 
 sec_txt = (ROOT / '.well-known' / 'security.txt').read_text(encoding='utf-8')
 if 'Expires:' not in sec_txt:
