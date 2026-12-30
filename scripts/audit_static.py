@@ -94,6 +94,15 @@ else:
     if shard_ids != list(range(401, 1001)):
         errors.append(f'atelier_100k_realms.json realms mismatch: count={len(shard_ids)}')
 
+shard150_file = ROOT / 'data' / 'atelier_150k_realms.json'
+if not shard150_file.exists():
+    errors.append('Missing data/atelier_150k_realms.json')
+else:
+    shard150_data = json.loads(shard150_file.read_text(encoding='utf-8'))
+    shard150_ids = [int(r['id']) for r in shard150_data.get('realms', [])]
+    if shard150_ids != list(range(1001, 1501)):
+        errors.append(f'atelier_150k_realms.json realms mismatch: count={len(shard150_ids)}')
+
 sec_txt = (ROOT / '.well-known' / 'security.txt').read_text(encoding='utf-8')
 if 'Expires:' not in sec_txt:
     errors.append('.well-known/security.txt missing Expires field')

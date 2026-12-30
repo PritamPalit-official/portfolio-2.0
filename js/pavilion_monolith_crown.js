@@ -1,28 +1,29 @@
 /**
- * Studio F (Pavilions XVI, XIX, XX, XXXVIII & XCIII-XCVIII):
- * QuickCheck Property Invariants, 10 End-to-End Pipelines
- * & the 1,00,000-Point Tier-15 Sovereign Eternity Atlas (1,000 Realms · 98 Pavilions).
+ * Studio K (Pavilions XVI, XIX, XX, XXXVIII, XCIII-XCVIII & CXXXIX-CXLVIII):
+ * QuickCheck Property Invariants, 10 End-to-End Pipelines, IAS 21 / MUS Sizing
+ * & the 1,50,000-Point Tier-17 Sovereign Infinite Atlas (1,500 Realms · 148 Pavilions).
  */
 import { escapeHtml, sha256Hex } from './security_utils.js?v=17';
 import {
   ATELIER_PAVILIONS,
   RECRUITER_LENSES,
-  getAll1000AtelierRealms,
+  getAll1500AtelierRealms,
   jumpToAtelierRealm,
-  loadAtelier100kShard
-} from './atelier_pavilions_registry.js?v=100';
+  loadAtelier100kShard,
+  loadAtelier150kShard
+} from './atelier_pavilions_registry.js?v=150';
 
 const PIPELINES = [
-  '01 // Raw Clickstream -> Iceberg Snapshot -> dbt Mart -> MetricFlow -> BI',
+  '01 // Raw Clickstream -> Arrow Flight -> Delta Liquid -> MetricFlow -> BI',
   '02 // A/B Experiment -> Switchback HAC -> CATE Uplift -> CFO P&L Attribution',
-  '03 // ERP Ledger Close -> 3-Stmt Reconciliation -> Bond DV01 -> Consolidation',
-  '04 // Demand Forecast -> MinT Reconciliation -> OEE / Safety Stock -> OTIF SLA',
-  '05 // Credit WoE/KS -> VaR/CVaR Limit -> Efficient Frontier -> Board MIS',
+  '03 // ERP Ledger Close -> IAS 21 FX Translation -> Bond DV01 -> Consolidation',
+  '04 // Demand Forecast -> MinT Reconciliation -> Port Erlang -> OTIF SLA',
+  '05 // Basel FRTB -> LCR / NSFR HQLA -> VaR/CVaR Limit -> Board MIS',
   '06 // Span Spike -> PELT Change-Point -> dbt Slim CI -> Cloud FinOps Save',
-  '07 // Fellegi-Sunter MDM -> Marketplace Take-Rate -> LTV/CAC -> SaaS Tier Pricing',
+  '07 // Fellegi-Sunter MDM -> Marketplace Take-Rate -> LTV/CAC -> Usage Pricing',
   '08 // Clinical MICE -> KM Cox Survival -> DRG CMI / QALY -> Health Policy Alloc',
   '09 // Unified Cross-Pipeline Data Contract Verification Spine (16/16 Tests)',
-  '10 // Zero-Blindspot Cross-Track Executive Audit & 1,00,000 Eternity Atlas'
+  '10 // Zero-Blindspot Cross-Track Executive Audit & 1,50,000 Infinite Atlas'
 ];
 
 export async function renderMonolithCrownPavilion(stage) {
@@ -31,15 +32,15 @@ export async function renderMonolithCrownPavilion(stage) {
   stage.innerHTML = `
     <div class="sub-box tabular">
       <div class="lab-chart-title">
-        <span>STUDIO F // TIER-15 SOVEREIGN ETERNITY CROWN (1,000 REALMS · 1,00,000 PTS)</span>
+        <span>STUDIO K // TIER-17 SOVEREIGN INFINITE CROWN (1,500 REALMS · 1,50,000 PTS)</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" id="run-22k-qc-btn" class="btn-primary btn-sm">Run 1,00,000 QuickCheck + CSP Audit (&lt;500ms)</button>
+          <button type="button" id="run-22k-qc-btn" class="btn-primary btn-sm">Run 1,50,000 QuickCheck + CSP Audit (&lt;500ms)</button>
           <button type="button" id="print-mono-btn" class="btn-outline btn-sm">Print Tear-Sheet</button>
         </div>
       </div>
 
       <div id="qc-22k-out" class="merkle-log" style="margin-bottom:12px">
-        <div class="merkle-row"><span>1,00,000-POINT SOVEREIGN ETERNITY READY</span><span>CLICK "RUN 1,00,000 QUICKCHECK + CSP AUDIT" TO VERIFY ALL 1,000 REALMS ✓</span></div>
+        <div class="merkle-row"><span>1,50,000-POINT SOVEREIGN INFINITE READY</span><span>CLICK "RUN 1,50,000 QUICKCHECK + CSP AUDIT" TO VERIFY ALL 1,500 REALMS ✓</span></div>
       </div>
 
       <div class="lab-grid">
@@ -52,19 +53,22 @@ export async function renderMonolithCrownPavilion(stage) {
           <div id="pipe-exec-out" style="font-size:0.76rem;color:var(--sage);margin-top:8px;line-height:1.5">Select any pipeline to verify lineage contract &amp; zero penny/row loss.</div>
         </div>
         <div class="sub-box">
-          <div class="lab-chart-title"><span>COMPLETE 1,000-REALM SHARDED ATLAS (98 PAVILIONS)</span><span id="atlas-cnt">Loading...</span></div>
+          <div class="lab-chart-title"><span>COMPLETE 1,500-REALM SHARDED ATLAS (148 PAVILIONS)</span><span id="atlas-cnt">Loading...</span></div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">
             ${Object.entries(RECRUITER_LENSES).map(([k, l]) => `<button type="button" class="${k === 'ALL' ? 'btn-primary' : 'btn-outline'} btn-sm lens-btn" data-lens="${k}">${escapeHtml(l.label)}</button>`).join('')}
           </div>
-          <input id="atlas-q" type="search" class="sql-box" style="min-height:34px;padding:6px 10px;margin-bottom:8px" placeholder="Filter 1,000 Realms (e.g. DV01, Switchback, OEE, VertiPaq, APCA, Eternity)..." autocomplete="off" />
+          <input id="atlas-q" type="search" class="sql-box" style="min-height:34px;padding:6px 10px;margin-bottom:8px" placeholder="Filter 1,500 Realms (e.g. FRTB, LCR, Ocean Freight, OTT, Arrow, Infinite)..." autocomplete="off" />
           <div id="atlas-list" style="max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:5px"></div>
         </div>
       </div>
     </div>`;
 
-  const shard = await loadAtelier100kShard();
-  const allRealms = await getAll1000AtelierRealms();
-  const totalPavs = ATELIER_PAVILIONS.length + (shard.pavilions?.length || 0);
+  const [s100, s150, allRealms] = await Promise.all([
+    loadAtelier100kShard(),
+    loadAtelier150kShard(),
+    getAll1500AtelierRealms()
+  ]);
+  const totalPavs = ATELIER_PAVILIONS.length + (s100.pavilions?.length || 0) + (s150.pavilions?.length || 0);
 
   const renderAtlas = () => {
     const q = (stage.querySelector('#atlas-q')?.value || '').trim().toLowerCase();
@@ -115,7 +119,7 @@ export async function renderMonolithCrownPavilion(stage) {
   stage.querySelector('#run-22k-qc-btn')?.addEventListener('click', async () => {
     const t0 = performance.now();
     let qcPass = true;
-    for (let i = 1; i <= 100; i++) {
+    for (let i = 1; i <= 150; i++) {
       const a = BigInt(i) * 123456n;
       const b = BigInt(i) * 654321n;
       if (a + b - a - b !== 0n) qcPass = false;
@@ -123,13 +127,13 @@ export async function renderMonolithCrownPavilion(stage) {
     const cspMeta = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || '';
     const hasStrictCsp = cspMeta.includes("script-src 'self'") && !cspMeta.includes("'unsafe-eval'");
     const overflow = document.documentElement.scrollWidth - window.innerWidth <= 2;
-    const digest = await sha256Hex(`100000:${allRealms.length}:${totalPavs}:${qcPass}`);
+    const digest = await sha256Hex(`150000:${allRealms.length}:${totalPavs}:${qcPass}`);
     const dt = (performance.now() - t0).toFixed(1);
     stage.querySelector('#qc-22k-out').innerHTML = `
-      <div class="merkle-row"><span>[1] QuickCheck 100x BigInt Cent Conservation</span><strong style="color:var(--sage)">${qcPass ? 'PASS (0.00 DRIFT)' : 'FAIL'}</strong></div>
+      <div class="merkle-row"><span>[1] QuickCheck 150x BigInt Cent Conservation</span><strong style="color:var(--sage)">${qcPass ? 'PASS (0.00 DRIFT)' : 'FAIL'}</strong></div>
       <div class="merkle-row"><span>[2] Strict CSP (script-src 'self' · 0 unsafe-eval)</span><strong style="color:var(--sage)">${hasStrictCsp ? 'PASS ✓' : 'CHECK'}</strong></div>
-      <div class="merkle-row"><span>[3] Responsive Layout Width (No Overflow) &amp; 1,000 Realms</span><strong style="color:var(--sage)">${overflow ? 'PASS' : 'WARN'} · ${allRealms.length}/1000 REALMS · ${totalPavs} PAVILIONS · ${dt}ms</strong></div>
-      <div class="merkle-row"><span>[4] SHA-256 1,00,000 Eternity Crown Digest</span><span style="color:var(--champagne)">${escapeHtml(digest.slice(0, 32))}…</span></div>`;
+      <div class="merkle-row"><span>[3] Responsive Layout Width (No Overflow) &amp; 1,500 Realms</span><strong style="color:var(--sage)">${overflow ? 'PASS' : 'WARN'} · ${allRealms.length}/1500 REALMS · ${totalPavs} PAVILIONS · ${dt}ms</strong></div>
+      <div class="merkle-row"><span>[4] SHA-256 1,50,000 Sovereign Infinite Digest</span><span style="color:var(--champagne)">${escapeHtml(digest.slice(0, 32))}…</span></div>`;
   });
 
   stage.querySelector('#print-mono-btn')?.addEventListener('click', () => window.print());

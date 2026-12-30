@@ -459,16 +459,18 @@ export const ATELIER_REALMS = RAW_ATELIER_REALMS.map(([id, title, tab, lens, pav
 }));
 
 export const RECRUITER_LENSES = {
-  ALL: { label: 'All 1,000 Realms', count: 1000 },
-  DE: { label: 'Data Eng', focus: 'Iceberg · SQL DP · Payments · DPDP/SOC2' },
-  AE: { label: 'Analytics Eng', focus: 'Switchback · Contracts · Grill · Eternity' },
-  BI: { label: 'BI / MIS (PL-300)', focus: 'DAX Parity · VertiPaq · DRG · Swiss Print' },
-  Quant: { label: 'Quant & Finance', focus: 'Bond DV01 · LBO · OEE · Marketplace' },
+  ALL: { label: 'All 1,500 Realms', count: 1500 },
+  DE: { label: 'Data Eng', focus: 'Arrow · Delta Liquid · Payments · DPDP/SOC2' },
+  AE: { label: 'Analytics Eng', focus: 'Switchback · Contracts · Grill · Infinite' },
+  BI: { label: 'BI / MIS (PL-300)', focus: 'DAX Parity · VertiPaq · OTT · Swiss Print' },
+  Quant: { label: 'Quant & Finance', focus: 'FRTB · LCR · Bond DV01 · Ocean Freight' },
   ML: { label: 'ML & Bayes', focus: 'MMM · Drift PSI · Elo/xG · Forecasting' }
 };
 
 let _shard100kCache = null;
 let _shard100kPromise = null;
+let _shard150kCache = null;
+let _shard150kPromise = null;
 
 export async function loadAtelier100kShard() {
   if (_shard100kCache) return _shard100kCache;
@@ -484,16 +486,38 @@ export async function loadAtelier100kShard() {
   return _shard100kPromise;
 }
 
+export async function loadAtelier150kShard() {
+  if (_shard150kCache) return _shard150kCache;
+  if (!_shard150kPromise) {
+    _shard150kPromise = fetch('./data/atelier_150k_realms.json?v=150')
+      .then((r) => (r.ok ? r.json() : { pavilions: [], realms: [] }))
+      .then((d) => {
+        _shard150kCache = d && Array.isArray(d.realms) ? d : { pavilions: [], realms: [] };
+        return _shard150kCache;
+      })
+      .catch(() => ({ pavilions: [], realms: [] }));
+  }
+  return _shard150kPromise;
+}
+
 export async function getAll1000AtelierRealms() {
   const shard = await loadAtelier100kShard();
   return [...ATELIER_REALMS, ...(shard.realms || [])];
 }
 
+export async function getAll1500AtelierRealms() {
+  const [s100, s150] = await Promise.all([loadAtelier100kShard(), loadAtelier150kShard()]);
+  return [...ATELIER_REALMS, ...(s100.realms || []), ...(s150.realms || [])];
+}
+
 export async function jumpToAtelierRealm(realmId) {
   const num = Number(realmId);
   let meta = ATELIER_REALMS.find((r) => r.id === num);
-  if (!meta && num > 400) {
+  if (!meta && num > 400 && num <= 1000) {
     const shard = await loadAtelier100kShard();
+    meta = (shard.realms || []).find((r) => r.id === num);
+  } else if (!meta && num > 1000) {
+    const shard = await loadAtelier150kShard();
     meta = (shard.realms || []).find((r) => r.id === num);
   }
   if (!meta) return false;

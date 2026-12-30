@@ -1,4 +1,4 @@
-const CACHE = 'pritam-portfolio-2-v1000';
+const CACHE = 'pritam-portfolio-2-v1500';
 const ASSETS = [
   './',
   './index.html',
@@ -9,7 +9,7 @@ const ASSETS = [
   './analytics-engineering/index.html',
   './styles/tokens.css?v=17',
   './styles.css?v=22',
-  './app.js?v=100',
+  './app.js?v=150',
   './js/prepaint.js?v=17',
   './js/security_utils.js?v=17',
   './js/sovereign_core.js?v=17',
@@ -30,7 +30,7 @@ const ASSETS = [
   './js/recruiter_suite_v5.js?v=17',
   './js/atelier_monoliths_v6.js?v=17',
   './js/audio_recruiter_studio_v8.js?v=17',
-  './js/atelier_pavilions_registry.js?v=100',
+  './js/atelier_pavilions_registry.js?v=150',
   './js/pavilion_quant_privacy_macro.js?v=22',
   './js/pavilion_vis_perf_search.js?v=22',
   './js/pavilion_domain_studios.js?v=22',
@@ -42,8 +42,13 @@ const ASSETS = [
   './js/studio_supply_semantic_bi.js?v=100',
   './js/studio_marketplace_finops.js?v=100',
   './js/studio_swiss_contrast_print.js?v=100',
-  './js/pavilion_monolith_crown.js?v=100',
+  './js/studio_basel_frtb_lcr.js?v=150',
+  './js/studio_logistics_ev_port.js?v=150',
+  './js/studio_telecom_ott_saas.js?v=150',
+  './js/studio_arrow_delta_governance.js?v=150',
+  './js/pavilion_monolith_crown.js?v=150',
   './data/atelier_100k_realms.json',
+  './data/atelier_150k_realms.json',
   './data/repos_catalog.json',
   './data/health_status.json',
   './assets/favicon.svg',

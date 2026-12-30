@@ -94,8 +94,24 @@ export function renderLabSuite(labStage, tab, formatMoneyFn) {
     import('./studio_swiss_contrast_print.js?v=100').then((m) => m.renderSwissApcaStudio(labStage));
     return;
   }
+  if (tab === 'studio_basel_lcr') {
+    import('./studio_basel_frtb_lcr.js?v=150').then((m) => m.renderBaselFrtbLcrStudio(labStage));
+    return;
+  }
+  if (tab === 'studio_logistics_ev') {
+    import('./studio_logistics_ev_port.js?v=150').then((m) => m.renderLogisticsEvPortStudio(labStage));
+    return;
+  }
+  if (tab === 'studio_telecom_ott') {
+    import('./studio_telecom_ott_saas.js?v=150').then((m) => m.renderTelecomOttSaasStudio(labStage));
+    return;
+  }
+  if (tab === 'studio_arrow_delta') {
+    import('./studio_arrow_delta_governance.js?v=150').then((m) => m.renderArrowDeltaGovStudio(labStage));
+    return;
+  }
   if (tab === 'pavilion_crown') {
-    import('./pavilion_monolith_crown.js?v=100').then((m) => m.renderMonolithCrownPavilion(labStage));
+    import('./pavilion_monolith_crown.js?v=150').then((m) => m.renderMonolithCrownPavilion(labStage));
     return;
   }
   if (tab === 'cuped') {
