@@ -4058,3 +4058,16 @@ a:focus-visible {
   outline: none;
   box-shadow: 0 0 0 1px var(--bg), 0 0 0 3px var(--champagne);
 }
+
+/* Tier-19 Swiss 2-Level Domain Pillar Bar */
+.atelier-pillar-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px dashed var(--border);
+}
+.lab-tab.lab-tab-filtered {
+  display: none !important;
+}

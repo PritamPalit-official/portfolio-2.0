@@ -110,8 +110,24 @@ export function renderLabSuite(labStage, tab, formatMoneyFn) {
     import('./studio_arrow_delta_governance.js?v=150').then((m) => m.renderArrowDeltaGovStudio(labStage));
     return;
   }
+  if (tab === 'studio_ldi_ppa') {
+    import('./studio_ldi_ppa_consolidations.js?v=200').then((m) => m.renderLdiPpaStudio(labStage));
+    return;
+  }
+  if (tab === 'studio_bi_translator') {
+    import('./studio_bi_translator_trace.js?v=200').then((m) => m.renderBiTranslatorStudio(labStage));
+    return;
+  }
+  if (tab === 'studio_ccar_stress') {
+    import('./studio_credit_stress_ccar.js?v=200').then((m) => m.renderCcarStressStudio(labStage));
+    return;
+  }
+  if (tab === 'studio_vwap_lob') {
+    import('./studio_algo_execution_lob.js?v=200').then((m) => m.renderAlgoExecutionStudio(labStage));
+    return;
+  }
   if (tab === 'pavilion_crown') {
-    import('./pavilion_monolith_crown.js?v=150').then((m) => m.renderMonolithCrownPavilion(labStage));
+    import('./pavilion_monolith_crown.js?v=200').then((m) => m.renderMonolithCrownPavilion(labStage));
     return;
   }
   if (tab === 'cuped') {

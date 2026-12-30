@@ -459,18 +459,20 @@ export const ATELIER_REALMS = RAW_ATELIER_REALMS.map(([id, title, tab, lens, pav
 }));
 
 export const RECRUITER_LENSES = {
-  ALL: { label: 'All 1,500 Realms', count: 1500 },
+  ALL: { label: 'All 2,000 Realms', count: 2000 },
   DE: { label: 'Data Eng', focus: 'Arrow · Delta Liquid · Payments · DPDP/SOC2' },
-  AE: { label: 'Analytics Eng', focus: 'Switchback · Contracts · Grill · Infinite' },
-  BI: { label: 'BI / MIS (PL-300)', focus: 'DAX Parity · VertiPaq · OTT · Swiss Print' },
-  Quant: { label: 'Quant & Finance', focus: 'FRTB · LCR · Bond DV01 · Ocean Freight' },
-  ML: { label: 'ML & Bayes', focus: 'MMM · Drift PSI · Elo/xG · Forecasting' }
+  AE: { label: 'Analytics Eng', focus: 'Switchback · Contracts · Grill · Absolute' },
+  BI: { label: 'BI / MIS (PL-300)', focus: 'SQL↔DAX↔LOD · VertiPaq · OTT · Swiss' },
+  Quant: { label: 'Quant & Finance', focus: 'LDI · CCAR · FRTB · Bond DV01 · Ocean' },
+  ML: { label: 'ML & Execution', focus: 'VWAP/LOB · MMM · Drift PSI · Elo/xG' }
 };
 
 let _shard100kCache = null;
 let _shard100kPromise = null;
 let _shard150kCache = null;
 let _shard150kPromise = null;
+let _shard200kCache = null;
+let _shard200kPromise = null;
 
 export async function loadAtelier100kShard() {
   if (_shard100kCache) return _shard100kCache;
@@ -500,14 +502,32 @@ export async function loadAtelier150kShard() {
   return _shard150kPromise;
 }
 
-export async function getAll1000AtelierRealms() {
-  const shard = await loadAtelier100kShard();
-  return [...ATELIER_REALMS, ...(shard.realms || [])];
+export async function loadAtelier200kShard() {
+  if (_shard200kCache) return _shard200kCache;
+  if (!_shard200kPromise) {
+    _shard200kPromise = fetch('./data/atelier_200k_realms.json?v=200')
+      .then((r) => (r.ok ? r.json() : { pavilions: [], realms: [] }))
+      .then((d) => {
+        _shard200kCache = d && Array.isArray(d.realms) ? d : { pavilions: [], realms: [] };
+        return _shard200kCache;
+      })
+      .catch(() => ({ pavilions: [], realms: [] }));
+  }
+  return _shard200kPromise;
 }
 
 export async function getAll1500AtelierRealms() {
   const [s100, s150] = await Promise.all([loadAtelier100kShard(), loadAtelier150kShard()]);
   return [...ATELIER_REALMS, ...(s100.realms || []), ...(s150.realms || [])];
+}
+
+export async function getAll2000AtelierRealms() {
+  const [s100, s150, s200] = await Promise.all([
+    loadAtelier100kShard(),
+    loadAtelier150kShard(),
+    loadAtelier200kShard()
+  ]);
+  return [...ATELIER_REALMS, ...(s100.realms || []), ...(s150.realms || []), ...(s200.realms || [])];
 }
 
 export async function jumpToAtelierRealm(realmId) {
@@ -516,15 +536,63 @@ export async function jumpToAtelierRealm(realmId) {
   if (!meta && num > 400 && num <= 1000) {
     const shard = await loadAtelier100kShard();
     meta = (shard.realms || []).find((r) => r.id === num);
-  } else if (!meta && num > 1000) {
+  } else if (!meta && num > 1000 && num <= 1500) {
     const shard = await loadAtelier150kShard();
+    meta = (shard.realms || []).find((r) => r.id === num);
+  } else if (!meta && num > 1500) {
+    const shard = await loadAtelier200kShard();
     meta = (shard.realms || []).find((r) => r.id === num);
   }
   if (!meta) return false;
   window.__ATELIER_ACTIVE_REALM = meta.id;
   document.getElementById('systems')?.scrollIntoView({ behavior: 'smooth' });
   const tabBtn = document.querySelector(`.lab-tab[data-tab="${meta.tab}"]`);
-  if (tabBtn) tabBtn.click();
+  if (tabBtn) {
+    tabBtn.classList.remove('lab-tab-filtered');
+    tabBtn.click();
+  }
   window.dispatchEvent(new CustomEvent('atelier:select-realm', { detail: { realmId: meta.id, meta } }));
   return true;
+}
+
+const PILLAR_GROUPS = {
+  all: null,
+  sql: new Set(['livesql', 'sql', 'sqlos', 'challenge', 'etl', 'csv', 'schema', 'pavilion_lakehouse_ops', 'atelier_sql_debt', 'studio_arrow_delta']),
+  fin: new Set(['alm', 'mis', 'sim', 'mispro', 'pavilion_quant_macro', 'pavilion_valuation_esg', 'studio_basel_lcr', 'studio_ldi_ppa', 'studio_ccar_stress']),
+  causal: new Set(['cuped', 'msprt', 'signal', 'pavilion_semantic_grill', 'atelier_switchback_drg', 'studio_vwap_lob']),
+  ops: new Set(['pavilion_domains', 'atelier_oee_vertipaq', 'atelier_mkt_slimci', 'studio_logistics_ev', 'studio_telecom_ott']),
+  bi: new Set(['bitheater', 'bi_tps', 'pavilion_vis_perf', 'atelier_swiss_apca', 'studio_bi_translator', 'pavilion_crown'])
+};
+
+export function initAtelierTwoLevelMatrix() {
+  const tabsBar = document.getElementById('lab-tabs-bar');
+  if (!tabsBar || document.getElementById('atelier-pillar-bar')) return;
+
+  const bar = document.createElement('div');
+  bar.id = 'atelier-pillar-bar';
+  bar.className = 'atelier-pillar-bar';
+  bar.setAttribute('role', 'group');
+  bar.setAttribute('aria-label', 'Atelier Domain Pillars');
+  bar.innerHTML = `
+    <button type="button" class="btn-primary btn-sm pil-btn active" data-pil="all">All Studios</button>
+    <button type="button" class="btn-outline btn-sm pil-btn" data-pil="sql">01 SQL &amp; Lakehouse</button>
+    <button type="button" class="btn-outline btn-sm pil-btn" data-pil="fin">02 Treasury &amp; Stress</button>
+    <button type="button" class="btn-outline btn-sm pil-btn" data-pil="causal">03 Causal, Bayes &amp; Execution</button>
+    <button type="button" class="btn-outline btn-sm pil-btn" data-pil="ops">04 Ops, Logistics &amp; Domains</button>
+    <button type="button" class="btn-outline btn-sm pil-btn" data-pil="bi">05 BI Parity, Swiss &amp; 200K Crown</button>`;
+  tabsBar.parentNode.insertBefore(bar, tabsBar);
+
+  bar.querySelectorAll('.pil-btn').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const pil = btn.dataset.pil;
+      const allow = PILLAR_GROUPS[pil];
+      tabsBar.querySelectorAll('.lab-tab[data-tab]').forEach((t) => {
+        t.classList.toggle('lab-tab-filtered', Boolean(allow && !allow.has(t.dataset.tab)));
+      });
+      bar.querySelectorAll('.pil-btn').forEach((b) => {
+        const act = b === btn;
+        b.className = `${act ? 'btn-primary' : 'btn-outline'} btn-sm pil-btn${act ? ' active' : ''}`;
+      });
+    })
+  );
 }
