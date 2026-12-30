@@ -459,12 +459,12 @@ export const ATELIER_REALMS = RAW_ATELIER_REALMS.map(([id, title, tab, lens, pav
 }));
 
 export const RECRUITER_LENSES = {
-  ALL: { label: 'All 2,000 Realms', count: 2000 },
-  DE: { label: 'Data Eng', focus: 'Arrow · Delta Liquid · Payments · DPDP/SOC2' },
-  AE: { label: 'Analytics Eng', focus: 'Switchback · Contracts · Grill · Absolute' },
-  BI: { label: 'BI / MIS (PL-300)', focus: 'SQL↔DAX↔LOD · VertiPaq · OTT · Swiss' },
-  Quant: { label: 'Quant & Finance', focus: 'LDI · CCAR · FRTB · Bond DV01 · Ocean' },
-  ML: { label: 'ML & Execution', focus: 'VWAP/LOB · MMM · Drift PSI · Elo/xG' }
+  ALL: { label: 'All 5,000 Realms', count: 5000 },
+  DE: { label: 'Data Eng', focus: 'Arrow · ZSTD/AQE · Delta · DPDP/SOC2' },
+  AE: { label: 'Analytics Eng', focus: 'Switchback · Contracts · Grill · Infinity' },
+  BI: { label: 'BI / MIS (PL-300)', focus: 'SQL↔DAX↔Python · SOX/MUS · VertiPaq · Swiss' },
+  Quant: { label: 'Quant & Finance', focus: 'r-g Sovereign · XVA/CVA · LDI · CCAR · FRTB' },
+  ML: { label: 'ML & Execution', focus: 'DR-IPS/UCB1 · VWAP/LOB · MMM · Drift PSI' }
 };
 
 let _shard100kCache = null;
@@ -473,6 +473,8 @@ let _shard150kCache = null;
 let _shard150kPromise = null;
 let _shard200kCache = null;
 let _shard200kPromise = null;
+const _tier30BucketCache = new Map();
+const _tier30BucketPromises = new Map();
 
 export async function loadAtelier100kShard() {
   if (_shard100kCache) return _shard100kCache;
@@ -516,6 +518,23 @@ export async function loadAtelier200kShard() {
   return _shard200kPromise;
 }
 
+export async function loadAtelierTier30Bucket(bucket) {
+  if (!['300k', '400k', '500k'].includes(bucket)) return { pavilions: [], realms: [] };
+  if (_tier30BucketCache.has(bucket)) return _tier30BucketCache.get(bucket);
+  if (!_tier30BucketPromises.has(bucket)) {
+    const p = fetch(`./data/atelier_${bucket}_realms.json?v=500`)
+      .then((r) => (r.ok ? r.json() : { pavilions: [], realms: [] }))
+      .then((d) => {
+        const clean = d && Array.isArray(d.realms) ? d : { pavilions: [], realms: [] };
+        _tier30BucketCache.set(bucket, clean);
+        return clean;
+      })
+      .catch(() => ({ pavilions: [], realms: [] }));
+    _tier30BucketPromises.set(bucket, p);
+  }
+  return _tier30BucketPromises.get(bucket);
+}
+
 export async function getAll1500AtelierRealms() {
   const [s100, s150] = await Promise.all([loadAtelier100kShard(), loadAtelier150kShard()]);
   return [...ATELIER_REALMS, ...(s100.realms || []), ...(s150.realms || [])];
@@ -530,6 +549,26 @@ export async function getAll2000AtelierRealms() {
   return [...ATELIER_REALMS, ...(s100.realms || []), ...(s150.realms || []), ...(s200.realms || [])];
 }
 
+export async function getAll5000AtelierRealms() {
+  const [s100, s150, s200, s300, s400, s500] = await Promise.all([
+    loadAtelier100kShard(),
+    loadAtelier150kShard(),
+    loadAtelier200kShard(),
+    loadAtelierTier30Bucket('300k'),
+    loadAtelierTier30Bucket('400k'),
+    loadAtelierTier30Bucket('500k')
+  ]);
+  return [
+    ...ATELIER_REALMS,
+    ...(s100.realms || []),
+    ...(s150.realms || []),
+    ...(s200.realms || []),
+    ...(s300.realms || []),
+    ...(s400.realms || []),
+    ...(s500.realms || [])
+  ];
+}
+
 export async function jumpToAtelierRealm(realmId) {
   const num = Number(realmId);
   let meta = ATELIER_REALMS.find((r) => r.id === num);
@@ -539,8 +578,17 @@ export async function jumpToAtelierRealm(realmId) {
   } else if (!meta && num > 1000 && num <= 1500) {
     const shard = await loadAtelier150kShard();
     meta = (shard.realms || []).find((r) => r.id === num);
-  } else if (!meta && num > 1500) {
+  } else if (!meta && num > 1500 && num <= 2000) {
     const shard = await loadAtelier200kShard();
+    meta = (shard.realms || []).find((r) => r.id === num);
+  } else if (!meta && num > 2000 && num <= 3000) {
+    const shard = await loadAtelierTier30Bucket('300k');
+    meta = (shard.realms || []).find((r) => r.id === num);
+  } else if (!meta && num > 3000 && num <= 4000) {
+    const shard = await loadAtelierTier30Bucket('400k');
+    meta = (shard.realms || []).find((r) => r.id === num);
+  } else if (!meta && num > 4000) {
+    const shard = await loadAtelierTier30Bucket('500k');
     meta = (shard.realms || []).find((r) => r.id === num);
   }
   if (!meta) return false;
@@ -557,11 +605,12 @@ export async function jumpToAtelierRealm(realmId) {
 
 const PILLAR_GROUPS = {
   all: null,
-  sql: new Set(['livesql', 'sql', 'sqlos', 'challenge', 'etl', 'csv', 'schema', 'pavilion_lakehouse_ops', 'atelier_sql_debt', 'studio_arrow_delta']),
-  fin: new Set(['alm', 'mis', 'sim', 'mispro', 'pavilion_quant_macro', 'pavilion_valuation_esg', 'studio_basel_lcr', 'studio_ldi_ppa', 'studio_ccar_stress']),
-  causal: new Set(['cuped', 'msprt', 'signal', 'pavilion_semantic_grill', 'atelier_switchback_drg', 'studio_vwap_lob']),
+  sql: new Set(['livesql', 'sql', 'sqlos', 'challenge', 'etl', 'csv', 'schema', 'pavilion_lakehouse_ops', 'atelier_sql_debt', 'studio_arrow_delta', 'studio_lakehouse_zstd']),
+  fin: new Set(['alm', 'mis', 'sim', 'mispro', 'pavilion_quant_macro', 'pavilion_valuation_esg', 'studio_basel_lcr', 'studio_ldi_ppa', 'studio_ccar_stress', 'studio_sovereign_macro', 'studio_quant_xva']),
+  causal: new Set(['cuped', 'msprt', 'signal', 'pavilion_semantic_grill', 'atelier_switchback_drg', 'studio_vwap_lob', 'studio_causal_policy']),
   ops: new Set(['pavilion_domains', 'atelier_oee_vertipaq', 'atelier_mkt_slimci', 'studio_logistics_ev', 'studio_telecom_ott']),
-  bi: new Set(['bitheater', 'bi_tps', 'pavilion_vis_perf', 'atelier_swiss_apca', 'studio_bi_translator', 'pavilion_crown'])
+  bi: new Set(['bitheater', 'bi_tps', 'pavilion_vis_perf', 'atelier_swiss_apca', 'studio_bi_translator', 'studio_sox_lineage']),
+  inf: new Set(['studio_sovereign_macro', 'studio_quant_xva', 'studio_lakehouse_zstd', 'studio_causal_policy', 'studio_sox_lineage', 'pavilion_crown'])
 };
 
 export function initAtelierTwoLevelMatrix() {
@@ -576,10 +625,11 @@ export function initAtelierTwoLevelMatrix() {
   bar.innerHTML = `
     <button type="button" class="btn-primary btn-sm pil-btn active" data-pil="all">All Studios</button>
     <button type="button" class="btn-outline btn-sm pil-btn" data-pil="sql">01 SQL &amp; Lakehouse</button>
-    <button type="button" class="btn-outline btn-sm pil-btn" data-pil="fin">02 Treasury &amp; Stress</button>
-    <button type="button" class="btn-outline btn-sm pil-btn" data-pil="causal">03 Causal, Bayes &amp; Execution</button>
+    <button type="button" class="btn-outline btn-sm pil-btn" data-pil="fin">02 Treasury, XVA &amp; Macro</button>
+    <button type="button" class="btn-outline btn-sm pil-btn" data-pil="causal">03 Causal, Bandits &amp; Execution</button>
     <button type="button" class="btn-outline btn-sm pil-btn" data-pil="ops">04 Ops, Logistics &amp; Domains</button>
-    <button type="button" class="btn-outline btn-sm pil-btn" data-pil="bi">05 BI Parity, Swiss &amp; 200K Crown</button>`;
+    <button type="button" class="btn-outline btn-sm pil-btn" data-pil="bi">05 BI Parity &amp; SOX Lineage</button>
+    <button type="button" class="btn-outline btn-sm pil-btn" data-pil="inf">06 500K Infinity Horizon</button>`;
   tabsBar.parentNode.insertBefore(bar, tabsBar);
 
   bar.querySelectorAll('.pil-btn').forEach((btn) =>

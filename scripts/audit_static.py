@@ -112,6 +112,20 @@ else:
     if shard200_ids != list(range(1501, 2001)):
         errors.append(f'atelier_200k_realms.json realms mismatch: count={len(shard200_ids)}')
 
+for sname, lo, hi in [
+    ('atelier_300k_realms.json', 2001, 3001),
+    ('atelier_400k_realms.json', 3001, 4001),
+    ('atelier_500k_realms.json', 4001, 5001),
+]:
+    sf = ROOT / 'data' / sname
+    if not sf.exists():
+        errors.append(f'Missing data/{sname}')
+    else:
+        sd = json.loads(sf.read_text(encoding='utf-8'))
+        s_ids = [int(r['id']) for r in sd.get('realms', [])]
+        if s_ids != list(range(lo, hi)):
+            errors.append(f'{sname} realms mismatch: count={len(s_ids)} (expected {lo}..{hi - 1})')
+
 sec_txt = (ROOT / '.well-known' / 'security.txt').read_text(encoding='utf-8')
 if 'Expires:' not in sec_txt:
     errors.append('.well-known/security.txt missing Expires field')

@@ -11,14 +11,20 @@ import { initRecruiterSuiteV5 } from './js/recruiter_suite_v5.js?v=17';
 import { initAtelierMonoliths } from './js/atelier_monoliths_v6.js?v=17';
 import { initShortlistCompare } from './js/mis_theater_pro.js?v=17';
 import { initAudioAndRecruiterStudio } from './js/audio_recruiter_studio_v8.js?v=17';
-import { ATELIER_REALMS, initAtelierTwoLevelMatrix, jumpToAtelierRealm, loadAtelier100kShard, loadAtelier150kShard, loadAtelier200kShard } from './js/atelier_pavilions_registry.js?v=200';
+import { ATELIER_REALMS, initAtelierTwoLevelMatrix, jumpToAtelierRealm, loadAtelier100kShard, loadAtelier150kShard, loadAtelier200kShard, loadAtelierTier30Bucket } from './js/atelier_pavilions_registry.js?v=500';
 
 let _atelierShard100k = [];
 let _atelierShard150k = [];
 let _atelierShard200k = [];
+let _atelierShard300k = [];
+let _atelierShard400k = [];
+let _atelierShard500k = [];
 loadAtelier100kShard().then((d) => { _atelierShard100k = d?.realms || []; }).catch(() => {});
 loadAtelier150kShard().then((d) => { _atelierShard150k = d?.realms || []; }).catch(() => {});
 loadAtelier200kShard().then((d) => { _atelierShard200k = d?.realms || []; }).catch(() => {});
+loadAtelierTier30Bucket('300k').then((d) => { _atelierShard300k = d?.realms || []; }).catch(() => {});
+loadAtelierTier30Bucket('400k').then((d) => { _atelierShard400k = d?.realms || []; }).catch(() => {});
+loadAtelierTier30Bucket('500k').then((d) => { _atelierShard500k = d?.realms || []; }).catch(() => {});
 initAtelierTwoLevelMatrix();
 
 const srLive = document.getElementById('sr-live');
@@ -1401,7 +1407,7 @@ function buildCmdkItems(q) {
     parquet: 'csv parquet',
     merkle: 'cryptographic security audit',
   };
-  const realmItems = [...ATELIER_REALMS, ..._atelierShard100k, ..._atelierShard150k, ..._atelierShard200k].map((rm) => ({
+  const realmItems = [...ATELIER_REALMS, ..._atelierShard100k, ..._atelierShard150k, ..._atelierShard200k, ..._atelierShard300k, ..._atelierShard400k, ..._atelierShard500k].map((rm) => ({
     label: `R${String(rm.id).padStart(4, '0')} · ${rm.title}`,
     tag: `PAV ${rm.pavilionRoman} · ${rm.lens}`,
     detail: `Points ${rm.pointStart}–${rm.pointEnd} · Sovereign Atelier Realm`,

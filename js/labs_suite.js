@@ -126,8 +126,28 @@ export function renderLabSuite(labStage, tab, formatMoneyFn) {
     import('./studio_algo_execution_lob.js?v=200').then((m) => m.renderAlgoExecutionStudio(labStage));
     return;
   }
+  if (tab === 'studio_sovereign_macro') {
+    import('./studio_sovereign_macro_fx.js?v=500').then((m) => m.renderSovereignMacroStudio(labStage));
+    return;
+  }
+  if (tab === 'studio_quant_xva') {
+    import('./studio_quant_credit_xva.js?v=500').then((m) => m.renderQuantCreditXvaStudio(labStage));
+    return;
+  }
+  if (tab === 'studio_lakehouse_zstd') {
+    import('./studio_lakehouse_iceberg_ray.js?v=500').then((m) => m.renderLakehouseZstdStudio(labStage));
+    return;
+  }
+  if (tab === 'studio_causal_policy') {
+    import('./studio_causal_bandit_policy.js?v=500').then((m) => m.renderCausalBanditPolicyStudio(labStage));
+    return;
+  }
+  if (tab === 'studio_sox_lineage') {
+    import('./studio_governance_ifrs_sox.js?v=500').then((m) => m.renderSoxLineageStudio(labStage));
+    return;
+  }
   if (tab === 'pavilion_crown') {
-    import('./pavilion_monolith_crown.js?v=200').then((m) => m.renderMonolithCrownPavilion(labStage));
+    import('./pavilion_monolith_crown.js?v=500').then((m) => m.renderMonolithCrownPavilion(labStage));
     return;
   }
   if (tab === 'cuped') {
